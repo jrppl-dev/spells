@@ -1,0 +1,34 @@
+{
+  "name": "spell",
+  "description": "Developer workflow skills for Claude Code and Codex",
+  "owner": {
+    "name": "spell"
+  },
+  "plugins": [
+    {
+      "name": "spell",
+      "source": "./build/claude/spell",
+      "description": "Portable developer skills shared by Claude Code and Codex"
+    },
+    {
+      "name": "spell-tasks",
+      "source": "./plugins/spell-tasks",
+      "description": "Tasks pane for local markdown checklists (Claude Code only)"
+    },
+    {
+      "name": "spell-agents-panel",
+      "source": "./plugins/spell-agents-panel",
+      "description": "Browse active runtime agents, descriptions, provenance and paths; search, pin and draft a delegation."
+    },
+    {
+      "name": "spell-skills-panel",
+      "source": "./plugins/spell-skills-panel",
+      "description": "Browse active runtime skills with provenance; search, pin and draft a skill invocation."
+    },
+    {
+      "name": "spell-instructions-panel",
+      "source": "./plugins/spell-instructions-panel",
+      "description": "Observe context metadata, hook delivery, instruction files and token usage without storing prompt text."
+    }
+  ]
+}

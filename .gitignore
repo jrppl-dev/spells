@@ -1,0 +1,23 @@
+dist/
+build/
+.spec/
+.DS_Store
+# machine-only spells (README, "Machine-local spells"): never committed, and left out of status, branch and cleanup checks
+local/
+state/
+# secrets, never in this repo
+.env*
+*.log
+# generated: dependencies, caches and coverage output
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+coverage/
+*.tsbuildinfo
+# editors
+.idea/
+.vscode/

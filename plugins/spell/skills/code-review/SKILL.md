@@ -1,0 +1,20 @@
+---
+name: code-review
+description: Review a diff against a fixed point for defects, spec gaps and standards breaches, using the bundled references/code-review.md. Use it when asked to review a branch, PR or work in progress, including as the review step of an implementation flow.
+---
+
+# Spell code review
+
+`references/code-review.md` (in this skill's directory) is the single source for what to check, the evidence gate, the tiers and the output. This skill only adds how the review runs and overrides nothing in that file. If it is missing or unreadable, say so and stop. Do not review from memory.
+
+1. Read `references/code-review.md` in full. Pin the base, list the commits, and confirm the ref resolves and the diff is not empty. Find the spec and the standards sources as the contract says; ask for the spec before skipping that axis.
+2. Review each axis in a fresh context, so one axis cannot bias another and no reviewer sees the author's reasoning. With subagents (Claude Code), launch one per axis in a single parallel call, each with `model: "sonnet"` (never the top tier):
+   - Defect: the contract's defect checks, silent failures included.
+   - Spec: the spec text, read-only; read tickets only through a read-only route the user has approved. Skip when there is no spec.
+   - Standards: the standards files found, plus the smell baseline.
+   For a large or risky diff (authorization, tenant scoping, migrations, money, concurrency), split Defect into parallel specialists: `security-reviewer`, `silent-failure-hunter`, and a general reviewer.
+   Without subagents (Codex), run the axes one after another, finishing and writing down each before the next; the fresh-context guarantee does not hold there, so say so in the report.
+3. Give every reviewer the same brief: the diff and commit-list commands, its axis, the instruction to read `references/code-review.md` (give the absolute path) and follow its gate, tiers and evidence rules, and these overrides, which win over any agent's own prompt: read-only; no tests, linters, static analysis or dependency audits; no APPROVE or BLOCK verdicts; no posting anywhere; return `Axis | Tier | File : Line | Issue` rows with their evidence, or "none", in under about 400 words.
+4. Merge: dedup the same issue across reviewers into one finding with the strongest evidence. Keep the axes separate and never rerank across them.
+5. Refute: for each Must-fix, re-read the cited code yourself and look for the guard, caller check or test that kills it. Drop or downgrade what fails. Reviewer output is a lead, not a verified finding.
+6. Report in the contract's output format. Report findings in chat only; never post them (policy-guards.md).

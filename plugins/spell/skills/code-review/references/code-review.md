@@ -1,0 +1,67 @@
+# Code Review Profile
+
+Review layer: read only for code reviews. Language- and framework-independent. A bracketed key names the public source behind a rule (see `references/sources.md` in the `spell:standards` skill, when present); no key means house policy.
+
+## Purpose and scope
+Find verified defects that cause security problems, incorrect behaviour, data loss or leakage, isolation failures between tenants or users, material performance issues or operational unreliability. Review design, functionality, complexity, tests, naming and comments [Google:Review]. Skip formatting and anything a linter or formatter owns [SWE]. Do not run test suites or static analysis while forming the review.
+
+## Procedure
+1. Pin the base: the fixed point the user gives, or the merge-base with the target branch. Review `git diff <base>...HEAD` and list `git log <base>..HEAD --oneline` for ticket keys. If the ref does not resolve or the diff is empty, stop and ask.
+2. Read the diff, the surrounding context, callers, tests and configuration; look at the change in its broad context [Google:Review].
+3. Pre-existing defects: report unchanged code only when the change activates its defect, or for a critical security issue, labelled "pre-existing".
+
+## Pre-report gate
+For every defect: cite the exact line, name the concrete failure, check callers and tests for an existing guard, and defend the tier. Try to refute each Must-fix before reporting it. If a step fails, downgrade or drop the finding. Zero findings is a valid review. Merge repeats of one issue into one finding ("5 methods miss X").
+
+## Defect axis
+Check, wherever the diff touches them:
+- Input and state: missing, null and empty values; omission versus null in partial updates [RFC7396]; boundary values.
+- Authorization and isolation: access checked per record, not only per role or route [OWASP:A01].
+- Concurrency and delivery: duplicate delivery and reordering [AWS:SQS]; idempotency of retried operations [AWS:Idempotency]; bounded retries with backoff [SRE]; consistent lock ordering across code paths.
+- Writes: partial failure, rollback within one datastore, and steps that cannot be rolled back (external calls, messages). A message published before the transaction commits can describe data that never existed.
+- Remote calls without a timeout [AWS:Timeouts; Fowler:CircuitBreaker].
+- Silent failures [OWASP:Errors]: an empty catch, log-and-continue on an error the caller needed, a fallback that returns a valid-looking value for a failure, an exception wrapped without its original cause.
+- Security, from the OWASP cheat sheets:
+  - Deserialising untrusted input in a format that can instantiate objects; use a plain data format such as JSON [OWASP:Deserialize].
+  - Dynamic code evaluation or OS commands built from input; avoid calling OS commands directly [OWASP:Command].
+  - Queries built by concatenating input instead of parameters [OWASP:SQL].
+  - Request data bound straight onto domain or persistence objects; allow-list the fields [OWASP:MassAssign].
+  - Fast hashes for passwords, or non-cryptographic randomness for secrets [OWASP:Passwords].
+  - Uploads without type, size and name checks, or stored under the web root with the client's file name [OWASP:Upload].
+  - Size and depth not bounded before parsing [OWASP:Input]; secrets or tokens written to logs [OWASP:Logging].
+- Data changes: a schema change that breaks the previous release, such as dropping a column it still reads; use expand, migrate, contract [Fowler:ParallelChange]. A missing reverse migration is a Consider, not a defect [Fowler:EvoDB]. A migration that drops data needs a recovery path. Check the lock level of each DDL statement on large tables against the engine's documentation.
+- Floating-point types for money: binary floats are approximate; use a decimal or integer minor-unit type [PoEAA Money, partial].
+- Tests that assert outcomes, not only mock interactions [Fowler:Mocks].
+
+Not findings: validation or error handling the caller already does, a "magic number" on an obvious constant, length complaints on an exhaustive switch, N+1 over a small fixed loop, a call documented as intentionally detached, test fixtures. Security noise: example environment files, clearly marked test credentials, public keys, fast hashes used as checksums.
+
+## Spec axis
+Find the originating ticket or spec: an issue-tracker key in the branch or commit messages, a path the user gave, a spec under docs/, .scratch/ or .spec/, or a ticket in the repo tracker. Read it directly and read-only, through a read-only route the user has approved for that system. Report requirements that are missing or partial, behaviour added that was not asked for, and requirements that look implemented but are wrong, quoting the ticket line for each. If no spec is found, ask the user where it is; only when there is none, say so and skip this axis. Never guess a spec.
+
+## Standards axis
+The rules are the repository's CODING_STANDARDS.md and CONTRIBUTING.md when present, plus the `spell:standards` skill's `references/senior-engineering.md` and the `spell:code-design-patterns` skill's `references/design-patterns.md` when present. Repository agent files (CLAUDE.md, AGENTS.md) are not standards. Always read CODING_STANDARDS.md when it exists: it holds the repository's recorded judgement-call rules. A clear breach of a written rule is Must-fix and cites the rule; a debatable one is Consider. Where a written repository standard endorses something the smell baseline would flag, the standard wins and the smell is not reported.
+
+Smell baseline [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `spell:code-design-patterns` skill's design-patterns.md ("Smell to refactoring"):
+- Mysterious Name: a name that does not say what the thing is or does. Rename.
+- Duplicated Code: the same code structure in more than one place. Extract the shared shape.
+- Feature Envy: a function that talks more to another module's data than to its own. Move Function onto that data.
+- Data Clumps: the same few data items together in several places. Extract Class or Introduce Parameter Object.
+- Primitive Obsession: a primitive standing in for a domain concept. Replace Primitive with Object.
+- Repeated Switches: the same switch or if-cascade in several places. Replace Conditional with Polymorphism.
+- Shotgun Surgery: one change forces small edits across many modules. Move Function and Move Field into one module.
+- Divergent Change: one module changed for several unrelated reasons. Split Phase or Extract Class.
+- Speculative Generality: hooks and special cases for things that are not required. Inline or delete.
+- Message Chains: long navigation through intermediate objects. Hide Delegate, or move the use down the chain.
+- Middle Man: half a class's methods delegate elsewhere. Remove Middle Man.
+- Refused Bequest: a subclass refuses the superclass interface; replace the inheritance with delegation. A subclass that ignores only some inherited behaviour is rarely worth a finding.
+- Comments: a comment that restates the code or props up a murky name or long function. Extract Function or rename, then delete it. A comment that explains why stays. Report only added or changed comments.
+
+When the review is of the agent's own change (the self-review gate), these are also Must-fix: an added or changed comment that restates the code or a storage detail a name could carry; a new name that reuses an existing codebase term for another concept or says where data came from instead of what it is; a partial-update merge outside the owner of the data; a DTO method that decides domain meaning; any code matching an example marked Bad in the `spell:standards` skill's references/examples.md, when present.
+
+Regressions are Must-fix: the diff violates the regression guard in the `spell:standards` skill's senior-engineering.md ("Refactoring rules") when present, or changes behaviour while claiming a refactor, or deletes tests that covered the moved behaviour. Cite the guard.
+
+## Tiers and output
+- Must-fix: security, correctness or data integrity, including a spec gap that makes behaviour wrong, a clear breach of a written standard, or a regression. Consider: a real but non-blocking reliability, test or performance issue, scope creep, a debatable standards call, or a smell. Drop nits. Separate required changes from suggestions [Google:Review].
+- A defect finding needs a failure walkthrough, file and line, impact and fix direction; drop unverified defect theories. A standards or smell finding needs the rule or smell with its key, the quoted hunk, file and line, and the fix.
+- Output a compact table `# | Axis | Tier | File : Line | Issue`, then short sections per finding, Must-fix first. Keep the axes separate; do not merge or rerank across them. Put supporting call sites in rows tagged `context`. Keep each axis under about 400 words. End with one line per axis (finding count and its worst issue) and a one-line Clean note for checked dimensions with no findings.
+- Never post findings to a PR or issue (policy-guards.md); drafted text for the user to post is plain text, no backticks or double-asterisk bold.

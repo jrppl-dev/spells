@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Markdown task lists, shared by the spell-tasks pane and any agent or editor.
+
+One markdown file per list: `- [ ] text` open, `- [x] text` done, `# heading` groups, two-space indent nests.
+A list lives in one of three scopes:
+
+  local     <project>/.tasks/<list>.md, the nearest .tasks/ above the current folder (never the home folder)
+  global    $SPELL_TASKS_DIR/<list>.md, else $DEV_TASKS_DIR (legacy name), else <$AI_HOME or ~/.spellbook>/state/tasks
+  personal  a folder in the Obsidian vault ($OBSIDIAN_TASKS_DIR inside it, default Tasks); only when Obsidian is installed
+            and one vault is found ($OBSIDIAN_VAULT picks it explicitly)
+
+A name found in several scopes resolves local, then global, then personal.
+
+  tasks                          show the list for the current git branch (or newest)
+  tasks ls                       all lists with progress and scope
+  tasks scopes                   where each scope stores lists, and whether it is available
+  tasks show <list>              one list, items numbered
+  tasks new <list> <scope>       create an empty list; scope is --local, --global or --personal
+  tasks add <list> <text>        append an open item to an existing list
+  tasks add <list> <text> <scope>   same, creating the list in that scope (--local, --global, --personal) when it is missing
+  tasks done <list> <n>...       mark item(s) n done
+  tasks undo <list> <n>...       mark item(s) n open
+  tasks move <list> <scope>      copy the list to another scope, check the copy, then remove the original
+  tasks path <list>              print the file path (edit it directly for bulk changes); a missing list: its global path
+  tasks archive <list>           move the list to .archive/ next to it (never deletes)
+  tasks archived                 list archived lists
+  tasks restore <list>           move the newest archived copy of <list> back
+
+With Obsidian available, creating a list needs a scope on purpose: whoever creates one asks the user first whether
+it is personal, else global or local, and passes the answer. Without Obsidian, `tasks add` creates a missing list in
+the nearest project folder (global in the home folder) as before.
+"""
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SCOPES = ("local", "global", "personal")
+
+
+def default_dir() -> Path:
+    """Global lists default to the harness state folder: $AI_HOME, else ~/.spellbook (hooks/tasks.ts applies the same rule)."""
+    return Path(os.environ.get("AI_HOME") or "~/.spellbook").expanduser() / "state" / "tasks"
+
+
+DIR = Path(os.environ.get("SPELL_TASKS_DIR") or os.environ.get("DEV_TASKS_DIR") or default_dir()).expanduser()
+TASK = re.compile(r"^(\s*)[-*] \[( |x|X)\] (.*)$")
+GLOBAL_DIR = DIR
+
+
+def project_dir() -> Path | None:
+    """Nearest .tasks/ folder from the current directory upwards (never the home folder), else None."""
+    home = Path.home().resolve()
+    for d in [Path.cwd().resolve(), *Path.cwd().resolve().parents]:
+        if d == home or d == d.parent:
+            return None
+        if (d / ".tasks").is_dir():
+            return d / ".tasks"
+    return None
+
+
+def local_dir() -> Path | None:
+    """Where a new local list goes: the nearest .tasks/, else one in the current folder; none in the home folder."""
+    proj = project_dir()
+    if proj:
+        return proj
+    cwd = Path.cwd().resolve()
+    return None if cwd in (Path.home().resolve(), Path(cwd.anchor)) else cwd / ".tasks"
+
+
+def has_obsidian_app() -> bool:
+    home = Path.home()
+    local = os.environ.get("LOCALAPPDATA")
+    apps = [Path("/Applications/Obsidian.app"), home / "Applications" / "Obsidian.app"]
+    if local:
+        apps.append(Path(local) / "Programs" / "Obsidian" / "Obsidian.exe")
+    return any(a.exists() for a in apps) or shutil.which("obsidian") is not None
+
+
+def registry_vaults(text: str) -> list[tuple[str, bool]]:
+    """The vaults in Obsidian's registry: `vaults` is an object keyed by vault id (a list is read too); junk gives none."""
+    try:
+        vaults = json.loads(text).get("vaults") or {}
+        entries = vaults if isinstance(vaults, list) else list(vaults.values())
+        return [(e["path"].rstrip("/"), e.get("open") is True) for e in entries if isinstance(e, dict) and isinstance(e.get("path"), str) and e["path"]]
+    except (ValueError, AttributeError):
+        return []
+
+
+def find_vault() -> Path | None:
+    """$OBSIDIAN_VAULT when it holds a .obsidian folder, else the single open (or single) vault in Obsidian's registry."""
+    chosen = (os.environ.get("OBSIDIAN_VAULT") or "").strip()
+    if chosen:
+        p = Path(chosen).expanduser()
+        return p if (p / ".obsidian").is_dir() else None
+    home = Path.home()
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    registries = [home / "Library/Application Support/obsidian/obsidian.json", xdg / "obsidian/obsidian.json"]
+    if os.environ.get("APPDATA"):
+        registries.append(Path(os.environ["APPDATA"]) / "obsidian/obsidian.json")
+    for registry in registries:
+        if not registry.is_file():
+            continue
+        try:
+            valid = [(p, o) for p, o in registry_vaults(registry.read_text()) if (Path(p) / ".obsidian").is_dir()]
+        except OSError:
+            return None
+        pool = [p for p, o in valid if o] or [p for p, _ in valid]
+        return Path(pool[0]) if len(pool) == 1 else None
+    return None
+
+
+def vault_subfolder(raw: str | None) -> str | None:
+    """A relative folder inside the vault (default Tasks); None when it is absolute or climbs out with `..`."""
+    value = (raw or "").strip()
+    if not value:
+        return "Tasks"
+    if value.startswith("/") or re.match(r"^[A-Za-z]:", value):
+        return None
+    parts = [p for p in re.split(r"[\\/]+", value) if p]
+    return None if not parts or any(p in (".", "..") for p in parts) else "/".join(parts)
+
+
+def personal_dir() -> Path | None:
+    """The personal lists folder, or None when Obsidian is not installed, no single vault is found, or the folder escapes the vault."""
+    if not has_obsidian_app():
+        return None
+    vault, sub = find_vault(), vault_subfolder(os.environ.get("OBSIDIAN_TASKS_DIR"))
+    if vault is None or sub is None:
+        return None
+    folder = (vault / sub).resolve()
+    return folder if folder.is_relative_to(vault.resolve()) else None
+
+
+def scope_dir(scope: str) -> Path:
+    """The folder of a scope for creating lists; exits with the reason when the scope is not available."""
+    if scope == "global":
+        return GLOBAL_DIR
+    if scope == "local":
+        d = local_dir()
+        return d if d else sys.exit("no project folder: the current folder is the home folder; use --global or --personal")
+    d = personal_dir()
+    return d if d else sys.exit("personal lists unavailable: no Obsidian app or vault found (set OBSIDIAN_VAULT to a vault folder)")
+
+
+def scope_of(p: Path) -> str:
+    if p.parent == GLOBAL_DIR:
+        return "global"
+    pd = personal_dir()
+    return "personal" if pd and p.parent == pd else "local"
+
+
+def check_name(name: str) -> None:
+    if not re.fullmatch(r"[\w.-]+", name):
+        sys.exit(f"invalid list name: {name!r} (letters, digits, '.', '-', '_')")
+
+
+def existing(name: str, scope: str | None = None) -> Path | None:
+    """The list file called name: in the given scope, else the first of local, global, personal."""
+    check_name(name)
+    for s in [scope] if scope else SCOPES:
+        d = {"local": project_dir(), "global": GLOBAL_DIR, "personal": personal_dir()}[s]
+        if d and (d / f"{name}.md").exists():
+            return d / f"{name}.md"
+    return None
+
+
+def path(name: str) -> Path:
+    p = existing(name)
+    if p is None:
+        sys.exit(f"no list {name!r}. See: tasks ls. To create it, ask the user whether it is personal (Obsidian), global or local, then: tasks new {name} --personal|--global|--local")
+    return p
+
+
+def lists() -> list[Path]:
+    """Local lists first, then global, then personal; a name in an earlier scope hides the same name in a later one."""
+    out: list[Path] = []
+    seen: set[str] = set()
+    for d in (project_dir(), GLOBAL_DIR, personal_dir()):
+        for p in sorted(d.glob("*.md")) if d and d.exists() else []:
+            if p.stem not in seen:
+                seen.add(p.stem)
+                out.append(p)
+    return out
+
+
+def tasks_of(lines: list[str]) -> list[int]:
+    return [i for i, line in enumerate(lines) if TASK.match(line)]
+
+
+def show(name: str) -> None:
+    p = path(name)
+    lines = p.read_text().split("\n")
+    idx = tasks_of(lines)
+    done = sum(1 for i in idx if TASK.match(lines[i]).group(2) != " ")
+    print(f"{name}  ({done}/{len(idx)} done, {scope_of(p)})  {p}")
+    for i, line in enumerate(lines):
+        m = TASK.match(line)
+        if m:
+            mark = "x" if m.group(2) != " " else " "
+            print(f"{idx.index(i) + 1:>3}. {m.group(1)}[{mark}] {m.group(3)}")
+        elif line.startswith("#"):
+            print(f"\n{line.lstrip('# ')}")
+
+
+def set_state(name: str, numbers: list[str], is_done: bool) -> None:
+    p = path(name)
+    lines = p.read_text().split("\n")
+    idx = tasks_of(lines)
+    for n in numbers:
+        if not n.isdigit() or not 1 <= int(n) <= len(idx):
+            sys.exit(f"no item {n} (list has {len(idx)})")
+        i = idx[int(n) - 1]
+        lines[i] = re.sub(r"\[( |x|X)\]", "[x]" if is_done else "[ ]", lines[i], count=1)
+    p.write_text("\n".join(lines))
+    show(name)
+
+
+def with_frontmatter(text: str) -> str:
+    """Obsidian properties for a list stored in the vault; a list that has them already is left as it is."""
+    if text.startswith("---\n"):
+        return text
+    return f"---\ntags: [reference]\ncreated: {datetime.date.today().isoformat()}\n---\n\n{text}"
+
+
+ADDED_FRONTMATTER = re.compile(r"---\ntags: \[reference\]\ncreated: \d{4}-\d{2}-\d{2}\n---\n\n")
+
+
+def without_frontmatter(text: str) -> str:
+    """Removes only the properties with_frontmatter added; other front matter stays."""
+    return ADDED_FRONTMATTER.sub("", text, count=1) if ADDED_FRONTMATTER.match(text) else text
+
+
+def new(name: str, scope: str) -> Path:
+    check_name(name)
+    other = existing(name)
+    if other is not None:
+        sys.exit(f"a {scope_of(other)} list named {name!r} already exists ({other}); use it or pick another name")
+    folder = scope_dir(scope)
+    target = folder / f"{name}.md"
+    folder.mkdir(parents=True, exist_ok=True)
+    text = f"# {name}\n"
+    target.write_text(with_frontmatter(text) if scope == "personal" else text)
+    print(f"created {scope} list {name} -> {target}")
+    return target
+
+
+def add(name: str, words: list[str], scope: str | None) -> None:
+    p = existing(name, scope)
+    if p is None:
+        if scope is None and personal_dir() is None:
+            scope = "local" if local_dir() else "global"  # no Obsidian: nothing to ask, keep the plain behaviour
+        if scope is None:
+            path(name)  # exits with the instruction to ask the user for a scope
+        p = new(name, scope)
+    p.write_text(p.read_text().rstrip("\n") + f"\n- [ ] {' '.join(words)}\n")
+    show(name)
+
+
+def move(name: str, scope: str) -> None:
+    """Copy to the other scope, verify the copy, then remove the original. Never overwrites a list of the same name."""
+    src = path(name)
+    if scope_of(src) == scope:
+        sys.exit(f"{name} is already {scope}")
+    folder = scope_dir(scope)
+    dest = folder / f"{name}.md"
+    if dest.exists():
+        sys.exit(f"a {scope} list named {name!r} already exists ({dest}); nothing moved")
+    text = src.read_text()
+    out = with_frontmatter(text) if scope == "personal" else without_frontmatter(text)
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(dest, "x") as f:  # "x": fails instead of overwriting if the list appeared meanwhile
+        f.write(out)
+    if dest.read_text() != out:
+        sys.exit(f"the copy at {dest} did not match; the original stays at {src}")
+    src.unlink()
+    print(f"moved {name} -> {scope}: {dest}")
+
+
+def default_list() -> str:
+    try:
+        branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        branch = ""
+    proj = project_dir()
+    pool = [p for p in lists() if proj and p.parent == proj] or lists()
+    for p in pool:
+        if branch and (branch == p.stem or branch.startswith(p.stem)):
+            return p.stem
+    if not pool:
+        sys.exit(f"no lists yet; create one with: tasks new <list> --personal|--global|--local")
+    return max(pool, key=lambda p: p.stat().st_mtime).stem
+
+
+def archive_dirs() -> list[Path]:
+    return [d / ".archive" for d in (project_dir(), GLOBAL_DIR, personal_dir()) if d]
+
+
+def archived() -> list[Path]:
+    return [p for d in archive_dirs() if d.is_dir() for p in sorted(d.glob("*.md"))]
+
+
+def archive(name: str) -> None:
+    p = path(name)
+    dest_dir = p.parent / ".archive"
+    dest_dir.mkdir(exist_ok=True)
+    dest = dest_dir / p.name
+    if dest.exists():
+        dest = dest_dir / f"{p.stem}-{int(p.stat().st_mtime)}-{os.getpid()}.md"
+    p.rename(dest)
+    print(f"archived {name} -> {dest}")
+
+
+def restore(name: str) -> None:
+    # newest archived copy named <name>.md or <name>-<stamp>.md, searched local first
+    hits = [p for p in archived() if p.stem == name or re.fullmatch(re.escape(name) + r"-\d+(-\d+)?", p.stem)]
+    if not hits:
+        sys.exit(f"no archived list {name!r}; see: tasks archived")
+    src = max(hits, key=lambda p: p.stat().st_mtime)
+    target = src.parent.parent / f"{name}.md"
+    if target.exists():
+        sys.exit(f"{target} already exists; not overwriting")
+    src.rename(target)
+    print(f"restored {name} -> {target}")
+
+
+def scope_flag(arg: str) -> str | None:
+    return arg[2:] if arg in ("--local", "--global", "--personal") else None
+
+
+def main(argv: list[str]) -> None:
+    if not argv:
+        return show(default_list())
+    cmd, rest = argv[0], argv[1:]
+    # a scope flag may stand anywhere after the command: `tasks add --global list text`, `tasks new list --personal`
+    flags = [scope_flag(a) for a in rest if scope_flag(a)]
+    rest = [a for a in rest if not scope_flag(a)]
+    scope = flags[0] if flags else None
+    if cmd == "ls":
+        for p in lists():
+            lines = p.read_text().split("\n")
+            idx = tasks_of(lines)
+            done = sum(1 for i in idx if TASK.match(lines[i]).group(2) != " ")
+            print(f"{p.stem:<30} {done}/{len(idx)}  {scope_of(p)}")
+    elif cmd == "scopes":
+        proj, pd = local_dir(), personal_dir()
+        print(f"local     {proj if proj else 'unavailable (home folder)'}")
+        print(f"global    {GLOBAL_DIR}")
+        print(f"personal  {pd if pd else 'unavailable (no Obsidian app or single vault found; set OBSIDIAN_VAULT)'}")
+    elif cmd == "show" and len(rest) == 1:
+        show(rest[0])
+    elif cmd == "new" and len(rest) == 1 and scope:
+        new(rest[0], scope)
+    elif cmd == "add" and len(rest) >= 2:
+        add(rest[0], rest[1:], scope)
+    elif cmd in ("done", "undo") and len(rest) >= 2:
+        set_state(rest[0], rest[1:], cmd == "done")
+    elif cmd == "move" and len(rest) == 2 and rest[1] in SCOPES:
+        move(rest[0], rest[1])
+    elif cmd == "move" and len(rest) == 1 and scope:
+        move(rest[0], scope)
+    elif cmd == "archive" and len(rest) == 1:
+        archive(rest[0])
+    elif cmd == "archived":
+        for p in archived():
+            print(f"{p.stem:<30} {scope_of(p.parent.parent / 'x.md')}  {p}")
+    elif cmd == "restore" and len(rest) == 1:
+        restore(rest[0])
+    elif cmd == "path" and len(rest) == 1:
+        print(existing(rest[0]) or GLOBAL_DIR / f"{rest[0]}.md")  # a missing list: where the global scope would keep it
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

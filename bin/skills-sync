@@ -1,0 +1,325 @@
+#!/usr/bin/env bash
+# skills-sync — validate spell, build the Claude Code and Codex copies, build cloud upload zips.
+# Source skills are usually unprefixed (Claude Code shows spell:<name>); a source may set name: spell:<dir>
+# when Slash/Tab must insert /spell:<dir> without doubling the plugin prefix. Both tools load generated copies
+# holding only the enabled spells (state/spells.json): Claude Code reads build/claude/spell in place, Codex installs
+# build/codex/spell, whose skills are renamed spell-<name> because Codex resolves plugin skills by bare name.
+# Usage: skills-sync [--check | --install | --claude | --claude-if-stale | --list-json | --uploaded <skill>]
+#   --check            validate only, change nothing (also flags a stale Claude Code build or Codex copy)
+#   --install          build the Claude Code copy, then build and register the Codex copy: no validation
+#                      (no PyYAML needed) and no cloud zips (bootstrap)
+#   --claude           build the Claude Code copy only: no validation, no CLI (bootstrap, before claude plugin install)
+#   --claude-if-stale  rebuild the Claude Code copy when it is missing or older than its sources; on a rebuild print
+#                      a systemMessage asking for /reload-plugins; always exit 0 (SessionStart hook)
+#   --list-json        print every spell with its enabled, locked and model_invoked flags (spell:installer)
+#   --uploaded         record that dist/<skill>.zip was uploaded to claude.ai/ChatGPT
+set -euo pipefail
+ROOT="${SKILLS_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}"   # this checkout, wherever it lives
+PLUGIN="$ROOT/plugins/spell"
+CLAUDE="${CLAUDE_BIN:-claude}"
+CODEX="${CODEX_BIN:-codex}"
+PYTHON="${PYTHON_BIN:-python3}"
+STATE_FILE="$ROOT/state/spells.json"   # {"disabled": [...]}; git-ignored, absent means every spell is on
+LOCKED_SPELLS="installer standards code-design-patterns"    # always built: the switch itself, and the rules every coding session loads
+CLAUDE_BUILD="$ROOT/build/claude"
+CLAUDE_PLUGIN="$CLAUDE_BUILD/spell"    # generated; .claude-plugin/marketplace.json points here
+CLAUDE_STAMP="$CLAUDE_BUILD/.built"    # mtime = when the build in place started copying its sources
+CLAUDE_LOCK="$CLAUDE_BUILD/.lock"
+CODEX_PLUGIN="$ROOT/build/codex/spell"   # generated; .agents/plugins/marketplace.json points here
+CODEX_PREFIX=spell-
+CLOUD_SKILLS=(handoff autopilot)   # also uploaded to claude.ai / ChatGPT
+CODEX_MODE=plugin           # plugin | symlink (symlink links the Codex copy into ~/.agents/skills)
+AGENTS_SKILLS="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"        # symlink target (tests override)
+CODEX_CACHE="${CODEX_CACHE_DIR:-$HOME/.codex/plugins/cache}"      # plugin cache (tests override)
+MODE="${1:-}"
+
+if ! "$PYTHON" -c 'import yaml' >/dev/null 2>&1; then
+  pyenv_root="${PYENV_ROOT:-$HOME/.pyenv}"
+  pyenv_version="$(head -n1 "$pyenv_root/version" 2>/dev/null || true)"
+  pyenv_python="$pyenv_root/versions/$pyenv_version/bin/python3"
+  if [ -x "$pyenv_python" ] && "$pyenv_python" -c 'import yaml' >/dev/null 2>&1; then
+    PYTHON="$pyenv_python"
+  fi
+fi
+
+# NUL-separated so names with spaces are hashed; the pipeline stops at the first failing stage instead of hashing what is left
+skill_hash() { (set -o pipefail; cd "$PLUGIN/skills" && find "$1" \( -type f -o -type l \) ! -name .DS_Store -print0 | LC_ALL=C sort -z | xargs -0 shasum | shasum | cut -d' ' -f1); }
+
+if [ "$MODE" = "--uploaded" ]; then
+  case "${2:-}" in ""|*[!a-z0-9-]*) echo "usage: skills-sync --uploaded <skill> (lowercase letters, digits, -)" >&2; exit 1 ;; esac
+  built="$ROOT/dist/.${2:-}.built"
+  [ -n "${2:-}" ] && [ -f "$built" ] || { echo "no built zip for '${2:-}' — run skills-sync first" >&2; exit 1; }
+  cp "$built" "$ROOT/dist/.$2.uploaded"; echo "recorded upload of $2"; exit 0
+fi
+
+# --- which spells are on ----------------------------------------------------------------------------------------
+# Prints the disabled names, one per line. strict: an invalid state file is an error naming it. lenient: a warning,
+# and every spell stays on, for the unattended modes that must never leave Claude Code or Codex without spell.
+read_disabled() { # $1 = strict | lenient
+  "$PYTHON" - "$STATE_FILE" "$1" <<'PY'
+import json, pathlib, sys
+path, mode = pathlib.Path(sys.argv[1]), sys.argv[2]
+if not path.exists():
+    sys.exit(0)
+try:
+    data = json.loads(path.read_text())
+    names = data.get("disabled", []) if isinstance(data, dict) else None
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        raise ValueError('expected {"disabled": ["<spell>", ...]}')
+except ValueError as e:
+    message = f"{path}: invalid spell state ({str(e).splitlines()[0]})"
+    if mode == "strict":
+        sys.exit(message)
+    print(f"⚠ {message}; building every spell", file=sys.stderr)
+    sys.exit(0)
+print("\n".join(names))
+PY
+}
+
+source_spells() { # every spell folder with a SKILL.md; a dangling link has none and is skipped
+  local d
+  for d in "$PLUGIN"/skills/*/; do [ -f "$d/SKILL.md" ] && basename "$d"; done
+  return 0
+}
+
+is_enabled() { # $1 = spell name
+  case " $LOCKED_SPELLS " in *" $1 "*) return 0 ;; esac
+  ! printf '%s\n' "$DISABLED" | grep -qxF -- "$1"
+}
+
+enabled_spells() {
+  local n
+  for n in $(source_spells); do if is_enabled "$n"; then echo "$n"; fi; done
+}
+
+warn_unknown_disabled() {
+  local n known; known=$(source_spells)
+  for n in $DISABLED; do
+    printf '%s\n' "$known" | grep -qxF -- "$n" || echo "⚠ $STATE_FILE disables '$n', which is not a spell: ignored" >&2
+  done
+  return 0
+}
+
+STATE_WARNING=
+if [ "$MODE" = "--claude-if-stale" ]; then
+  STATE_WARNING=$(read_disabled lenient 2>&1 >/dev/null) || true
+  DISABLED=$(read_disabled lenient 2>/dev/null) || DISABLED=
+elif [ "$MODE" = "--claude" ] || [ "$MODE" = "--install" ]; then
+  DISABLED=$(read_disabled lenient) || DISABLED=
+else
+  DISABLED=$(read_disabled strict) || { echo "nothing changed" >&2; exit 1; }
+  warn_unknown_disabled
+fi
+
+if [ "$MODE" = "--list-json" ]; then
+  # shellcheck disable=SC2046
+  "$PYTHON" - "$PLUGIN/skills" "$LOCKED_SPELLS" $(enabled_spells) <<'PY'
+import json, pathlib, re, sys
+skills, locked, enabled = pathlib.Path(sys.argv[1]), set(sys.argv[2].split()), set(sys.argv[3:])
+rows = []
+for d in sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+    front = d.joinpath("SKILL.md").read_text().split("---\n", 2)
+    user_only = len(front) > 2 and re.search(r"^disable-model-invocation:\s*true\s*$", front[1], re.M) is not None
+    rows.append({"name": d.name, "enabled": d.name in enabled, "locked": d.name in locked, "model_invoked": not user_only})
+print(json.dumps(rows, indent=1))
+PY
+  exit 0
+fi
+
+validate() {
+  "$PYTHON" - "$PLUGIN/skills" "${CLOUD_SKILLS[@]}" <<'PY'
+import sys, pathlib
+try:
+    import yaml
+except ImportError:
+    sys.exit("PyYAML unavailable; set PYTHON_BIN to a Python interpreter with PyYAML")
+errors, cloud = [], set(sys.argv[2:])
+for d in sorted(p for p in pathlib.Path(sys.argv[1]).iterdir() if p.is_dir()):
+    f = d / "SKILL.md"
+    if not f.is_file():
+        errors.append(f"{d}: missing SKILL.md"); continue
+    parts = f.read_text().split("---\n", 2)
+    if len(parts) < 3 or parts[0] != "":
+        errors.append(f"{f}: missing or unterminated frontmatter"); continue
+    try:
+        fm = yaml.safe_load(parts[1]) or {}
+    except yaml.YAMLError as e:
+        errors.append(f"{f}: invalid YAML: {str(e).splitlines()[0]}"); continue
+    name, desc = fm.get("name"), fm.get("description")
+    # Bare dir name, or spell:<dir> (Claude Code does not double an existing plugin prefix)
+    if name != d.name and name != f"spell:{d.name}":
+        errors.append(f"{f}: name '{name}' != directory '{d.name}' (or 'spell:{d.name}')")
+    if str(name).startswith("spell-"): errors.append(f"{f}: name must not start with 'spell-' (skills-sync adds it for Codex)")
+    if not desc: errors.append(f"{f}: missing description")
+    elif len(str(desc)) > 1024: errors.append(f"{f}: description {len(str(desc))} chars > 1024")
+    elif d.name in cloud and len(str(desc)) > 200: errors.append(f"{f}: description {len(str(desc))} chars > 200 (claude.ai limit)")
+print("\n".join(errors) or "skills ok")
+sys.exit(1 if errors else 0)
+PY
+}
+
+# Copies each enabled spell into $1, renamed <$2><name> in folder and frontmatter when $2 is set.
+# Source frontmatter may be name: <dir> or name: spell:<dir>; both become name: <$2><dir> for Codex.
+copy_skills() { # $1 = destination skills dir, $2 = name prefix ("" keeps the names)
+  local n
+  for n in $(enabled_spells); do
+    cp -RL "$PLUGIN/skills/$n" "$1/$2$n" || return 1   # -L: a symlinked skill is copied by content, so the rename below never edits its source
+    if [ -n "$2" ]; then
+      sed -i.bak -e "1,/^---\$/s/^name: spell:$n\$/name: $2$n/" -e "1,/^---\$/s/^name: $n\$/name: $2$n/" "$1/$2$n/SKILL.md" || return 1
+      rm -f "$1/$2$n/SKILL.md.bak"
+    fi
+  done
+}
+
+# Codex copy: manifests plus every enabled spell renamed <CODEX_PREFIX><name>, in folder and frontmatter.
+build_codex() { # $1 = destination plugin dir (replaced)
+  local dest=$1
+  rm -rf "$dest"; mkdir -p "$dest/skills"
+  cp -R "$PLUGIN/.codex-plugin" "$dest/"; cp "$PLUGIN/plugin.json" "$dest/"
+  copy_skills "$dest/skills" "$CODEX_PREFIX"
+  find "$dest" -name .DS_Store -delete
+}
+
+install_codex() {
+  command -v "$CODEX" >/dev/null 2>&1 || { echo "codex CLI not found ($CODEX) — Codex copy not built" >&2; exit 1; }
+  build_codex "$CODEX_PLUGIN"
+  if [ "$CODEX_MODE" = plugin ]; then
+    "$CODEX" plugin remove spell@spell >/dev/null 2>&1 || true   # first run: not installed yet
+    "$CODEX" plugin add spell@spell >/dev/null \
+      || { echo "codex plugin add failed — Codex now has NO spell; fix and rerun skills-sync" >&2; exit 1; }
+  else
+    mkdir -p "$AGENTS_SKILLS"
+    for d in "$CODEX_PLUGIN"/skills/*/; do ln -sfn "${d%/}" "$AGENTS_SKILLS/$(basename "$d")"; done
+  fi
+}
+
+# --- the Claude Code copy ---------------------------------------------------------------------------------------
+# Claude Code reads build/claude/spell in place, so a build is made aside, then swapped in, under a lock
+# (mkdir is atomic) that sessions starting together share. A lock older than two minutes is left by a crash.
+LOCK_HELD= NEW_BUILD= NEW_STAMP=
+cleanup() {
+  if [ -n "$NEW_BUILD" ]; then rm -rf "$NEW_BUILD"; fi
+  if [ -n "$NEW_STAMP" ]; then rm -f "$NEW_STAMP"; fi
+  if [ -n "$LOCK_HELD" ]; then rm -rf "$CLAUDE_LOCK"; fi
+}
+trap cleanup EXIT
+
+take_lock() {
+  mkdir -p "$CLAUDE_BUILD"
+  if mkdir "$CLAUDE_LOCK" 2>/dev/null; then LOCK_HELD=1; return 0; fi
+  if [ -n "$(find "$CLAUDE_LOCK" -maxdepth 0 -mmin +2 2>/dev/null)" ]; then
+    rm -rf "$CLAUDE_LOCK"
+    if mkdir "$CLAUDE_LOCK" 2>/dev/null; then LOCK_HELD=1; return 0; fi
+  fi
+  return 1
+}
+
+fill_claude_build() { # $1 = empty destination plugin dir
+  local item
+  for item in "$PLUGIN"/* "$PLUGIN"/.[!.]*; do
+    case "$(basename "$item")" in skills|.codex-plugin|'.[!.]*'|.DS_Store) continue ;; esac
+    cp -R "$item" "$1/" || return 1
+  done
+  mkdir -p "$1/skills" && copy_skills "$1/skills" "" || return 1
+  find "$1" -name .DS_Store -delete
+}
+
+# Returns 0 built, 1 failed (message on stderr), 2 lock busy, 3 found fresh once the lock was held (if-stale).
+build_claude() { # $1 = validate | novalidate | if-stale
+  take_lock || return 2
+  rm -rf "$CLAUDE_BUILD"/.spell.new.* "$CLAUDE_BUILD"/.spell.old.*   # left by a killed run: the lock is ours now
+  if [ "$1" = if-stale ] && ! claude_build_is_stale; then return 3; fi   # another session rebuilt it meanwhile
+  NEW_BUILD=$(mktemp -d "$CLAUDE_BUILD/.spell.new.XXXXXX") || { echo "cannot make a temp folder in $CLAUDE_BUILD — nothing changed" >&2; return 1; }
+  NEW_STAMP="$NEW_BUILD.stamp"; : > "$NEW_STAMP"   # taken before copying, so an edit made during the copy still reads as newer
+  if ! fill_claude_build "$NEW_BUILD"; then echo "Claude Code copy not built — nothing changed" >&2; return 1; fi
+  if [ "$1" = validate ] && ! "$CLAUDE" plugin validate "$NEW_BUILD" >/dev/null; then
+    echo "claude plugin validate failed on the new Claude Code copy — nothing changed" >&2; return 1
+  fi
+  local old="$CLAUDE_BUILD/.spell.old.$$"
+  # Each step checked: this runs where set -e is off (callers test its status), and a failed first move
+  # would let the second land the new build inside the old one.
+  if [ -e "$CLAUDE_PLUGIN" ] && ! mv "$CLAUDE_PLUGIN" "$old"; then echo "cannot move the old Claude Code copy aside — nothing changed" >&2; return 1; fi
+  if ! mv "$NEW_BUILD" "$CLAUDE_PLUGIN"; then
+    mv "$old" "$CLAUDE_PLUGIN" 2>/dev/null || true
+    echo "cannot move the new Claude Code copy into place — the old one was put back" >&2; return 1
+  fi
+  NEW_BUILD=
+  mv "$NEW_STAMP" "$CLAUDE_STAMP" || { echo "cannot write $CLAUDE_STAMP — the next run rebuilds" >&2; return 1; }
+  NEW_STAMP=
+  rm -rf "$old"
+}
+
+claude_build_is_stale() {
+  [ -d "$CLAUDE_PLUGIN" ] && [ -f "$CLAUDE_STAMP" ] || return 0
+  [ -z "$(find -L "$PLUGIN" -newer "$CLAUDE_STAMP" ! -name .DS_Store -print 2>/dev/null | head -n1)" ] || return 0
+  if [ -f "$STATE_FILE" ] && [ "$STATE_FILE" -nt "$CLAUDE_STAMP" ]; then return 0; fi
+  [ "$(enabled_spells | LC_ALL=C sort)" = "$(ls "$CLAUDE_PLUGIN/skills" | LC_ALL=C sort)" ] || return 0
+  return 1
+}
+
+if [ "$MODE" = "--claude-if-stale" ]; then
+  if claude_build_is_stale && build_claude if-stale >/dev/null 2>&1; then
+    message="spell: the Claude Code copy was rebuilt; run /reload-plugins to load it"
+    if [ -n "$STATE_WARNING" ]; then message="$message. $STATE_WARNING"; fi
+    "$PYTHON" -c 'import json,sys; print(json.dumps({"systemMessage": sys.argv[1]}))' "$message"
+  fi
+  exit 0
+fi
+
+claude_build_or_exit() { # $1 = validate | novalidate
+  local status=0
+  build_claude "$1" || status=$?
+  if [ "$status" -eq 2 ]; then echo "another skills-sync is building the Claude Code copy ($CLAUDE_LOCK) — try again" >&2; exit 1; fi
+  if [ "$status" -ne 0 ]; then exit 1; fi
+}
+
+if [ "$MODE" = "--claude" ]; then
+  claude_build_or_exit novalidate
+  echo "Claude Code: spell built in $CLAUDE_PLUGIN"
+  exit 0
+fi
+
+# Installing a checked-out release needs no author-time validation, so a fresh machine needs no PyYAML.
+if [ "$MODE" = "--install" ]; then
+  claude_build_or_exit novalidate
+  install_codex
+  echo "Codex: spell installed; start a new session"
+  exit 0
+fi
+
+validate || { echo "validation failed — nothing changed" >&2; exit 1; }
+"$PYTHON" -c 'import json,sys; [json.load(open(f)) for f in sys.argv[1:]]' "$ROOT/.agents/plugins/marketplace.json" "$ROOT/.claude-plugin/marketplace.json" "$PLUGIN/plugin.json" "$PLUGIN/.codex-plugin/plugin.json" \
+  || { echo "invalid plugin manifest — nothing changed" >&2; exit 1; }
+
+if [ "$MODE" = "--check" ]; then
+  "$CLAUDE" plugin validate "$PLUGIN" >/dev/null || { echo "claude plugin validate failed" >&2; exit 1; }
+  if [ ! -d "$CLAUDE_PLUGIN" ]; then echo "⚠ Claude Code copy missing — run skills-sync"
+  elif claude_build_is_stale; then echo "⚠ Claude Code copy stale — run skills-sync"; fi
+  if [ "$CODEX_MODE" = plugin ]; then
+    cache=$(ls -d "$CODEX_CACHE"/spell/spell/*/ 2>/dev/null | sort -V | tail -1 || true)   # version order: 0.10 after 0.9
+    if [ -z "$cache" ]; then
+      echo "⚠ Codex copy missing — run skills-sync"
+    else
+      tmp=$(mktemp -d); build_codex "$tmp/spell"
+      diff -rq -x .DS_Store "$tmp/spell/skills" "${cache}skills" >/dev/null || echo "⚠ Codex copy stale — run skills-sync"
+      rm -rf "$tmp"
+    fi
+  fi
+  exit 0
+fi
+
+claude_build_or_exit validate
+"$CLAUDE" plugin validate "$ROOT" >/dev/null || { echo "claude plugin validate failed on the marketplace (the new Claude Code copy is in place)" >&2; exit 1; }
+install_codex
+
+command -v zip >/dev/null 2>&1 || { echo "zip not found — the cloud upload archives were not built" >&2; exit 1; }
+mkdir -p "$ROOT/dist"
+for s in "${CLOUD_SKILLS[@]}"; do
+  rm -f "$ROOT/dist/$s.zip"
+  (cd "$PLUGIN/skills" && zip -qrX "$ROOT/dist/$s.zip" "$s" -x '*.DS_Store')
+  skill_hash "$s" > "$ROOT/dist/.$s.built"
+  if [ "$(skill_hash "$s")" != "$(cat "$ROOT/dist/.$s.uploaded" 2>/dev/null)" ]; then
+    echo "⚠ $s changed: upload dist/$s.zip to claude.ai (and ChatGPT if supported), then run: skills-sync --uploaded $s"
+  fi
+done
+echo "Claude Code: run /reload-plugins (or start a new session) · Codex: refreshed; start a new session"

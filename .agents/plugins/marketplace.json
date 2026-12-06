@@ -1,0 +1,20 @@
+{
+ "name": "spell",
+ "interface": {
+  "displayName": "Spell"
+ },
+ "plugins": [
+  {
+   "name": "spell",
+   "source": {
+    "source": "local",
+    "path": "./build/codex/spell"
+   },
+   "policy": {
+    "installation": "AVAILABLE",
+    "authentication": "ON_INSTALL"
+   },
+   "category": "Productivity"
+  }
+ ]
+}

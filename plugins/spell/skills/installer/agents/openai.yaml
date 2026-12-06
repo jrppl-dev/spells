@@ -1,0 +1,6 @@
+interface:
+  display_name: "Spell Installer"
+  short_description: "Switch spells on or off"
+  default_prompt: "Use $spell-installer to switch spells on or off."
+policy:
+  allow_implicit_invocation: false

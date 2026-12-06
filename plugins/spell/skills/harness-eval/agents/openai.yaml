@@ -1,0 +1,6 @@
+interface:
+  display_name: "Harness Eval"
+  short_description: "Measure whether a config change improves agent code"
+  default_prompt: "Use $spell-harness-eval to measure whether this configuration change improves agent output."
+policy:
+  allow_implicit_invocation: false
