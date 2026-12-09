@@ -1,55 +1,70 @@
 #!/usr/bin/env bash
 # Continue a saved handoff in a fresh session, then close this session's terminal tab (the transcript stays on disk).
-# Usage: continue.sh [--dry-run] [--no-close] [--account <slug>] <claude|codex|cursor> <slug> [dir]
-#        continue.sh --fresh [--dry-run] [--no-close] [--account <slug>] <claude|codex|cursor> [dir]
+# Usage: continue.sh [--dry-run] [--no-close] [--account <a>] [--harness <h>] <claude|codex|cursor> <slug> [dir]
+#        continue.sh --fresh [--dry-run] [--no-close] [--account <a>] [--harness <h>] <claude|codex|cursor> [dir]
 # --fresh starts the session with no prompt and no handoff slug (for a switch made before any work was done).
-# --account <slug> starts the session on that account home through claude-as / codex-as (default: the calling session's account, from CLAUDE_CONFIG_DIR or CODEX_HOME).
+# --account / --harness start the session through `spellbook <tool> --account <a> --harness <h>`. Each one left out comes
+# from the calling session's spellbook runtime (CLAUDE_CONFIG_DIR or CODEX_HOME = <home>/runtime/<tool>/<a>/<h>).
 # Launcher: Orca when running inside it (needs `orca` on PATH and ORCA_PANE_KEY set), else macOS Terminal.app or iTerm2.
 # Anywhere else it prints the command to paste and exits 3. The close is scheduled after a short delay so the caller can
 # still print its final message, and runs only after the launch succeeded.
 set -u
-dry=""; close=1; account=""; fresh=""
-while [ "${1:-}" = "--dry-run" ] || [ "${1:-}" = "--no-close" ] || [ "${1:-}" = "--fresh" ] || [ "${1:-}" = "--account" ]; do
-  case "$1" in --dry-run) dry=1 ;; --fresh) fresh=1 ;; --no-close) close="" ;; --account) account=${2:-}; [ $# -ge 2 ] && shift ;; esac; shift
+dry=""; close=1; account=""; harness=""; fresh=""
+while [ "${1:-}" = "--dry-run" ] || [ "${1:-}" = "--no-close" ] || [ "${1:-}" = "--fresh" ] || [ "${1:-}" = "--account" ] || [ "${1:-}" = "--harness" ]; do
+  case "$1" in --dry-run) dry=1 ;; --fresh) fresh=1 ;; --no-close) close="" ;;
+    --account) account=${2:-}; [ $# -ge 2 ] && shift ;; --harness) harness=${2:-}; [ $# -ge 2 ] && shift ;; esac; shift
 done
-case "$account" in "") ;; *[!a-z0-9_-]*|-*) echo "account slug must be lowercase letters, digits, - and _" >&2; exit 2 ;; esac
+for value in "$account" "$harness"; do
+  case "$value" in "") ;; *[!a-z0-9_-]*|-*) echo "--account and --harness must be lowercase letters, digits, - and _" >&2; exit 2 ;; esac
+done
 provider=${1:-}
 if [ -n "$fresh" ]; then slug=""; dir=${2:-$PWD}; else slug=${2:-}; dir=${3:-$PWD}; fi
-
-# Without --account, keep the caller's account: a plain `claude` / `codex` (and Orca's own launch) picks the account by
-# directory or by Orca's switcher, not by the session that asked. Every set CLAUDE_CONFIG_DIR / CODEX_HOME that is one of
-# our account homes must agree; others are ignored (inside Orca a Codex session also inherits Orca's CLAUDE_CONFIG_DIR).
-account_of() { # config dir -> default | <slug> | nothing
-  case "${1%/}" in
-    "$HOME/.claude"|"$HOME/.codex") echo default ;;
-    "$HOME"/.claude-*|"$HOME"/.codex-*) local s=${1%/}; s=${s#"$HOME"/.*-}; case "$s" in *[!a-z0-9_-]*|-*) ;; *) echo "$s" ;; esac ;;
-  esac
-}
-if [ -z "$account" ] && { [ "$provider" = claude ] || [ "$provider" = codex ]; }; then
-  for home in "${CLAUDE_CONFIG_DIR:-}" "${CODEX_HOME:-}"; do
-    [ -z "$home" ] || profile_set=1
-    found=$(account_of "$home")
-    [ -n "$found" ] || continue
-    [ -z "$account" ] || [ "$account" = "$found" ] || { echo "CLAUDE_CONFIG_DIR and CODEX_HOME name different accounts ($account, $found); pass --account <slug>" >&2; exit 2; }
-    account=$found
-  done
-  # A config dir that is set but none of ours (another launcher's account folder) must not fall back to a plain launch.
-  [ -n "$account" ] || [ -z "${profile_set:-}" ] \
-    || { echo "this session's CLAUDE_CONFIG_DIR / CODEX_HOME is not ~/.claude, ~/.codex or ~/.<tool>-<slug>; pass --account <slug> (or default)" >&2; exit 2; }
-  [ -z "$account" ] || [ "$account" = default ] || [ -d "$HOME/.$provider-$account" ] \
-    || { echo "this session runs on account '$account', but $HOME/.$provider-$account does not exist; pass --account <slug> (or default)" >&2; exit 2; }
-fi
 case "$provider" in claude) bin=claude ;; codex) bin=codex ;; cursor) bin=cursor-agent ;;
   *) echo "provider must be claude, codex or cursor" >&2; exit 2 ;; esac
+[ "$provider" != cursor ] || [ -z "$account$harness" ] || { echo "--account and --harness support claude and codex only" >&2; exit 2; }
 [ -n "$fresh" ] || case "$slug" in ""|-*|*[!a-z0-9-]*) echo "slug must be lowercase letters, digits and hyphens" >&2; exit 2 ;; esac
 [ -d "$dir" ] || { echo "no such directory: $dir" >&2; exit 2; }
+
+# Keep the caller's spellbook selection: a plain `claude` / `codex` (and Orca's own launch) picks it by directory, not by
+# the session that asked. Every CLAUDE_CONFIG_DIR / CODEX_HOME that is a spellbook runtime must agree; others are ignored
+# (inside Orca a Claude session also inherits Orca's own CODEX_HOME).
+runtimes="${AI_HOME:-$HOME/.spellbook}/runtime"
+runtime_of() { # config dir -> "<account> <harness>" | nothing
+  local rest=${1%/}
+  case "$rest" in "$runtimes"/claude/*/*|"$runtimes"/codex/*/*) ;; *) return ;; esac
+  rest=${rest#"$runtimes"/*/}
+  case "$rest" in */*/*|-*|*/-*|*[!a-z0-9_/-]*) return ;; esac
+  echo "${rest%/*} ${rest#*/}"
+}
+if [ "$provider" != cursor ]; then
+  found=""; unknown_home=""
+  for home in "${CLAUDE_CONFIG_DIR:-}" "${CODEX_HOME:-}"; do
+    [ -n "$home" ] || continue
+    selection=$(runtime_of "$home")
+    [ -n "$selection" ] || { unknown_home=1; continue; }
+    [ -z "$found" ] || [ "$found" = "$selection" ] \
+      || { echo "CLAUDE_CONFIG_DIR and CODEX_HOME name different spellbook runtimes ($found, $selection); pass --account <a> --harness <h>" >&2; exit 2; }
+    found=$selection
+  done
+  # A config dir that is set but not a spellbook runtime (another launcher's folder) must not fall back to a plain launch.
+  [ -n "$found$account$harness" ] || [ -z "$unknown_home" ] \
+    || { echo "this session's CLAUDE_CONFIG_DIR / CODEX_HOME is not a spellbook runtime; pass --account <a> --harness <h>" >&2; exit 2; }
+  [ -n "$account" ] || account=${found% *}
+  [ -n "$harness" ] || harness=${found#* }
+fi
 prompt=""; [ -n "$fresh" ] || prompt="resume $slug"
-if [ -n "$account" ]; then
-  case "$provider" in claude|codex) ;; *) echo "--account supports claude and codex only" >&2; exit 2 ;; esac
-  # claude-as / codex-as are zsh functions from <home>/shell/account-profiles.zsh: run them through an interactive zsh.
-  printf -v inner '%s-as %q' "$provider" "$account"
+if [ -n "$account$harness" ]; then
+  # Interactive shells define spellbook as a function; this bash script sees only PATH, so fall back to the engine.
+  spellbook=$(command -v spellbook 2>/dev/null) || spellbook="${AI_HOME:-$HOME/.spellbook}/engine/spellbook"
+  printf -v inner '%q %s' "$spellbook" "$provider"
+  [ -z "$account" ] || printf -v inner '%s --account %q' "$inner" "$account"
+  [ -z "$harness" ] || printf -v inner '%s --harness %q' "$inner" "$harness"
   [ -z "$prompt" ] || printf -v inner '%s %q' "$inner" "$prompt"
-  printf -v manual 'cd %q && zsh -ic %q' "$dir" "$inner"
+  printf -v manual 'cd %q && %s' "$dir" "$inner"
+  [ -x "$spellbook" ] || { echo "spellbook is not installed; run later: $manual" >&2; exit 3; }
+  # spellbook owns which harnesses exist and which tools each lists; a left-out flag falls back to <dir>'s selection.
+  check=$(cd "$dir" && "$spellbook" runtime-dir "$provider" ${account:+--account "$account"} ${harness:+--harness "$harness"} 2>&1) \
+    || { echo "$check" >&2; echo "cannot launch $provider with this selection; pass --harness <h> for one that lists $provider" >&2; exit 2; }
 else
   printf -v manual 'cd %q && %s' "$dir" "$bin"
   [ -z "$prompt" ] || printf -v manual '%s %q' "$manual" "$prompt"
@@ -73,11 +88,11 @@ if [ -n "${ORCA_PANE_KEY:-}" ] && command -v orca >/dev/null 2>&1; then
   # Orca gives each terminal its own handle. `orca terminal show` without --terminal reports the focused terminal,
   # which may be another tab, so never use it to find the tab to close.
   own=${ORCA_TERMINAL_HANDLE:-}
-  if [ -n "$account" ]; then
-    # orca agent launch cannot set CLAUDE_CONFIG_DIR / CODEX_HOME, so open a terminal that runs the account launcher.
+  if [ -n "$account$harness" ]; then
+    # orca agent launch cannot pass spellbook's flags, so open a terminal that runs spellbook.
     if [ -n "$dry" ]; then echo "[dry-run] orca terminal create --worktree path:$dir --command '$manual' --focus --json"
     else
-      out=$(orca terminal create --worktree "path:$dir" --title "$provider $account" --command "zsh -ic $(printf %q "$inner")" --focus --json 2>&1) \
+      out=$(orca terminal create --worktree "path:$dir" --title "$provider $account $harness" --command "zsh -ic $(printf %q "$inner")" --focus --json 2>&1) \
         || { echo "orca launch failed: $out" >&2; echo "run manually: $manual" >&2; exit 4; }
     fi
   elif [ -n "$dry" ]; then echo "[dry-run] orca agent launch --agent $agent --worktree path:$dir ${prompt:+--prompt '$prompt'} --focus --json"
@@ -135,4 +150,4 @@ AS
 else
   echo "No supported launcher here. Run in a new terminal: $manual"; exit 3
 fi
-echo "launched: $provider${account:+ ($account account)} via $mode${fresh:+, fresh start (no handoff)}${slug:+, slug $slug}${close:+; this tab closes in ~4s (transcript kept)}${foreign:+; opened in Terminal.app, this tab stays open (cannot be closed from outside)}"
+echo "launched: $provider${account:+ ($account account)}${harness:+ ($harness harness)} via $mode${fresh:+, fresh start (no handoff)}${slug:+, slug $slug}${close:+; this tab closes in ~4s (transcript kept)}${foreign:+; opened in Terminal.app, this tab stays open (cannot be closed from outside)}"
