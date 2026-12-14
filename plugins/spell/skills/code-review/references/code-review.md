@@ -41,7 +41,7 @@ Find the originating ticket or spec: an issue-tracker key in the branch or commi
 ## Standards axis
 The rules are the repository's CODING_STANDARDS.md and CONTRIBUTING.md when present, plus the `spell:standards` skill's `references/senior-engineering.md` and the `spell:code-design-patterns` skill's `references/design-patterns.md` when present. Repository agent files (CLAUDE.md, AGENTS.md) are not standards. Always read CODING_STANDARDS.md when it exists: it holds the repository's recorded judgement-call rules. A clear breach of a written rule is Must-fix and cites the rule; a debatable one is Consider. Where a written repository standard endorses something the smell baseline would flag, the standard wins and the smell is not reported.
 
-Smell baseline [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `spell:code-design-patterns` skill's design-patterns.md ("Smell to refactoring"):
+Smell baseline [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `spell:code-design-patterns` skill's references/refactoring.md ("Smell to refactoring"):
 - Mysterious Name: a name that does not say what the thing is or does. Rename.
 - Duplicated Code: the same code structure in more than one place. Extract the shared shape.
 - Feature Envy: a function that talks more to another module's data than to its own. Move Function onto that data.
