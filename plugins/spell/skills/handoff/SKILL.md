@@ -81,7 +81,9 @@ Never say a note was saved unless the write actually succeeded.
 11. Tier 1 only, continue: unless the user said "save only", use the provider from step 9 when one was given,
     otherwise ask which provider continues the work: `claude`, `codex` or `cursor` (or "none, save only").
     A provider named anywhere in the request also skips the question. Then run
-    `bash <skill dir>/scripts/continue.sh [--account <a>] [--harness <h>] <provider> <slug> "$PWD"`. The new session runs
+    `bash <skill dir>/scripts/continue.sh [--account <a>] [--harness <h>] <provider> <slug> "$PWD"`.
+    Run it on every handoff, even when an earlier run in this session was blocked or failed: hooks and guards change
+    between calls, so only this run's result counts. The new session runs
     `spellbook <provider> --account <a> --harness <h>`; each flag left out comes from this session's spellbook runtime.
     Pass `--account` / `--harness` only when the caller named a target, or when the script exits 2 asking for one
     (for example, this session's harness does not list the target provider). It opens a new session that starts with
