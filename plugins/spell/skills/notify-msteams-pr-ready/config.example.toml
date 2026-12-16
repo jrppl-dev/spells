@@ -1,0 +1,17 @@
+# notify-msteams-pr-ready settings. Copy to
+#   <home>/local/config/notify-msteams-pr-ready.toml   (<home>: $AI_HOME or ~/.spellbook)
+# (unversioned) and fill in your values. Never put the webhook URL here:
+# it lives in macOS Keychain under keychain_service.
+
+# Name of the Teams chat the webhook posts to. Only used in the approval
+# question ("Want me to post this to the <chat_name> chat in Teams?").
+chat_name = "Team"
+
+# macOS Keychain service holding the Teams Workflows webhook URL. Copy the URL,
+# then add it from the clipboard (the interactive -w prompt cuts it at 128 chars):
+#   security add-generic-password -U -s <keychain_service> -a "$USER" -w "$(pbpaste)"
+keychain_service = "teams-pr-webhook"
+
+# Optional GitLab project (group/project). Leave it out to use the repository
+# of the current directory.
+# gitlab_repo = "my-group/my-project"

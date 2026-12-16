@@ -34,6 +34,7 @@
 | `harness-eval` | measure whether an instruction, skill or hook change makes agents write better code |
 | `harness-tokens` | report boot tokens and per-turn context growth with and without your configuration |
 | `installer` | switch spells on or off for both tools (locked on) |
+| `notify-msteams-pr-ready` | tell a Teams chat that a GitLab merge request is ready for review again (macOS; webhook in Keychain, settings in `local/config/`) |
 | `popular-skills` | browse a curated catalog of popular skills, plugins and MCP servers |
 | `recap` | title and summarise the current session |
 | `reload` | validate a plugin's skills after editing and learn how to load them |

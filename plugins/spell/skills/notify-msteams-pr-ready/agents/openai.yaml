@@ -1,0 +1,6 @@
+interface:
+  display_name: "Notify Teams PR Ready"
+  short_description: "Tell a Teams chat that a GitLab merge request is ready for review again"
+  default_prompt: "Use $spell-notify-msteams-pr-ready to tell the Teams chat that this merge request is ready for review again."
+policy:
+  allow_implicit_invocation: false
