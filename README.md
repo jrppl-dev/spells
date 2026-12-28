@@ -2,7 +2,7 @@
 
 **Spells teaches Claude Code and Codex to work your way.** Install it once and both follow the same rules, know the same skills and keep away from your secrets.
 
-[Install](#install) · [What to say](#what-to-say) · [All skills](docs/skills.md) · [How it works](docs/how-it-works.md) · [Status line](docs/status-line.md) · [Coming](docs/review-3d.md) · [Change it](CONTRIBUTING.md)
+[Install](#install) · [What to say](#what-to-say) · [All skills](docs/skills.md) · [How it works](docs/how-it-works.md) · [Status line](docs/status-line.md) · [3D review](docs/review-3d.md) · [Change it](CONTRIBUTING.md)
 
 ## What you get
 
@@ -50,6 +50,7 @@ Most skills start by themselves when you talk normally. The ones with a command 
 | 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#spells-base) |
 | 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#spells-dev) |
 | 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#spells-dev) |
+| 🧊 see your PHP changes in 3D | `/spells-dev:code-review-3d` | [code-review-3d](docs/review-3d.md) |
 | 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#spells-dev) |
 | 🧭 remember what you were doing here | `/spells-base:context` | [context](docs/skills.md#spells-base) |
 | 🤝 continue in a new session, or in the other app | "Save a handoff" | [handoff](docs/skills.md#spells-base) |
@@ -68,15 +69,15 @@ In Codex, type `$` instead of `/`: `$spells-base:brainstorming`. [See all skills
 
 <p align="center"><img src="docs/img/code-explainer.png" alt="A code map of the Spells status line. One part is selected, with what it does, why it is built this way and what it connects to." width="100%"></p>
 
-**Coming: review changes in 3D.** Fly through the calls, with changed code in green. It is a demo, not in Spells yet. [See more](docs/review-3d.md).
+**Review PHP changes in 3D.** Fly through the calls, with changed code in green. Leave notes on lines and the agent handles them. [See more](docs/review-3d.md).
 
-<p align="center"><a href="docs/review-3d.md"><img src="docs/img/review-3d-map.jpg" alt="Demo: methods float in a dark blue space, joined by the calls between them. Changed code is green." width="100%"></a></p>
+<p align="center"><a href="docs/review-3d.md"><img src="docs/img/review-3d-map.jpg" alt="Methods float in a dark blue space, joined by the calls between them. Changed code is green." width="100%"></a></p>
 
 | Pick a change | Read the code |
 |---|---|
-| <img src="docs/img/review-3d-changes.jpg" alt="Demo: folders and files with changes, in green"> | <img src="docs/img/review-3d-code.jpg" alt="Demo: one method, with its changed lines in green"> |
+| <img src="docs/img/review-3d-changes.jpg" alt="folders and files with changes, in green"> | <img src="docs/img/review-3d-code.jpg" alt="one method, with its changed lines in green"> |
 | **Go inside a call** | **Leave notes for Claude** |
-| <img src="docs/img/review-3d-tunnel.jpg" alt="Demo: a method framed inside the method that calls it"> | <img src="docs/img/review-3d-notes.jpg" alt="Demo: a note being written on a line, and an older note that Claude answered"> |
+| <img src="docs/img/review-3d-tunnel.jpg" alt="a method framed inside the method that calls it"> | <img src="docs/img/review-3d-notes.jpg" alt="a note being written on a line, and an older note that Claude answered"> |
 
 ## The status line
 

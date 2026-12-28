@@ -1,4 +1,4 @@
-# Coming: review changes in 3D
+# Review changes in 3D
 
 [← Back to the README](../README.md)
 
@@ -7,10 +7,16 @@
 <img src="img/review-3d-gandalf.jpg" alt="Gandalf answers: Git blame: you, 3 weeks ago" width="640">
 </p>
 
-> [!NOTE]
-> This is a demo on Symfony's public blog app, with a made-up change. It is **not** in Spells yet, so there is nothing to install.
-
 You start at the folders and fly into the code. Green is changed, grey is not.
+
+| You want to see | Type in Claude Code |
+|---|---|
+| Your changes | `/spells-dev:code-review-3d` |
+| One file, with who calls it and what it calls | `/spells-dev:code-review-3d src/Entity/Post.php` |
+
+In Codex, type `$` instead of `/`. It needs [`spells-dev` turned on](install.md#turn-on-spells-dev-in-one-project) in the project.
+
+The pictures below show Symfony's public blog app, with a made-up change.
 
 ## 1. Pick a change
 
@@ -41,3 +47,13 @@ Click a line and write what should change. You can also write your own version o
 Then ask Claude to take care of your notes. The answers show up next to them.
 
 <p><img src="img/review-3d-notes.jpg" alt="The notes panel: a note with a new version of line 127, and an older note marked done with Claude's answer" width="100%"></p>
+
+## Good to know
+
+- **PHP only**, for now. Other changed files show their changed lines, without calls.
+- **PHP must be on your computer**, not only in Docker.
+- The first time, it asks to download PHPStan, the tool that finds the calls. It goes in its own folder.
+- Your project does not change and its code does not run. Only your notes can lead to a change.
+- The page and your notes stay on your computer, in `~/code-maps/`. The page holds your source code, so do not share it.
+- A call with a **dotted line** is one it is not sure about.
+- Calls made from Twig templates or configuration files are not found.
