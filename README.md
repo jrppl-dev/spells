@@ -10,6 +10,7 @@
 |---|---|---|
 | **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
 | **`spells-dev`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
+| **`spells-design`** | A home for popular third-party skills. Only a placeholder for now | Nowhere yet |
 
 ## Install
 
@@ -96,6 +97,7 @@ It stops any tool call that names a `.env` file or a credentials folder such as 
 
 ## More
 
+- [Side panels](docs/side-panels.md): four extras for Claude Code that are not installed
 - [How it works](docs/how-it-works.md): what loads and when, and how Claude Code and Codex differ
 - [Contributing](CONTRIBUTING.md): change a skill, add one, release it
 - [Third-party skills](bundles/THIRD-PARTY.md): where the borrowed skills come from

@@ -30,7 +30,9 @@ jobs:
             python3 -I "$test"
           done
       - name: Scripts
-        run: python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
+        run: |
+          python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
+          bash tests/spell-tasks-default.test.sh
       - name: Changed bundles have a new version
         if: ${{ github.event_name == 'pull_request' }}
         env:
@@ -42,11 +44,15 @@ jobs:
           echo "$PWD/.github/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Plugins load
         run: |
-          for plugin in . bundles/*/; do
+          for plugin in . bundles/*/ plugins/*/; do
             claude plugin validate --strict "$plugin"
           done
-      - name: Status line
-        run: claude plugin test bundles/base
+      - name: Plugin tests
+        run: |
+          for plugin in bundles/base plugins/*/; do
+            echo "== $plugin"
+            claude plugin test "$plugin"
+          done
 
   lint:
     name: lint

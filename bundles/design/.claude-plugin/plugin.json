@@ -1,0 +1,16 @@
+{
+  "name": "spells-design",
+  "version": "0.1.1",
+  "description": "Spells design: a home for popular third-party skills that work in Claude Code and Codex. Only a placeholder for now",
+  "author": {
+    "name": "jrppl-dev",
+    "url": "https://github.com/jrppl-dev"
+  },
+  "homepage": "https://github.com/jrppl-dev/spells#readme",
+  "repository": "https://github.com/jrppl-dev/spells",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "design"
+  ]
+}

@@ -13,8 +13,10 @@ bundles/
 │   ├── hooks/            loads the rules, runs the secrets guard
 │   └── statusline/       the status line and its themes
 ├── dev/                  spells-dev
+├── design/               spells-design
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures
+plugins/                  side panels for Claude Code, not installed
 skills/in-progress/       unfinished skills, never installed
 tests/
 ```
@@ -43,7 +45,7 @@ claude --plugin-dir bundles/base
 python3 -I tests/bundles.test.py         # guard, catalogs and docs
 python3 -I tests/code-review-3d.test.py  # the call map part needs PHP and PHPStan
 python3 -I tests/code-explainer.test.py  # the page builder
-claude plugin validate bundles/base      # and bundles/dev
+claude plugin validate bundles/base      # and bundles/dev, bundles/design
 claude plugin test bundles/base          # status line
 ```
 

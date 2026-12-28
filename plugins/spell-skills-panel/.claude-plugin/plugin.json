@@ -1,0 +1,11 @@
+{
+  "name": "spell-skills-panel",
+  "version": "0.2.0",
+  "description": "Browse active runtime skills with provenance; search, pin and draft a skill invocation.",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "author": {
+    "name": "jrppl-dev",
+    "url": "https://github.com/jrppl-dev"
+  }
+}

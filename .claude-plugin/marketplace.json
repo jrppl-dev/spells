@@ -14,6 +14,11 @@
       "name": "spells-dev",
       "source": "./bundles/dev",
       "description": "Spells dev: engineering standards, review, debugging, testing and design skills"
+    },
+    {
+      "name": "spells-design",
+      "source": "./bundles/design",
+      "description": "Spells design: a home for popular third-party skills that work in Claude Code and Codex. Only a placeholder for now"
     }
   ]
 }
