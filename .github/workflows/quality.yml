@@ -23,8 +23,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Bundles, guard and docs
+      - name: Bundles, guard, docs and 3D review
         run: |
+          python3 -I bundles/dev/skills/code-review-3d/scripts/review.py install-phpstan
           for test in tests/*.test.py; do
             python3 -I "$test"
           done
