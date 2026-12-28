@@ -134,7 +134,7 @@ fi
 # Whether the agent loaded the standards skill. A run where it did not never saw those rules: score it separately or void it.
 standards=no
 case $tool in
-  claude) cat "$proj"/*.jsonl "$proj"/*/subagents/*.jsonl 2>/dev/null | grep -qE '"skill":"([a-z-]+:)?standards"|standards/references/' && standards=yes ;;
+  claude) grep -qsE '"skill":"([a-z-]+:)?standards"|standards/references/' "$proj"/*.jsonl "$proj"/*/subagents/*.jsonl && standards=yes ;;
   codex) grep -qE 'spell-standards|standards/references/' "$out/transcript.log" 2>/dev/null && standards=yes ;;
 esac
 echo "standards_invoked=$standards" >"$out/standards.txt"

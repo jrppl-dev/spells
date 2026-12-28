@@ -64,7 +64,7 @@ class Catalogs(unittest.TestCase):
 class Docs(unittest.TestCase):
     ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it) \|", re.MULTILINE)
     # Skill folders are left out: borrowed ones link to files that exist only at their source
-    PAGES = [p for p in ROOT.rglob("*.md") if not {"skills", "node_modules", "local", "build"} & set(p.relative_to(ROOT).parts)]
+    PAGES = tuple(p for p in ROOT.rglob("*.md") if not {"skills", "node_modules", "local", "build"} & set(p.relative_to(ROOT).parts))
 
     def test_skills_page_lists_every_shipped_skill_and_how_it_starts(self):
         listed = [(bundle, name, starts) for name, bundle, starts in self.ROW.findall((ROOT / "docs/skills.md").read_text())]

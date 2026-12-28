@@ -1,0 +1,6 @@
+version: 2
+rules:
+  - id: PE2
+    path: scripts/snapshot.sh
+    message: "*chmod 700*"
+    reason: "Closes the backup folder to other users. It takes rights away."

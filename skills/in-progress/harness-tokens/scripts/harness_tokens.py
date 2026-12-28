@@ -106,8 +106,8 @@ def render(meta: dict, harness: list[Usage], native: list[Usage], breakdown: lis
     lines = [
         f"# Harness token report: {meta['client']}, {meta['model']}, {meta['date']}",
         "",
-        f"Working directory `{meta['cwd']}`; {len(harness)} turns; each growth turn asks for the numbers 1 to {meta['grow']} "
-        "(one model call, no tools). **native** = no user settings, hooks, plugins, MCP servers or skills.",
+        (f"Working directory `{meta['cwd']}`; {len(harness)} turns; each growth turn asks for the numbers 1 to {meta['grow']} "
+        "(one model call, no tools). **native** = no user settings, hooks, plugins, MCP servers or skills."),
         "",
         "## Boot (turn 1)",
         "| | harness | native | harness overhead |",
@@ -132,8 +132,8 @@ def render(meta: dict, harness: list[Usage], native: list[Usage], breakdown: lis
         "",
         f"- Growth per turn: harness {h_slope:+,.0f}, native {n_slope:+,.0f} tokens.",
         f"- Input read over {len(harness)} turns: harness {h_total:,}, native {n_total:,} ({percent(h_total - n_total, n_total)}).",
-        f"- Handoff limit {limit:,} tokens (`--handoff-at`): one call there reads "
-        f"{limit / h_boot.context:.1f}x the harness boot context.",
+        (f"- Handoff limit {limit:,} tokens (`--handoff-at`): one call there reads "
+        f"{limit / h_boot.context:.1f}x the harness boot context."),
     ]
     if h_slope > 0:
         lines.append(f"- At this slope the harness session reaches the limit after about {max(0, (limit - h_boot.context) / h_slope):,.0f} turns; "
@@ -143,7 +143,7 @@ def render(meta: dict, harness: list[Usage], native: list[Usage], breakdown: lis
 
 def run_process(command: list[str], cwd: Path, tool: str) -> str:
     try:
-        completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=CALL_TIMEOUT_SECONDS, stdin=subprocess.DEVNULL)
+        completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=CALL_TIMEOUT_SECONDS, stdin=subprocess.DEVNULL, check=False)
     except subprocess.TimeoutExpired as error:
         raise ProbeError(f"{tool} timed out after {CALL_TIMEOUT_SECONDS}s.") from error
     except OSError as error:

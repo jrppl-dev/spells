@@ -1,0 +1,6 @@
+version: 2
+rules:
+  - id: P6
+    path: scripts/hitl-loop.template.sh
+    message: "*show instruction*"
+    reason: "A comment: the script shows the user the next step. It asks for no hidden prompt."

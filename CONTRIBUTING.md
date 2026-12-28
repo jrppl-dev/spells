@@ -50,12 +50,26 @@ claude plugin test bundles/base        # status line
 ## Release a change
 
 1. Raise the version in **both** `plugin.json` files of the bundle: `.claude-plugin/` and `.codex-plugin/`. Claude Code skips an update with the same version.
-2. Open a pull request. GitHub runs two scans: one for secrets, one for unsafe skills.
+2. Open a pull request and wait for [the checks](#checks-on-every-pull-request).
 3. After the merge, [update each computer](docs/install.md#update).
 
 A change to the rules or the guard makes Codex ask for the hooks' approval again.
 
 Docs outside `bundles/` need no new version.
+
+## Checks on every pull request
+
+| Check | Blocks when |
+| --- | --- |
+| `tests` | A test fails, a plugin does not load, or a changed bundle kept its version |
+| `lint` | There is a likely mistake in Python, shell scripts or the GitHub workflows |
+| `secret-scan` | A key or password is in a commit |
+| `skillspector` | A skill has a High or Critical finding, is not rated SAFE, or was not fully scanned |
+| `codeql` | It cannot scan the code. Its findings are in the **Security** tab |
+
+Medium and Low SkillSpector findings are only shown, in the check's summary and in the **Security** tab.
+
+**Is a SkillSpector finding a false alarm?** Add a rule with a reason to `.github/skillspector/`, in a file named after the skill's folder, such as `bundles-dev-skills-tdd.yaml`. Match the rule, the file and the text, never a whole skill. It is reviewed in the same pull request.
 
 ## If the secret scan finds something
 
