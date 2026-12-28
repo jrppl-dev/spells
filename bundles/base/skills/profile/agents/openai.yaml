@@ -1,0 +1,5 @@
+interface:
+  display_name: "Profile"
+  short_description: "Switch account, or lock a folder to one"
+policy:
+  allow_implicit_invocation: false
