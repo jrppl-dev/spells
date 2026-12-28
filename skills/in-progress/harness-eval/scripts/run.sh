@@ -135,7 +135,7 @@ fi
 standards=no
 case $tool in
   claude) grep -qsE '"skill":"([a-z-]+:)?standards"|standards/references/' "$proj"/*.jsonl "$proj"/*/subagents/*.jsonl && standards=yes ;;
-  codex) grep -qE 'spell-standards|standards/references/' "$out/transcript.log" 2>/dev/null && standards=yes ;;
+  codex) grep -qE 'spells-dev:standards|standards/references/' "$out/transcript.log" 2>/dev/null && standards=yes ;;
 esac
 echo "standards_invoked=$standards" >"$out/standards.txt"
 echo "standards_invoked=$standards" >>"$out/config/version.txt"

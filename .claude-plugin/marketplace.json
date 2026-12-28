@@ -18,7 +18,7 @@
     {
       "name": "spells-design",
       "source": "./bundles/design",
-      "description": "Spells design: placeholder skill for the pilot"
+      "description": "Spells design: a home for popular third-party skills that work in Claude Code and Codex. Only a placeholder for now"
     }
   ]
 }

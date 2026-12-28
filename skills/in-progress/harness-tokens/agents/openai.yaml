@@ -1,5 +1,5 @@
 interface:
-  display_name: "Spell Harness Tokens"
+  display_name: "Harness Tokens"
   short_description: "Boot and growth tokens, with and without the harness"
   default_prompt: "Use $harness-tokens to report boot tokens and context growth with and without my agent configuration."
 policy:

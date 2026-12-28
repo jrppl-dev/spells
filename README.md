@@ -10,7 +10,7 @@
 |---|---|---|
 | **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
 | **`spells-dev`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
-| **`spells-design`** | Only a test skill for now | Nowhere yet |
+| **`spells-design`** | A home for popular third-party skills. Only a placeholder for now | Nowhere yet |
 
 ## Install
 
@@ -36,7 +36,7 @@ Then open Codex, type `/hooks` and approve the three `spells-base` hooks.
 > [!IMPORTANT]
 > Until you approve the hooks, Codex runs **without** the shared rules and the secrets guard.
 
-**Did it work?** Open a new session and ask: *"What is the Spells harness marker?"* The answer is `SPELLS-PILOT-7F3A`.
+**Did it work?** Open a new session and ask: *"What is the Spells harness marker?"* The answer is `SPELLS-7F3A`.
 
 Next: [turn on the coding skills in a project](docs/install.md#turn-on-spells-dev-in-one-project), [update](docs/install.md#update) or [fix a problem](docs/install.md#something-is-wrong).
 
@@ -97,8 +97,8 @@ It stops any tool call that names a `.env` file or a credentials folder such as 
 
 ## More
 
+- [Side panels](docs/side-panels.md): four extras for Claude Code that are not installed
 - [How it works](docs/how-it-works.md): what loads and when, and how Claude Code and Codex differ
 - [Contributing](CONTRIBUTING.md): change a skill, add one, release it
 - [Third-party skills](bundles/THIRD-PARTY.md): where the borrowed skills come from
 - [Security](SECURITY.md): report a problem in private
-- [The old `spell` plugin](docs/old-spell-plugin.md): kept, but no longer installed

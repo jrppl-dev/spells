@@ -3,7 +3,7 @@ name: code-review
 description: Review a diff against a fixed point for defects, spec gaps and standards breaches, using the bundled references/code-review.md. Use it when asked to review a branch, PR or work in progress, including as the review step of an implementation flow.
 ---
 
-# Spell code review
+# Code review
 
 `references/code-review.md` (in this skill's directory) is the single source for what to check, the evidence gate, the tiers and the output. This skill only adds how the review runs and overrides nothing in that file. If it is missing or unreadable, say so and stop. Do not review from memory.
 

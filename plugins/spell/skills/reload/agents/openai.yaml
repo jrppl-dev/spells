@@ -1,6 +1,0 @@
-interface:
-  display_name: "Spell Reload"
-  short_description: "Validate edited skills and reload"
-  default_prompt: "Use $spell-reload to validate edited skills and reload them."
-policy:
-  allow_implicit_invocation: false

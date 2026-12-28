@@ -1,6 +1,19 @@
 {
   "name": "spells-base",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Spells base: global instructions, handoff, recap, context, agents and everyday skills",
+  "author": {
+    "name": "jrppl-dev",
+    "url": "https://github.com/jrppl-dev"
+  },
+  "homepage": "https://github.com/jrppl-dev/spells#readme",
+  "repository": "https://github.com/jrppl-dev/spells",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "instructions",
+    "handoff",
+    "statusline"
+  ],
   "skills": "./skills/"
 }

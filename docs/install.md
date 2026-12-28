@@ -75,6 +75,7 @@ Restart open sessions in both apps. They keep the old version until then.
 | Codex never picks a skill by itself | Codex hides the skill descriptions | `codex features disable omit_skill_descriptions`, then a new session |
 | "The coding standards (`spells-dev`) are not enabled in this project" | `spells-dev` is off here | [Turn it on](#turn-on-spells-dev-in-one-project), or carry on without it |
 | `spells-dev` is on in the project file, but Codex ignores it | Codex does not trust the folder | Open Codex in that folder and trust it |
+| Claude Code refuses to update, or says the histories are unrelated | You added Spells before December 28, 2026. The repository was started again then | `claude plugin marketplace remove spells`, then [install again](../README.md#install) |
 | An update changed nothing | The session is old, or the version number did not change | Restart the session. If you changed the bundle, [raise its version](../CONTRIBUTING.md#release-a-change) |
 | No status line | Claude Code is too old, or your settings have their own `statusLine` | Update to 2.1.358 or later, or remove your `statusLine` |
 | "Spells protects .env files and credential folders" | The guard stopped a command that names a secret file | Run that command yourself, outside the agent |

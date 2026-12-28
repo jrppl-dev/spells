@@ -54,7 +54,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 
 ## `spells-design`
 
-A placeholder. Real design skills will go here.
+A home for popular third-party skills that work in both apps. Only a placeholder for now.
 
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
@@ -62,4 +62,4 @@ A placeholder. Real design skills will go here.
 
 ## Not installed
 
-[In progress](../skills/in-progress/README.md) and [retired](../skills/deprecated/README.md) skills stay out of every bundle.
+[Skills in progress](../skills/in-progress/README.md) stay out of every bundle.

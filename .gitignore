@@ -2,7 +2,7 @@ dist/
 build/
 .spec/
 .DS_Store
-# machine-only spells (docs/old-spell-plugin.md): never committed, and left out of status, branch and cleanup checks
+# for this computer only, never committed
 local/
 state/
 # secrets, never in this repo

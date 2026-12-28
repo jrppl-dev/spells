@@ -1,6 +1,6 @@
 # spell-instructions-panel
 
-> **Not installed.** This pane belongs to the [old `spell` plugin](../../docs/old-spell-plugin.md), and no catalog offers it.
+> **Not installed.** This is one of the [side panels](../../docs/side-panels.md) you can try from a checkout.
 
 A Claude Code pane that shows what fills the context. To try it, run `claude --plugin-dir plugins/spell-instructions-panel` from a checkout, then `/spell-instructions-panel [on|off]` (no argument toggles).
 
