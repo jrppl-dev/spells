@@ -46,7 +46,6 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 | [code-review-3d](../bundles/dev/skills/code-review-3d/SKILL.md) | You call it | Shows your PHP changes, or one file, as code you can fly through. Leave notes on lines and the agent handles them. [See it](review-3d.md). | `/spells-dev:code-review-3d` |
 | [codebase-design](../bundles/dev/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
 | [diagnosing-bugs](../bundles/dev/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
-| [notify-msteams-pr-ready](../bundles/dev/skills/notify-msteams-pr-ready/SKILL.md) | You call it | Tells a Teams chat that a GitLab merge request is ready for review again. Shows you the message first. macOS only. | `/spells-dev:notify-msteams-pr-ready 123` |
 | [prototype](../bundles/dev/skills/prototype/SKILL.md) | By itself | Builds throwaway code to answer one question. | "Prototype three layouts" |
 | [standards](../bundles/dev/skills/standards/SKILL.md) | By itself | The coding rules. The shared rules load it before any code work. | Nothing to say, it just loads |
 | [systematic-debugging-extras](../bundles/dev/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
