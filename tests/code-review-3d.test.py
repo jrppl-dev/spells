@@ -1,0 +1,327 @@
+"""Run with: python3 -I tests/code-review-3d.test.py. The call map tests need PHP and `review.py install-phpstan`."""
+import http.client
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+sys.dont_write_bytecode = True
+SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "bundles/dev/skills/code-review-3d/scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import call_map
+import notes
+import review
+import server
+from changes import ReviewError, find_base, is_private, list_changes
+
+NOTE = {"file": "src/A.php", "line": 3, "method": "A::b", "original": "x", "note": "why?", "code": ""}
+
+
+class TemporaryFolder(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name).resolve()
+
+    def write(self, path, text):
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *arguments):
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.com", *arguments], check=True, capture_output=True)
+
+    def commit_all(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "work")
+
+
+class Changes(TemporaryFolder):
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q", "-b", "main")
+        self.write("a.php", "one\ntwo\nthree\nfour\n")
+        self.write("old name.php", "same\n" * 9)
+        self.write("gone.php", "bye\n")
+        self.commit_all()
+        self.git("switch", "-qc", "work")
+
+    def changes(self):
+        return {change.path: change for change in list_changes(self.root, find_base(self.root)[0])}
+
+    def test_finds_committed_uncommitted_and_new_files(self):
+        self.write("a.php", "zero\none\ntwo\nfour\n")
+        self.commit_all()
+        self.write("a.php", "zero\none\ntwo\nfour\nfive\n")
+        self.write("new dir/é.php", "hello\n\n")
+        self.git("mv", "old name.php", "new name.php")
+        self.git("rm", "-q", "gone.php")
+        found = self.changes()
+        self.assertEqual({path: change.status for path, change in found.items()},
+                         {"a.php": "Modified", "new dir/é.php": "New", "new name.php": "Renamed", "gone.php": "Deleted"})
+        self.assertEqual(found["a.php"].added, {1, 5})
+        self.assertEqual(found["a.php"].removed, {4: ["three"]})
+        self.assertEqual(found["new dir/é.php"].added, {1, 2})
+        self.assertEqual(found["new name.php"].added, set())
+        self.assertEqual(found["gone.php"].removed, {1: ["bye"]})
+
+    def test_leaves_out_later_work_on_main(self):
+        self.write("b.php", "mine\n")
+        self.commit_all()
+        self.git("switch", "-q", "main")
+        self.write("theirs.php", "theirs\n")
+        self.commit_all()
+        self.git("switch", "-q", "work")
+        self.assertEqual(list(self.changes()), ["b.php"])
+
+    def test_unknown_base_is_an_error(self):
+        with self.assertRaises(ReviewError):
+            find_base(self.root, "nothing-like-this")
+        with self.assertRaises(ReviewError):
+            find_base(self.root, "--output=x")
+
+    def test_private_files_and_files_outside_are_refused(self):
+        for path in (".env", "a/.env.local", "config/secrets/prod.key", "auth.json", "id_rsa", ".netrc", "home/.pgpass"):
+            self.assertTrue(is_private(path), path)
+        for path in (".env.example", ".gitignore", ".github/workflows/tests.yml", "src/Secretary.php", "src/Environment.php"):
+            self.assertFalse(is_private(path), path)
+        self.write(".env", "A=1")
+        for name in (".env", "../../etc/passwd", "missing.php"):
+            with self.subTest(name), self.assertRaises(ReviewError):
+                review.find_file(self.root, name)
+
+
+class Notes(TemporaryFolder):
+    def test_a_note_is_saved_answered_and_opened_again_by_an_edit(self):
+        notes.save_note(self.root, "abcdef12", {**NOTE, "status": "done", "extra": 1})
+        self.assertEqual(notes.list_open_notes(self.root), [{"id": "abcdef12", **NOTE, "status": "open", "answer": ""}])
+        notes.answer_note(self.root, "abcdef12", "Because.")
+        self.assertEqual(notes.list_open_notes(self.root), [])
+        self.assertEqual(notes.read_notes(self.root)["abcdef12"]["answer"], "Because.")
+        notes.save_note(self.root, "abcdef12", NOTE)
+        self.assertEqual(len(notes.list_open_notes(self.root)), 1)
+
+    def test_refuses_what_is_not_a_note(self):
+        for note_id, note in (("../../x", NOTE), ("abcdef12", []), ("abcdef12", {**NOTE, "line": "3"}), ("abcdef12", {**NOTE, "note": "x" * 30_000})):
+            with self.subTest(note_id), self.assertRaises(ValueError):
+                notes.save_note(self.root, note_id, note)
+
+    def test_an_unknown_note_cannot_be_answered(self):
+        with self.assertRaises(ReviewError):
+            notes.answer_note(self.root, "abcdef12", "x")
+
+
+    def test_a_note_deleted_while_it_is_answered_is_a_clear_error(self):
+        notes.save_note(self.root, "abcdef12", NOTE)
+        with mock.patch.object(notes.fcntl, "flock", lambda *_: (self.root / "notes.json").unlink()), self.assertRaises(ReviewError):
+            notes.answer_note(self.root, "abcdef12", "x")
+
+
+class Server(TemporaryFolder):
+    def setUp(self):
+        super().setUp()
+        (self.root / "data.json").write_text("{}")
+        threading.Thread(target=server.serve, args=(self.root,), daemon=True).start()
+        for _ in range(100):
+            if server.find_running(self.root):
+                break
+            time.sleep(0.02)
+        self.port, self.base = json.loads((self.root / "server.json").read_text())["url"].removeprefix("http://127.0.0.1:").split("/", 1)
+
+    def ask(self, method, path, body=None, host=None):
+        connection = http.client.HTTPConnection("127.0.0.1", int(self.port), timeout=3)
+        connection.request(method, path, body, {"Host": host or f"127.0.0.1:{self.port}"})
+        answer = connection.getresponse()
+        return answer.status, answer.read()
+
+    def test_serves_the_page_and_keeps_notes(self):
+        self.assertEqual(self.ask("GET", f"/{self.base}")[0], 200)
+        self.assertEqual(self.ask("PUT", f"/{self.base}notes/abcdef12", json.dumps(NOTE))[0], 200)
+        self.assertIn("abcdef12", json.loads(self.ask("GET", f"/{self.base}notes")[1])["notes"])
+        self.assertEqual(self.ask("DELETE", f"/{self.base}notes/abcdef12")[0], 200)
+        self.assertEqual(notes.read_notes(self.root), {})
+
+    def test_refuses_everyone_without_the_address(self):
+        self.assertEqual(self.ask("GET", "/")[0], 404)
+        self.assertEqual(self.ask("GET", "/wrong/data")[0], 404)
+        self.assertEqual(self.ask("GET", f"/{self.base}data", host="evil.example")[0], 404)
+        self.assertEqual(self.ask("PUT", "/wrong/notes/abcdef12", json.dumps(NOTE))[0], 404)
+        self.assertEqual(self.ask("GET", f"/{self.base}../../data.json")[0], 404)
+        self.assertEqual(self.ask("PUT", f"/{self.base}notes/abcdef12", "{not json")[0], 400)
+
+    def test_only_this_user_can_read_the_address(self):
+        self.assertEqual((self.root / "server.json").stat().st_mode & 0o077, 0)
+
+
+@unittest.skipUnless(shutil.which("php") and review.PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
+class CallMap(TemporaryFolder):
+    def build(self, *files):
+        out = self.root / "out"
+        command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root), "--out", str(out)]
+        run = subprocess.run([*command, *(part for file in files for part in ("--file", file))], check=False, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.data = json.loads((out / "data.json").read_text())
+        self.nodes = {node["name"]: node for node in self.data["nodes"]}
+
+    def calls(self, name):
+        node = self.nodes[name]
+        return [(node["lines"][call["line"]]["text"][call["from"]:call["until"]], [self.data["nodes"][to]["name"] for to in call["to"]])
+                for call in node["calls"] if "from" in call]
+
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q", "-b", "main")
+        self.write("composer.json", '{"require": {"php": ">=8.1"}}')
+        self.write("src/Book.php", """<?php
+namespace App;
+#[Entity]
+class Book
+{
+    #[ManyToOne(targetEntity: Author::class)]
+    private ?Author $author = null;
+
+    public function pages(): int
+    {
+        return 1;
+    }
+
+    public function length(): int
+    {
+\t\t$é = 'ü'; return max($this->pages(), $this->pages());
+    }
+}
+""")
+        self.write("src/Author.php", "<?php\nnamespace App;\nclass Author {}\n")
+        self.write("src/Notifier.php", "<?php\nnamespace App;\ninterface Notifier\n{\n    public function send(Book $book): void;\n}\n")
+        self.write("src/Mail.php", """<?php
+namespace App;
+trait Logs
+{
+    private function log(): void
+    {
+    }
+}
+class Mail implements Notifier
+{
+    use Logs;
+
+    public function send(Book $book): void
+    {
+        $this->log();
+    }
+}
+""")
+        self.write("src/Service.php", """<?php
+namespace App;
+class Service
+{
+    public function __construct(private Notifier $notifier)
+    {
+    }
+
+    public function run($unknown): void
+    {
+        $book = new Book();
+        $length = $book->length(...);
+        $this->notifier->send(book: $book);
+        $unknown->something();
+        $name = 'run';
+        $this->$name(1);
+    }
+}
+""")
+        self.commit_all()
+
+    def test_a_file_shows_its_callers_callees_and_mapped_classes(self):
+        self.build("src/Book.php")
+        self.assertEqual(self.calls("Book::length"), [("pages", ["Book::pages"])] * 2)
+        self.assertEqual(self.calls("Book"), [("Author", ["Author"])] * 2)
+        self.assertEqual(self.calls("Service::run"), [("Book", ["Book"]), ("length", ["Book::length"]), ("send", ["Notifier::send"]),
+                                                     ("something", []), ("$name", [])])
+        self.assertEqual([call["args"] for call in self.nodes["Service::run"]["calls"]][2], ["book: $book"])
+        self.assertEqual(sum(call.get("unclear", False) for call in self.nodes["Service::run"]["calls"]), 2)
+
+    def test_an_interface_leads_to_the_classes_behind_it_and_a_trait_to_its_body(self):
+        self.build("src/Service.php")
+        self.assertEqual([self.data["nodes"][i]["name"] for i in self.nodes["Notifier::send"]["implementations"]], ["Mail::send"])
+        self.assertEqual(self.calls("Mail::send"), [("log", ["Logs::log"])])
+
+    def test_an_emoji_before_a_call_does_not_move_its_link(self):
+        self.write("src/Emoji.php", "<?php\nnamespace App;\nclass Emoji\n{\n    public function go(Book $book): array\n    {\n        return ['\U0001f9d9', $book->pages()];\n    }\n}\n")
+        self.build("src/Emoji.php")
+        node = self.nodes["Emoji::go"]
+        call = node["calls"][0]
+        # the browser counts in UTF-16 units, where an emoji is two
+        text = node["lines"][call["line"]]["text"].encode("utf-16-le")
+        self.assertEqual(text[call["from"] * 2:call["until"] * 2].decode("utf-16-le"), "pages")
+
+    def test_the_file_limit_also_holds_for_the_last_step(self):
+        found = call_map.CallMap(self.root, "php", review.PHPSTAN, self.root / "cache")
+        with mock.patch.object(call_map, "MOST_FILES", 1):
+            found.explore(["src/Service.php"], lambda code: code.list_symbols(["src/Service.php"]))
+        self.assertEqual(found.read, {"src/Service.php"})
+        self.assertIn("src/Book.php", found.unread)
+
+    def test_likely_callers_are_read_first_and_the_others_are_counted(self):
+        for name in ("A", "B"):     # their own pages() makes a call to that name say nothing
+            self.write(f"src/{name}.php", f"<?php\nnamespace App;\nclass {name}\n{{\n    public function pages(): int {{ return 2; }}\n    public function go(): int {{ return $this->pages(); }}\n}}\n")
+        self.write("src/Reader.php", "<?php\nnamespace App;\nclass Reader\n{\n    public function go(Service $service): void { $service->find()->length(); }\n}\n")
+        found = call_map.CallMap(self.root, "php", review.PHPSTAN, self.root / "cache")
+        with mock.patch.object(call_map, "MOST_DIRECT_CALLER_FILES", 2), mock.patch.object(call_map, "LEVELS", 1):
+            found.explore(["src/Book.php"], lambda code: code.list_symbols(["src/Book.php"]))
+        self.assertTrue({"src/Reader.php", "src/Service.php"} <= found.read)
+        self.assertEqual(found.unread, {"src/A.php", "src/B.php"})
+        self.assertEqual(found.count_possible_callers()["pages"], 2)
+
+    def test_an_unclear_call_counts_as_a_possible_caller(self):
+        self.write("src/Reader.php", "<?php\nnamespace App;\nclass Reader\n{\n    public function go($book): void { $book->length(); }\n}\n")
+        self.build("src/Book.php")
+        self.assertEqual((self.nodes["Book::length"]["possible"], self.nodes["Book::pages"]["possible"]), (1, 0))
+
+    def test_an_attribute_on_a_class_starts_its_invoke(self):
+        self.write("src/Handler.php", "<?php\nnamespace App;\n#[AsMessageHandler]\nclass Handler\n{\n    public function __invoke(Book $book): void { $this->go(); }\n    private function go(): void {}\n}\n")
+        self.build("src/Handler.php")
+        self.assertEqual((self.nodes["Handler::__invoke"]["startedBy"], self.nodes["Handler::go"]["startedBy"]), (["AsMessageHandler"], []))
+
+    def test_folders_ignored_by_git_are_not_listed(self):
+        self.write(".gitignore", "/build/\n__pycache__/\n")
+        self.write("build/a.txt", "a")
+        self.write("src/__pycache__/a.pyc", "a")
+        self.write("docs/a.txt", "a")
+        self.build("src/Book.php")
+        self.assertEqual(self.data["folders"], ["docs", "src"])
+
+    def test_changes_are_marked_and_the_project_stays_untouched(self):
+        self.git("switch", "-qc", "work")
+        text = (self.root / "src/Book.php").read_text()
+        self.write("src/Book.php", text.replace("return 1;", "return 2;"))
+        self.write("notes.txt", "hello\n")
+        self.build()
+        self.assertEqual([(file["path"], file["status"]) for file in self.data["files"]], [("notes.txt", "New"), ("src/Book.php", "Modified")])
+        lines = self.nodes["Book::pages"]["lines"]
+        self.assertEqual([line["text"].strip() for line in lines if line.get("changed")], ["return 2;"])
+        self.assertEqual([line["text"].strip() for line in lines if line.get("removed")], ["return 1;"])
+        self.assertFalse(self.nodes["Book::length"]["changed"])
+        shutil.rmtree(self.root / "out")
+        status = subprocess.run(["git", "-C", str(self.root), "status", "--short"], check=False, capture_output=True, text=True).stdout
+        self.assertEqual(status.split(), ["M", "src/Book.php", "??", "notes.txt"])
+
+    def test_project_code_is_never_run(self):
+        self.write("vendor/autoload.php", "<?php touch(__DIR__ . '/ran');")
+        for name in ("psr4", "namespaces", "classmap"):
+            self.write(f"vendor/composer/autoload_{name}.php", "<?php\ntouch(dirname(__DIR__) . '/ran');\n$baseDir = dirname(__DIR__, 2);\nreturn " + ("array(\n    'App\\\\' => array($baseDir . '/src'),\n)" if name == "psr4" else "array(\n)") + ";")
+        self.write("vendor/composer/autoload_files.php", "<?php\n$vendorDir = dirname(__DIR__);\nreturn array(\n    'a' => $vendorDir . '/functions.php',\n);")
+        self.write("vendor/functions.php", "<?php\ntouch(__DIR__ . '/ran');\nfunction helper(): \\App\\Book { return new \\App\\Book(); }")
+        self.write("src/Loud.php", "<?php\nnamespace App;\ntouch(dirname(__DIR__) . '/vendor/ran');\nclass Loud { public function go(): void { helper()->pages(); } }")
+        self.build("src/Loud.php")
+        self.assertEqual(self.calls("Loud::go"), [("helper", ["helper"]), ("pages", ["Book::pages"])])
+        self.assertFalse((self.root / "vendor/ran").exists())
+
+
+unittest.main()

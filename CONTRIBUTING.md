@@ -42,9 +42,10 @@ claude --plugin-dir bundles/base
 ## Test
 
 ```sh
-python3 -I tests/bundles.test.py       # guard, catalogs and docs
-claude plugin validate bundles/base    # and bundles/dev, bundles/design
-claude plugin test bundles/base        # status line
+python3 -I tests/bundles.test.py         # guard, catalogs and docs
+python3 -I tests/code-review-3d.test.py  # the call map part needs PHP and PHPStan
+claude plugin validate bundles/base      # and bundles/dev, bundles/design
+claude plugin test bundles/base          # status line
 ```
 
 ## Release a change
