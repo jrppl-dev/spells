@@ -1,0 +1,4 @@
+{
+  "description": "Status line, and switching account in the same terminal tab (Claude Code)",
+  "modules": ["./register.js"]
+}
