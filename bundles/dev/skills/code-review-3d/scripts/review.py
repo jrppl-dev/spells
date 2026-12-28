@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Shows PHP code changes, or one file, as a 3D call tree in the browser. Nothing in the project is changed or run."""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from call_map import CallMap
+from changes import FileChange, ReviewError, find_base, find_root, git, is_private, list_changes
+from notes import answer_note, list_open_notes
+from page_data import build_page_data
+from programs import run_program
+from server import open_page, serve
+
+PHPSTAN_VERSION = "2.4.1"
+PHPSTAN_SHA256 = "cffaef13a39181cf196706da6540a9a987430306716044860cb04677d5406690"
+PHPSTAN_URL = f"https://github.com/phpstan/phpstan/releases/download/{PHPSTAN_VERSION}/phpstan.phar"
+CACHE = Path.home() / ".cache/spells/code-review-3d"
+PHPSTAN = CACHE / f"phpstan-{PHPSTAN_VERSION}.phar"
+
+
+def install_phpstan(_):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    partial = PHPSTAN.with_suffix(".partial")
+    run = run_program(["curl", "-fsSL", "--proto", "=https", "-o", str(partial), PHPSTAN_URL], text=True)
+    if run.returncode:
+        raise ReviewError(f"Could not download PHPStan: {run.stderr.strip()}")
+    if hashlib.sha256(partial.read_bytes()).hexdigest() != PHPSTAN_SHA256:
+        partial.unlink()
+        raise ReviewError("The downloaded PHPStan is not the expected file, so it was deleted.")
+    partial.replace(PHPSTAN)
+    print(f"PHPStan {PHPSTAN_VERSION} is in {PHPSTAN}")
+
+
+def build(options):
+    root = Path(find_root(options.project))
+    opened = [find_file(root, name) for name in options.file]
+    try:
+        base, name = find_base(root, options.base)
+        changes = list_changes(root, base)
+        compared = f"{git(root, 'branch', '--show-current').strip() or 'this worktree'} against {name} ({base[:9]})"
+    except ReviewError:
+        if not opened or options.base:
+            raise
+        changes, compared = [], ""
+    hidden = [change.path for change in changes if is_private(change.path)]
+    changes = [change for change in changes if not is_private(change.path)]
+    if opened:
+        changes = [change for change in changes if change.path in opened]
+    if not changes and not opened:
+        raise ReviewError(f"No changes in {compared}. Name a file with --file to look at that.")
+
+    php_files = [path for path in opened or [change.path for change in changes] if path.endswith(".php")]
+    call_map = CallMap(root, find_php(options.php) if php_files else "", PHPSTAN, CACHE / "phpstan")
+    if php_files:
+        if not PHPSTAN.is_file():
+            raise ReviewError("PHPStan is not installed. Ask the user, then run: review.py install-phpstan")
+        call_map.explore(php_files, lambda found: list_changed_symbols(found, changes) or found.list_symbols(php_files))
+
+    data = build_page_data(root.name, call_map, changes, opened, compared)
+    out = Path(options.out).expanduser() if options.out else choose_output(root, opened)
+    out.mkdir(parents=True, exist_ok=True, mode=0o700)
+    write_whole(out / "data.json", json.dumps(data, ensure_ascii=False))
+    print(f"Folder: {out}\nFiles: {len(data['files'])}\nMethods and classes on the page: {len(data['nodes'])}\nPHP files read: {len(call_map.read)}")
+    if compared and not opened:
+        print(f"Compared: {compared}")
+    if php_files and not (call_map.vendor / "composer/ClassLoader.php").is_file():
+        print("Warning: no vendor folder, so calls into libraries are unclear. Run composer install for the full map.")
+    if call_map.count_unread():
+        print(f"Warning: {call_map.count_unread()} files were not read, to keep it quick. Some calls may be missing.")
+    if hidden:
+        print(f"Private files left out: {', '.join(hidden)}")
+
+
+def list_changed_symbols(call_map, changes: list[FileChange]):
+    owners = (call_map.find_owner(change.path, line) for change in changes for line in sorted(change.added | set(change.removed)))
+    return list(dict.fromkeys(owner for owner in owners if owner))
+
+
+def find_file(root, name):
+    file = (Path(name) if Path(name).is_absolute() else root / name).resolve()
+    if not file.is_relative_to(root) or not file.is_file():
+        raise ReviewError(f"No such file in the project: {name}")
+    path = str(file.relative_to(root))
+    if is_private(path):
+        raise ReviewError(f"Private file, not shown: {path}")
+    return path
+
+
+def find_php(wanted):
+    php = shutil.which(wanted)
+    if not php:
+        raise ReviewError(f"PHP is not on this computer ({wanted}). It must be here, not only in Docker, to find the calls.")
+    return php
+
+
+def choose_output(root, opened):
+    subject = "-".join(Path(path).stem for path in opened[:3]) if opened else "changes-" + (git(root, "branch", "--show-current").strip() or "detached")
+    # two worktrees of one project have the same name, so the place tells them apart
+    place = hashlib.sha256(str(root).encode()).hexdigest()[:6]
+    return Path.home() / "code-maps" / f"{root.name}-{place}" / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
+
+
+def write_whole(file, text):
+    partial = file.with_suffix(".partial")
+    partial.write_text(text)
+    os.replace(partial, file)
+
+
+def show_notes(options):
+    print(json.dumps(list_open_notes(Path(options.folder)), indent=1, ensure_ascii=False))
+
+
+def save_answer(options):
+    answer_note(Path(options.folder), options.id, options.text)
+    print("Saved. It shows on the page.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True)
+    command = commands.add_parser("build", help="read the code and prepare the page")
+    command.add_argument("--project", default=".")
+    command.add_argument("--file", action="append", default=[], help="show this file instead of the changes; repeat for more")
+    command.add_argument("--base", default="", help="branch or commit to compare with")
+    command.add_argument("--php", default="php")
+    command.add_argument("--out", default="")
+    command.set_defaults(run=build)
+    commands.add_parser("install-phpstan", help="download PHPStan into this skill's own cache").set_defaults(run=install_phpstan)
+    for name, run, explain in (("open", lambda o: open_page(Path(o.folder), not o.no_browser), "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
+                               ("notes", show_notes, "print the open notes")):
+        command = commands.add_parser(name, help=explain)
+        command.add_argument("folder")
+        if name == "open":
+            command.add_argument("--no-browser", action="store_true")
+        command.set_defaults(run=run)
+    command = commands.add_parser("answer", help="mark a note as done, with a short answer")
+    command.add_argument("folder")
+    command.add_argument("id")
+    command.add_argument("text")
+    command.set_defaults(run=save_answer)
+    options = parser.parse_args()
+    try:
+        options.run(options)
+    except ReviewError as error:
+        sys.exit(str(error))
+
+
+if __name__ == "__main__":
+    main()

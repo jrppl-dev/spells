@@ -1,0 +1,5 @@
+interface:
+  display_name: "Code Review 3D"
+  short_description: "See your PHP changes, or one file, as a 3D call tree and leave notes for the agent"
+policy:
+  allow_implicit_invocation: false
