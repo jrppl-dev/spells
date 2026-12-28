@@ -1,0 +1,10 @@
+version: 2
+rules:
+  - id: AST4
+    path: scripts/harness_tokens.py
+    message: "*subprocess.run(command*"
+    reason: "Starts the user's own Claude or Codex to measure it, as a list of arguments and without a shell."
+  - id: TT2
+    path: scripts/harness_tokens.py
+    message: "*subprocess.run(command*"
+    reason: "Same call as above, reported by a second rule."

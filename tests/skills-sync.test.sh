@@ -131,7 +131,7 @@ out=$(S 2>&1); code=$?
 if [ $code -eq 0 ] && [ ! -e "$CB/recap" ] && [ -d "$CB/standards" ] && [ -d "$CB/code-design-patterns" ] && [ ! -e "$XB/spell-recap" ] && [ -d "$XB/spell-standards" ]; then ok "disabled spell left out of both builds, locked one kept"; else ko "disabled spell left out of both builds, locked one kept" "$code $(built_names)"; fi
 printf '%s' "$out" | grep -q "nosuch" && ok "unknown disabled name warns" || ko "unknown disabled name warns" "$out"
 [ -d "$CB/linked" ] && [ ! -L "$CB/linked" ] && ok "linked spell copied into the Claude build by content" || ko "linked spell copied into the Claude build by content"
-ls -a "$R/build/claude" | grep -q '^\.spell\.\(new\|old\)' && ko "no temp build folders left" || ok "no temp build folders left"
+compgen -G "$R/build/claude/.spell.new*" >/dev/null || compgen -G "$R/build/claude/.spell.old*" >/dev/null && ko "no temp build folders left" || ok "no temp build folders left"
 
 before=$(ls -ln "$STAMP"; built_names)
 out=$(SKILLS_ROOT="$R" CLAUDE_BIN="$R/stub/claude-fails" CODEX_BIN=true AGENTS_SKILLS_DIR="$R/agents-skills" CODEX_CACHE_DIR="$R/codex-cache" "$REPO/bin/skills-sync" 2>&1); code=$?

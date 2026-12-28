@@ -1,0 +1,10 @@
+version: 2
+rules:
+  - id: PE3
+    path: config.example.toml
+    message: "*keychain*"
+    reason: "Names the Keychain entry that holds the user's own Teams address. No value is stored."
+  - id: PE3
+    path: scripts/send_card.py
+    message: "*keychain*"
+    reason: "Reads one entry the user named, the Teams address, so that it never sits in a file. Sent only to Microsoft."

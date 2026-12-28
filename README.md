@@ -14,7 +14,7 @@
 
 ## Install
 
-This repository is private, so sign in to GitHub on the computer first. You also need `python3`.
+You need `python3`.
 
 **Claude Code**
 

@@ -6,41 +6,34 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  scan:
+  skillspector:
+    name: skillspector
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # Sends the findings to the Security tab.
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install SkillSpector
         run: |
           python3 -m venv "$RUNNER_TEMP/skillspector"
           "$RUNNER_TEMP/skillspector/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/NVIDIA/skillspector.git@54824463814a0be01360792523ec7245a69190fc"
-
-      - name: Scan skills
-        shell: bash
-        run: |
-          scanner="$RUNNER_TEMP/skillspector/bin/skillspector"
-          failed=0
-          found=0
-
-          while IFS= read -r -d '' manifest; do
-            skill_dir="${manifest%/*}"
-            found=1
-            echo "::group::SkillSpector: $skill_dir"
-            if ! "$scanner" scan "$skill_dir" --no-llm --fail-on-incomplete; then
-              failed=1
-            fi
-            echo "::endgroup::"
-          done < <(find . -type f -name 'SKILL.md' -not -path './.git/*' -not -path './.vendor-cache/*' -print0)
-
-          if [[ "$found" -eq 0 ]]; then
-            echo "::notice::No SKILL.md files found; nothing to scan."
-          fi
-
-          exit "$failed"
+      - name: Block unsafe skills
+        run: python3 -I .github/scripts/skillspector_gate.py "$RUNNER_TEMP/skillspector/bin/skillspector" "$RUNNER_TEMP/skillspector.sarif"
+      - name: Show the findings in the Security tab
+        # Code scanning is free only on public repositories.
+        if: ${{ !cancelled() && !github.event.repository.private }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/skillspector.sarif
+          category: skillspector

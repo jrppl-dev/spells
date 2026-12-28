@@ -84,7 +84,7 @@ source_spells() { # every spell folder with a SKILL.md; a dangling link has none
 
 is_enabled() { # $1 = spell name
   case " $LOCKED_SPELLS " in *" $1 "*) return 0 ;; esac
-  ! printf '%s\n' "$DISABLED" | grep -qxF -- "$1"
+  ! grep -qxF -- "$1" <<< "$DISABLED"
 }
 
 enabled_spells() {
@@ -95,7 +95,7 @@ enabled_spells() {
 warn_unknown_disabled() {
   local n known; known=$(source_spells)
   for n in $DISABLED; do
-    printf '%s\n' "$known" | grep -qxF -- "$n" || echo "⚠ $STATE_FILE disables '$n', which is not a spell: ignored" >&2
+    grep -qxF -- "$n" <<< "$known" || echo "⚠ $STATE_FILE disables '$n', which is not a spell: ignored" >&2
   done
   return 0
 }
@@ -196,7 +196,7 @@ install_codex() {
 # --- the Claude Code copy ---------------------------------------------------------------------------------------
 # Claude Code reads build/claude/spell in place, so a build is made aside, then swapped in, under a lock
 # (mkdir is atomic) that sessions starting together share. A lock older than two minutes is left by a crash.
-LOCK_HELD= NEW_BUILD= NEW_STAMP=
+LOCK_HELD='' NEW_BUILD='' NEW_STAMP=''
 cleanup() {
   if [ -n "$NEW_BUILD" ]; then rm -rf "$NEW_BUILD"; fi
   if [ -n "$NEW_STAMP" ]; then rm -f "$NEW_STAMP"; fi

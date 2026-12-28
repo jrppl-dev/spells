@@ -1,0 +1,14 @@
+version: 2
+rules:
+  - id: PE3
+    path: SKILL.md
+    message: "*.netrc*"
+    reason: "The skill lists this file as one it must never read."
+  - id: PE3
+    path: SKILL.md
+    message: "*.npmrc*"
+    reason: "The skill lists this file as one it must never read."
+  - id: PE3
+    path: SKILL.md
+    message: "*.env*"
+    reason: "The skill lists this file as one it must never read."
