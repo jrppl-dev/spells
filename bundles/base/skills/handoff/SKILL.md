@@ -23,16 +23,16 @@ Notes live in `.handoffs/<slug>.md` at the project root, so both apps can read t
 
 ## Profiles
 
-A profile is one signed-in account with its own config folder. `profile <name>` in the request picks it, and `personal` is the default one. Without it, keep this session's profile, read from `CLAUDE_CONFIG_DIR` or `CODEX_HOME`. The app stays the same too, unless the user names the other one.
+A profile is one signed-in account with its own config folder. `profile <name>` in the request picks it, and `default` is the one the app uses on its own (`~/.claude`, `~/.codex`). Slugs and profile names use only lowercase letters, digits and `-`. Without it, keep this session's profile, read from `CLAUDE_CONFIG_DIR` or `CODEX_HOME`. The app stays the same too, unless the user names the other one.
 
 A running session keeps its account, so save the note first, then give one command to run in a terminal, from the project root:
 
-| App | `personal` | Any other `<name>` |
+| App | `default` | Any other `<name>` |
 |---|---|---|
 | Claude Code | `env -u CLAUDE_CONFIG_DIR claude "resume <slug>"` | `CLAUDE_CONFIG_DIR="$HOME/.claude-<name>" claude "resume <slug>"` |
 | Codex | `env -u CODEX_HOME codex "resume <slug>"` | `CODEX_HOME="$HOME/.codex-<name>" codex "resume <slug>"` |
 
-- Check that the folder exists before giving the command. If it is missing, list the `~/.claude-*` or `~/.codex-*` folders and ask: a mistyped name would start an empty profile.
+- Check that the folder exists before giving the command. If it is missing, list the `~/.claude-*` or `~/.codex-*` folders and ask: a mistyped name would start an empty profile. To create one, follow [setup.md](../profile/setup.md).
 - If this session's folder does not follow these names, use its full path in the command.
 - Add that a profile that is not signed in asks for a login first, and that the user then says `resume <slug>` again.
 - The user runs the command and any login. Folder names are all you need: leave the files inside a profile unread.
