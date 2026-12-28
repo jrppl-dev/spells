@@ -16,7 +16,6 @@ bundles/
 ├── design/               spells-design
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures
-plugins/                  side panels for Claude Code, not installed
 skills/in-progress/       unfinished skills, never installed
 tests/
 ```

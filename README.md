@@ -97,7 +97,6 @@ It stops any tool call that names a `.env` file or a credentials folder such as 
 
 ## More
 
-- [Side panels](docs/side-panels.md): four extras for Claude Code that are not installed
 - [How it works](docs/how-it-works.md): what loads and when, and how Claude Code and Codex differ
 - [Contributing](CONTRIBUTING.md): change a skill, add one, release it
 - [Third-party skills](bundles/THIRD-PARTY.md): where the borrowed skills come from
