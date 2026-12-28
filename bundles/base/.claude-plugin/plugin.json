@@ -1,6 +1,6 @@
 {
   "name": "spells-base",
-  "version": "0.13.1",
+  "version": "0.15.0",
   "description": "Spells base: global instructions, handoff, recap, context, agents and everyday skills",
   "author": {
     "name": "jrppl-dev",
