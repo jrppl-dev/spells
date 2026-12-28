@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Save a short note so another session, in Claude Code or Codex, can continue this work, or resume from one. Use for "handoff", "save a handoff" or "resume <slug>".
+description: Save a short note so another session, in Claude Code or Codex, can continue this work, also on another account profile, or resume from one. Use for "handoff", "save a handoff", "handoff profile work" or "resume <slug>".
 ---
 
 # Handoff
@@ -13,10 +13,26 @@ Notes live in `.handoffs/<slug>.md` at the project root, so both apps can read t
 2. If that note exists and this session wrote or resumed it, replace its content. If it belongs to other work, use `<slug>-2`.
 3. Write 150 to 300 words that a fresh session can follow alone, with these sections: Goal, Current state, Changes made, Failed attempts, Next steps, Suggested skills. Write "None" in an empty section.
 4. Point to specs, plans, commits and diffs by path, URL or SHA. Replace secrets and personal data with `<redacted>`.
-5. End by telling the user to open a new session in this folder and say `resume <slug>`.
+5. End by telling the user how to continue. With no profile and no other app named, on the default profile: open a new session in this folder and say `resume <slug>`. Otherwise give the command from Profiles.
 
 ## Resume
 
 1. Read `.handoffs/<slug>.md`. Without a slug, list the notes; if there is more than one, ask which.
 2. Check the files, branch and results it mentions, because the note is a snapshot.
 3. Summarize where the work stands in a few lines, then continue from Next steps.
+
+## Profiles
+
+A profile is one signed-in account with its own config folder. `profile <name>` in the request picks it, and `personal` is the default one. Without it, keep this session's profile, read from `CLAUDE_CONFIG_DIR` or `CODEX_HOME`. The app stays the same too, unless the user names the other one.
+
+A running session keeps its account, so save the note first, then give one command to run in a terminal, from the project root:
+
+| App | `personal` | Any other `<name>` |
+|---|---|---|
+| Claude Code | `env -u CLAUDE_CONFIG_DIR claude "resume <slug>"` | `CLAUDE_CONFIG_DIR="$HOME/.claude-<name>" claude "resume <slug>"` |
+| Codex | `env -u CODEX_HOME codex "resume <slug>"` | `CODEX_HOME="$HOME/.codex-<name>" codex "resume <slug>"` |
+
+- Check that the folder exists before giving the command. If it is missing, list the `~/.claude-*` or `~/.codex-*` folders and ask: a mistyped name would start an empty profile.
+- If this session's folder does not follow these names, use its full path in the command.
+- Add that a profile that is not signed in asks for a login first, and that the user then says `resume <slug>` again.
+- The user runs the command and any login. Folder names are all you need: leave the files inside a profile unread.

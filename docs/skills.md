@@ -26,7 +26,7 @@ For any kind of work.
 | [caveman](../bundles/base/skills/caveman/SKILL.md) | By itself | Very short answers with every fact kept. Stays on until you say "normal mode". | "Caveman mode" |
 | [context](../bundles/base/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/spells-base:context` |
 | [grilling](../bundles/base/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |
-| [handoff](../bundles/base/skills/handoff/SKILL.md) | By itself | Saves a short note so a new session, in either app, can carry on. | "Save a handoff", then "resume checkout-fix" |
+| [handoff](../bundles/base/skills/handoff/SKILL.md) | By itself | Saves a short note so a new session, in either app or on another account, can carry on. | "Save a handoff", then "resume checkout-fix". To switch account: "handoff profile work" |
 | [recap](../bundles/base/skills/recap/SKILL.md) | By itself | Gives the session a title and a two-line summary. | "Recap this session" |
 | [research](../bundles/base/skills/research/SKILL.md) | By itself | Reads official sources in the background and saves the findings in a file. | "Research how passkeys work" |
 | [retro](../bundles/base/skills/retro/SKILL.md) | You call it | Looks back at a session and suggests what would make the next one go better. | `/spells-base:retro` |
