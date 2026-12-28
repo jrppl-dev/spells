@@ -2,5 +2,5 @@
 import subprocess
 
 
-def run_program(command, **settings):
-    return subprocess.run(command, capture_output=True, **settings)
+def run_program(command, check=False, **settings):
+    return subprocess.run(command, check=check, capture_output=True, **settings)

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Shows PHP code changes, or one file, as a 3D call tree in the browser. Nothing in the project is changed or run."""
 import argparse
 import hashlib
@@ -13,7 +12,15 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from call_map import CallMap
-from changes import FileChange, ReviewError, find_base, find_root, git, is_private, list_changes
+from changes import (
+    FileChange,
+    ReviewError,
+    find_base,
+    find_root,
+    git,
+    is_private,
+    list_changes,
+)
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
 from programs import run_program

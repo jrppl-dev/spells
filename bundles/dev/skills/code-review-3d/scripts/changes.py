@@ -8,7 +8,7 @@ from programs import run_program
 HARMLESS = r"env\.(example|sample|template)|git(ignore|attributes|keep)|gitlab-ci\.yml|editorconfig|dockerignore|php-cs-fixer[^/]*"
 # files that start with a dot often hold passwords, so only the known harmless ones are read
 PRIVATE = re.compile(rf"(^|/)(\.(?!({HARMLESS})$)[^/]*|auth\.json|id_[a-z0-9]+"
-                     r"|[^/]*\.(pem|key|p12|pfx|jks)|\.?(secrets?|credentials)(/.*|\.[a-z]+)?)$", re.I)
+                     r"|[^/]*\.(pem|key|p12|pfx|jks)|\.?(secrets?|credentials)(/.*|\.[a-z]+)?)$", re.IGNORECASE)
 LARGEST_FILE = 1_000_000
 STATUS = {"A": "New", "D": "Deleted", "M": "Modified", "R": "Renamed", "T": "Modified"}
 

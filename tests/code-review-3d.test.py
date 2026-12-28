@@ -164,7 +164,7 @@ class CallMap(TemporaryFolder):
     def build(self, *files):
         out = self.root / "out"
         command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root), "--out", str(out)]
-        run = subprocess.run([*command, *(part for file in files for part in ("--file", file))], capture_output=True, text=True)
+        run = subprocess.run([*command, *(part for file in files for part in ("--file", file))], check=False, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.data = json.loads((out / "data.json").read_text())
         self.nodes = {node["name"]: node for node in self.data["nodes"]}
@@ -309,7 +309,7 @@ class Service
         self.assertEqual([line["text"].strip() for line in lines if line.get("removed")], ["return 1;"])
         self.assertFalse(self.nodes["Book::length"]["changed"])
         shutil.rmtree(self.root / "out")
-        status = subprocess.run(["git", "-C", str(self.root), "status", "--short"], capture_output=True, text=True).stdout
+        status = subprocess.run(["git", "-C", str(self.root), "status", "--short"], check=False, capture_output=True, text=True).stdout
         self.assertEqual(status.split(), ["M", "src/Book.php", "??", "notes.txt"])
 
     def test_project_code_is_never_run(self):

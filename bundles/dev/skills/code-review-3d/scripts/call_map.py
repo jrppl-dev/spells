@@ -113,7 +113,7 @@ class CallMap:
             return {}
         base = {"$vendorDir": str(self.vendor), "$baseDir": str(self.vendor.parent)}
         return {unquote(name): [base[folder] + unquote(path) for folder, path in re.findall(rf"(\$vendorDir|\$baseDir) \. {QUOTED}", value)]
-                for name, value in re.findall(rf"^\s*{QUOTED} => (.+)$", listing.read_text(errors="replace"), re.M)}
+                for name, value in re.findall(rf"^\s*{QUOTED} => (.+)$", listing.read_text(errors="replace"), re.MULTILINE)}
 
     def find_php_version(self):
         try:
@@ -407,10 +407,10 @@ class CallMap:
         queue = [i for i in near if self.is_controller(self.symbols[i])]
         while queue:
             for caller in self.callers[queue.pop()]:
-                if caller not in reached or caller in library:
-                    if "symfony/" in self.symbols[caller]["file"] and caller not in self.entrances:
-                        self.entrances.add(caller)
-                        queue.append(caller)
+                hidden = caller not in reached or caller in library
+                if hidden and "symfony/" in self.symbols[caller]["file"] and caller not in self.entrances:
+                    self.entrances.add(caller)
+                    queue.append(caller)
         return reached | self.entrances
 
 
