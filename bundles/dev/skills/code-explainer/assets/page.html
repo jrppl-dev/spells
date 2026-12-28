@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Code map</title>
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--soft:light-dark(#eeeff4,#1b1d2c);--mute:light-dark(#575a68,#a5a8ba);--main:light-dark(#1d2bd8,#93a0ff);--on:light-dark(#fff,#0d0e18);--bad:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:light-dark(#1d2bd8,#1a2286);color:#fff;padding:22px max(16px,3vw)}h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}header p{margin:0;max-width:75ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(16px,3vw);border-bottom:1px solid var(--soft)}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--mute);border-radius:6px;background:var(--bg);padding:9px 12px;min-height:44px}button{cursor:pointer;text-align:start}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}nav input{flex:1 1 200px}[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+#map{position:relative;padding:12px max(16px,2vw) 24px}#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.layer{padding:10px 0 22px}.layer h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}.layer div{display:flex;flex-wrap:wrap;gap:12px}
+.node{position:relative;background:var(--soft);border-color:transparent;line-height:1.25}.node.off{opacity:.35}.node.near{border-color:var(--main)}.node.risk::after{content:" !";color:var(--bad);font-weight:800}.node.on.risk::after{color:inherit}.node.on{background:var(--main);color:var(--on)}
+path{fill:none;stroke:var(--mute);opacity:.22}path.hot{stroke:var(--main);stroke-width:2;opacity:1}
+#panel{padding:18px max(16px,2vw) 60px;border-inline-start:1px solid var(--soft);min-height:70vh}@media(min-width:861px){#panel{position:sticky;top:0;max-height:100vh;overflow:auto}}
+h3{font-size:22px;line-height:1.2;margin:0 0 8px}h4{margin:18px 0 4px;font-size:16px}p{margin:0 0 10px;max-width:70ch;overflow-wrap:anywhere;white-space:pre-line}
+pre{background:var(--soft);padding:10px;border-radius:6px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace;margin:6px 0 12px}summary{cursor:pointer;color:var(--main);padding:6px 0;overflow-wrap:anywhere}
+.row{display:block;width:100%;margin:0 0 8px}.bar{display:flex;gap:8px;margin:10px 0}.high,.medium{color:var(--bad);font-weight:700}textarea{width:100%}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#panel{border:0;border-top:4px solid var(--main)}}
+</style></head><body><header><h1></h1><p></p></header><nav><input id="find" type="search" placeholder="Search parts, flows and risks" aria-label="Search"></nav>
+<main><section id="map" aria-label="Map"></section><section id="panel" aria-live="polite"></section></main>
+<script type="application/json" id="data">__DATA__</script><script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=q=>document.querySelector(q),map=$('#map'),panel=$('#panel'),N=Object.fromEntries(D.nodes.map(n=>[n.id,n])),B={};
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const say=(h,t)=>t?[el('h4',{},h),el('p',{},t)]:[];
+const code=r=>{if(!r)return[];const[a,s]=D.snippets[r];return[el('details',{},el('summary',{},r),el('pre',{},s.split('\n').map((l,i)=>String(a+i).padStart(4)+'  '+l).join('\n')))]};
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');map.append(svg);
+document.title=D.project+' code map';$('h1').textContent=D.project;$('header p').textContent=D.summary+(D.version?' Snapshot: '+D.version+'.':'');
+for(const l of D.layers){const row=el('div');for(const n of D.nodes.filter(n=>n.layer===l.id))row.append(B[n.id]=el('button',{className:'node'+((D.risks||[]).some(r=>r.node===n.id)?' risk':''),onclick:()=>part(n.id)},n.name));map.append(el('div',{className:'layer'},el('h2',{},l.name),row))}
+let lit=[],on=null;
+const draw=()=>{const o=map.getBoundingClientRect();svg.replaceChildren(...D.edges.map(e=>{const a=B[e.from].getBoundingClientRect(),b=B[e.to].getBoundingClientRect(),p=document.createElementNS('http://www.w3.org/2000/svg','path'),down=b.top>=a.top,x=a.left+a.width/2-o.left,y=(down?a.bottom:a.top)-o.top,u=b.left+b.width/2-o.left,same=Math.abs(a.top-b.top)<4,v=(same?b.bottom:down?b.top:b.bottom)-o.top,m=same?y+22:(y+v)/2;p.setAttribute('d',`M${x} ${y}C${x} ${m} ${u} ${m} ${u} ${v}`);if(on?e.from===on||e.to===on:lit.length>1&&lit.some((s,i)=>i&&(lit[i-1]===e.from&&s===e.to)))p.setAttribute('class','hot');return p}))};
+const mark=(id,near)=>{on=id;lit=near||[];for(const k in B){B[k].classList.toggle('on',k===id);B[k].classList.toggle('near',lit.includes(k)&&k!==id);B[k].classList.toggle('off',(id||lit.length)&&k!==id&&!lit.includes(k))}draw()};
+const show=(...k)=>{panel.replaceChildren(...k.flat());panel.scrollTop=0;if(innerWidth<861&&ready)panel.scrollIntoView()};
+const go=id=>el('button',{className:'row',onclick:()=>part(id)},N[id].name);
+const ask=about=>{const t=el('textarea',{rows:3,'aria-label':'Your question',placeholder:'Your question about '+about}),b=el('button',{onclick:async()=>{const q='Use the code-explainer skill to answer from the code of '+D.project+', about '+about+': '+t.value,v=t.value;t.value=q;t.select();try{await navigator.clipboard.writeText(q);b.textContent='Copied, paste it to Claude';t.value=v}catch{b.textContent='Press Cmd or Ctrl+C, then paste it to Claude'}}},'Copy question');return[el('h4',{},'Ask about this'),t,el('div',{className:'bar'},b)]};
+const risk=r=>[el('h4',{},el('span',{className:r.level},r.level+': '),r.title),el('p',{},r.text),...(r.fix?[el('p',{},'What to do: '+r.fix)]:[]),...code(r.ref)];
+const part=id=>{tab();const n=N[id],out=D.edges.filter(e=>e.from===id),inn=D.edges.filter(e=>e.to===id),line=(e,k)=>el('button',{className:'row',onclick:()=>part(e[k])},N[e.from].name+' '+e.label+' '+N[e.to].name);mark(id,[...out.map(e=>e.to),...inn.map(e=>e.from)]);show(el('h3',{},n.name),el('p',{},n.does),...say('Why it is built this way',n.why),...say('If you change it',n.care),...code(n.ref),...(out.length+inn.length?[el('h4',{},'Connections'),...out.map(e=>line(e,'to')),...inn.map(e=>line(e,'from'))]:[]),...(D.risks||[]).filter(r=>r.node===id).flatMap(risk),...ask(n.name+(n.ref?' ('+n.ref+')':'')))};
+const flow=(f,i=0)=>{tab('Flows');const s=f.steps[i],b=(t,d)=>el('button',{disabled:!f.steps[i+d],onclick:()=>flow(f,i+d)},t);mark(null,f.steps.slice(0,i+1).map(x=>x.node));B[s.node].classList.add('on');show(el('h3',{},f.name),el('p',{},`Step ${i+1} of ${f.steps.length}: ${N[s.node].name}`),el('p',{},s.text),...code(s.ref),el('div',{className:'bar'},b('Previous',-1),b('Next',1)),...ask('step '+(i+1)+' of "'+f.name+'"'))};
+const V={Start:()=>{mark(null);show(el('h3',{},'Start here'),...D.tour.map(t=>el('p',{},t)),el('p',{},'Select a part of the map for what it does, why, and its code. An exclamation mark means a risk is noted there.'),...(D.limits?say('What this map does not cover',D.limits):[]))},
+Flows:()=>{mark(null);show(el('h3',{},'What happens when'),...D.flows.map(f=>el('button',{className:'row',onclick:()=>flow(f)},f.name+' ('+f.steps.length+' steps)')))},
+Changes:()=>{mark(null,(D.changes||[]).map(c=>c.node).filter(Boolean));show(el('h3',{},'What changed'),...(D.changes||[]).flatMap(c=>[el('h4',{},c.title),el('p',{},c.text),...code(c.ref)]))},
+Risks:()=>{mark(null,(D.risks||[]).map(r=>r.node).filter(Boolean));show(el('h3',{},'Risks'),...(D.risks||[]).flatMap(risk))},
+'Check yourself':()=>{mark(null);show(el('h3',{},'Could you defend this code?'),...(D.quiz||[]).map(q=>el('details',{},el('summary',{},q.q),el('p',{},q.a),...code(q.ref))))}};
+const T={},tab=t=>{for(const k in T)T[k].setAttribute('aria-pressed',k===t)};
+for(const k in V)if(k==='Start'||k==='Flows'||(D[{Changes:'changes',Risks:'risks'}[k]||'quiz']||[]).length)$('#find').before(T[k]=el('button',{onclick:()=>{tab(k);V[k]()}},k));
+$('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){tab('Start');return V.Start()}const has=o=>JSON.stringify(o).toLowerCase().includes(q),n=D.nodes.filter(has),f=D.flows.filter(has),r=(D.risks||[]).filter(has);tab();mark(null,n.length?n.map(x=>x.id):['']);ready=false;show(el('h3',{},n.length+f.length+r.length+' found'),...n.map(x=>go(x.id)),...f.map(x=>el('button',{className:'row',onclick:()=>flow(x)},'Flow: '+x.name)),...r.flatMap(risk));ready=true};
+let ready=false;const ro=new ResizeObserver(draw);tab('Start');V.Start();ro.observe(map);ready=true}
+</script></body></html>

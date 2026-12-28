@@ -14,11 +14,6 @@
       "name": "spells-dev",
       "source": "./bundles/dev",
       "description": "Spells dev: engineering standards, review, debugging, testing and design skills"
-    },
-    {
-      "name": "spells-design",
-      "source": "./bundles/design",
-      "description": "Spells design: placeholder skill for the pilot"
     }
   ]
 }

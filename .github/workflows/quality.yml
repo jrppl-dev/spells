@@ -23,17 +23,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Bundles, guard, docs and 3D review
+      - name: Bundles, guard, docs, 3D review and code explainer
         run: |
           python3 -I bundles/dev/skills/code-review-3d/scripts/review.py install-phpstan
           for test in tests/*.test.py; do
             python3 -I "$test"
           done
       - name: Scripts
-        run: |
-          python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
-          bash tests/skills-sync.test.sh
-          bash tests/spell-tasks-default.test.sh
+        run: python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
       - name: Changed bundles have a new version
         if: ${{ github.event_name == 'pull_request' }}
         env:
@@ -45,15 +42,11 @@ jobs:
           echo "$PWD/.github/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Plugins load
         run: |
-          for plugin in . bundles/*/ plugins/*/; do
-            claude plugin validate "$plugin"
+          for plugin in . bundles/*/; do
+            claude plugin validate --strict "$plugin"
           done
-      - name: Plugin tests
-        run: |
-          for plugin in bundles/base plugins/spell-*/; do
-            echo "== $plugin"
-            claude plugin test "$plugin"
-          done
+      - name: Status line
+        run: claude plugin test bundles/base
 
   lint:
     name: lint

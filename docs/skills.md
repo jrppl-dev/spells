@@ -51,14 +51,6 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 | [systematic-debugging-extras](../bundles/dev/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
 | [tdd](../bundles/dev/skills/tdd/SKILL.md) | By itself | Writes the test first, then the code. | "Build this test-first" |
 
-## `spells-design`
-
-A placeholder. Real design skills will go here.
-
-| Skill | Starts | What it does | Try |
-|---|---|---|---|
-| [design-pilot-check](../bundles/design/skills/design-pilot-check/SKILL.md) | By itself | Only confirms that the bundle is loaded. | "Run the design pilot check" |
-
 ## Not installed
 
-[In progress](../skills/in-progress/README.md) and [retired](../skills/deprecated/README.md) skills stay out of every bundle.
+[Skills in progress](../skills/in-progress/README.md) stay out of every bundle.

@@ -54,8 +54,8 @@ class Catalogs(unittest.TestCase):
             for tool in (".claude-plugin", ".codex-plugin"):
                 self.assertEqual(json.loads((ROOT / source / tool / "plugin.json").read_text())["name"], name)
 
-    def test_no_bundle_ships_unfinished_or_retired_skills(self):
-        shelved = {p.parent.name for p in ROOT.glob("skills/*/*/SKILL.md")}
+    def test_no_bundle_ships_unfinished_skills(self):
+        shelved = {p.parent.name for p in ROOT.glob("skills/in-progress/*/SKILL.md")}
         shipped = {p.parent.name for p in ROOT.glob("bundles/*/skills/*/SKILL.md")}
         self.assertTrue(shelved)
         self.assertEqual(shelved & shipped, set())
@@ -64,7 +64,7 @@ class Catalogs(unittest.TestCase):
 class Docs(unittest.TestCase):
     ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it) \|", re.MULTILINE)
     # Skill folders are left out: borrowed ones link to files that exist only at their source
-    PAGES = tuple(p for p in ROOT.rglob("*.md") if not {"skills", "node_modules", "local", "build"} & set(p.relative_to(ROOT).parts))
+    PAGES = tuple(p for p in ROOT.rglob("*.md") if not {"skills", "node_modules"} & set(p.relative_to(ROOT).parts))
 
     def test_skills_page_lists_every_shipped_skill_and_how_it_starts(self):
         listed = [(bundle, name, starts) for name, bundle, starts in self.ROW.findall((ROOT / "docs/skills.md").read_text())]
