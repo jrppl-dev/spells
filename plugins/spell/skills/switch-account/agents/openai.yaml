@@ -1,0 +1,6 @@
+interface:
+  display_name: "Switch Account"
+  short_description: "Switch to another Claude Code or Codex account profile"
+  default_prompt: "Use $spell-switch-account to switch this work to another account profile."
+policy:
+  allow_implicit_invocation: false

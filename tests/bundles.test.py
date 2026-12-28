@@ -1,0 +1,96 @@
+"""Run with: python3 -I tests/bundles.test.py"""
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HOOK = ROOT / "bundles/base/hooks/protect_secrets.py"
+
+
+def denied(tool, **tool_input):
+    run = subprocess.run([sys.executable, "-I", str(HOOK)], text=True, capture_output=True, check=True,
+                         input=json.dumps({"tool_name": tool, "tool_input": tool_input}))
+    return bool(run.stdout) and json.loads(run.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+class ProtectSecrets(unittest.TestCase):
+    def test_denies_secret_files(self):
+        for path in ("/a/.env", ".env", "/a/.env.local", "/a/.env.production", "/a/.ENV", "/h/.ssh/id_ed25519",
+                     "/h/.aws/credentials", "/h/.config/gh/hosts.yml"):
+            with self.subTest(path):
+                self.assertTrue(denied("Read", file_path=path))
+
+    def test_denies_commands_naming_them(self):
+        for command in ("cat .env", "cat ./sub/.env.local", "cat .env*", "cat .env.*", "cp .env.example .env",
+                        "python3 -c \"print(open('.env').read())\"", "ls ~/.ssh", "cd ~ && cat .aws/credentials"):
+            with self.subTest(command):
+                self.assertTrue(denied("Bash", command=command))
+
+    def test_allows_ordinary_work(self):
+        for command in ("cat .env.example", "node -e 'console.log(process.env.HOME)'", "cat .envrc",
+                        "git push origin main", "ssh-keygen -h", "ls src/environment"):
+            with self.subTest(command):
+                self.assertFalse(denied("Bash", command=command))
+        self.assertFalse(denied("Read", file_path="/a/.env.example"))
+        self.assertFalse(denied("Write", file_path="/a/README.md", content="Copy .env.example to .env"))
+
+    def test_patches_are_checked_by_file_name_only(self):
+        patch = "*** Begin Patch\n*** Update File: {}\n@@\n+Copy it to .env\n*** End Patch"
+        self.assertTrue(denied("apply_patch", command=patch.format("app/.env")))
+        self.assertFalse(denied("apply_patch", command=patch.format("README.md")))
+
+
+class Catalogs(unittest.TestCase):
+    def test_both_catalogs_offer_the_same_bundles(self):
+        claude = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        codex = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+        offered = {p["name"]: p["source"] for p in claude["plugins"]}
+        self.assertEqual(offered, {p["name"]: p["source"]["path"] for p in codex["plugins"]})
+        self.assertEqual((claude["name"], codex["name"]), ("spells", "spells"))
+        for name, source in offered.items():
+            for tool in (".claude-plugin", ".codex-plugin"):
+                self.assertEqual(json.loads((ROOT / source / tool / "plugin.json").read_text())["name"], name)
+
+    def test_no_bundle_ships_unfinished_or_retired_skills(self):
+        shelved = {p.parent.name for p in ROOT.glob("skills/*/*/SKILL.md")}
+        shipped = {p.parent.name for p in ROOT.glob("bundles/*/skills/*/SKILL.md")}
+        self.assertTrue(shelved)
+        self.assertEqual(shelved & shipped, set())
+
+
+class Docs(unittest.TestCase):
+    ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it) \|", re.MULTILINE)
+    # Skill folders are left out: borrowed ones link to files that exist only at their source
+    PAGES = [p for p in ROOT.rglob("*.md") if not {"skills", "node_modules", "local", "build"} & set(p.relative_to(ROOT).parts)]
+
+    def test_skills_page_lists_every_shipped_skill_and_how_it_starts(self):
+        listed = [(bundle, name, starts) for name, bundle, starts in self.ROW.findall((ROOT / "docs/skills.md").read_text())]
+        shipped = []
+        for path in ROOT.glob("bundles/*/skills/*/SKILL.md"):
+            manual = "\ndisable-model-invocation: true\n" in path.read_text().split("---\n")[1]
+            shipped.append((path.parts[-4], path.parent.name, "You call it" if manual else "By itself"))
+        self.assertEqual(sorted(listed), sorted(shipped))
+
+    def test_links_between_pages_and_pictures_work(self):
+        def anchors(page):
+            titles = re.findall(r"^#+ (.+)$", page.read_text(), re.MULTILINE)
+            return {re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-") for title in titles}
+
+        self.assertTrue(self.PAGES)
+        for page in self.PAGES:
+            text = re.sub(r"^```.*?^```", "", page.read_text(), flags=re.MULTILINE | re.DOTALL)
+            for link in re.findall(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"", text):
+                path, _, anchor = (link[0] or link[1]).partition("#")
+                if ":" in path:
+                    continue
+                with self.subTest(page=str(page.relative_to(ROOT)), link=path + "#" + anchor):
+                    target = (page.parent / path).resolve() if path else page
+                    self.assertTrue(target.exists())
+                    if anchor:
+                        self.assertIn(anchor, anchors(target))
+
+
+unittest.main()

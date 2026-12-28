@@ -1,0 +1,6 @@
+interface:
+  display_name: "Session Recap"
+  short_description: "Give this session a title and concise recap"
+  default_prompt: "Use $spell-recap to label and recap this session in Goal / State / Next form."
+policy:
+  allow_implicit_invocation: true

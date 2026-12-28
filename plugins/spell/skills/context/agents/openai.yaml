@@ -1,0 +1,6 @@
+interface:
+  display_name: "Session Context"
+  short_description: "Re-entry brief: done, now, why, next steps"
+  default_prompt: "Use $spell-context to brief me on this session: what was done, what is in progress, why, and the next steps."
+policy:
+  allow_implicit_invocation: false

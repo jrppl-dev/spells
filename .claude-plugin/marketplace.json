@@ -1,0 +1,24 @@
+{
+  "name": "spells",
+  "description": "Shared harness bundles for Claude Code and Codex",
+  "owner": {
+    "name": "jrppl-dev"
+  },
+  "plugins": [
+    {
+      "name": "spells-base",
+      "source": "./bundles/base",
+      "description": "Spells base: global instructions, handoff, recap, context, agents and everyday skills"
+    },
+    {
+      "name": "spells-dev",
+      "source": "./bundles/dev",
+      "description": "Spells dev: engineering standards, review, debugging, testing and design skills"
+    },
+    {
+      "name": "spells-design",
+      "source": "./bundles/design",
+      "description": "Spells design: placeholder skill for the pilot"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Brainstorming"
+  short_description: "Turn a vague idea into a design you approve"
+policy:
+  allow_implicit_invocation: false

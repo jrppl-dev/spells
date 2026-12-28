@@ -1,0 +1,3 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Save or resume a note between sessions"

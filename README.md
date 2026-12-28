@@ -1,0 +1,103 @@
+<p align="center"><img src="docs/img/cover.jpg" alt="Gandalf on a cliff at night, staff blazing, a glowing spellbook open in front of him. Title: Spells, one spellbook for Claude Code and Codex." width="100%"></p>
+
+**Spells teaches Claude Code and Codex to work your way.** Install it once and both follow the same rules, know the same skills and keep away from your secrets.
+
+[Install](#install) · [What to say](#what-to-say) · [All skills](docs/skills.md) · [How it works](docs/how-it-works.md) · [Status line](docs/status-line.md) · [Coming](docs/review-3d.md) · [Change it](CONTRIBUTING.md)
+
+## What you get
+
+| Bundle | What is inside | Where to turn it on |
+|---|---|---|
+| **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
+| **`spells-dev`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
+| **`spells-design`** | Only a test skill for now | Nowhere yet |
+
+## Install
+
+This repository is private, so sign in to GitHub on the computer first. You also need `python3`.
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add jrppl-dev/spells
+claude plugin install spells-base@spells
+```
+
+**Codex**
+
+```sh
+codex plugin marketplace add jrppl-dev/spells
+codex plugin add spells-base@spells
+codex features disable omit_skill_descriptions   # lets Codex pick skills by itself
+```
+
+Then open Codex, type `/hooks` and approve the three `spells-base` hooks.
+
+> [!IMPORTANT]
+> Until you approve the hooks, Codex runs **without** the shared rules and the secrets guard.
+
+**Did it work?** Open a new session and ask: *"What is the Spells harness marker?"* The answer is `SPELLS-PILOT-7F3A`.
+
+Next: [turn on the coding skills in a project](docs/install.md#turn-on-spells-dev-in-one-project), [update](docs/install.md#update) or [fix a problem](docs/install.md#something-is-wrong).
+
+## What to say
+
+Most skills start by themselves when you talk normally. The ones with a command start only when you call them.
+
+| You want to… | Say this | Skill |
+|---|---|---|
+| 💡 turn a vague idea into a design | `/spells-base:brainstorming` | [brainstorming](docs/skills.md#spells-base) |
+| 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#spells-base) |
+| 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#spells-dev) |
+| 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#spells-dev) |
+| 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#spells-dev) |
+| 🧭 remember what you were doing here | `/spells-base:context` | [context](docs/skills.md#spells-base) |
+| 🤝 continue in a new session, or in the other app | "Save a handoff" | [handoff](docs/skills.md#spells-base) |
+
+The review, bug and code map skills need [`spells-dev` turned on](docs/install.md#turn-on-spells-dev-in-one-project) in the project.
+
+In Codex, type `$` instead of `/`: `$spells-base:brainstorming`. [See all skills](docs/skills.md).
+
+## See it
+
+**Brainstorm on a whiteboard.** Claude draws what you have today, leaves you space and asks one question. You draw back. Claude Code only.
+
+<p align="center"><img src="docs/img/whiteboard.png" alt="A whiteboard for a recipe page: three sketched screens, one question, one wild card idea and an empty space to draw in" width="100%"></p>
+
+**Understand any code.** `code-explainer` makes a page with a map, the reasons, the risks and a quiz. Every part links to the real lines.
+
+<p align="center"><img src="docs/img/code-explainer.png" alt="A code map of the Spells status line. One part is selected, with what it does, why it is built this way and what it connects to." width="100%"></p>
+
+**Coming: review changes in 3D.** Fly through the calls, with changed code in green. It is a demo, not in Spells yet. [See more](docs/review-3d.md).
+
+<p align="center"><a href="docs/review-3d.md"><img src="docs/img/review-3d-map.jpg" alt="Demo: methods float in a dark blue space, joined by the calls between them. Changed code is green." width="100%"></a></p>
+
+| Pick a change | Read the code |
+|---|---|
+| <img src="docs/img/review-3d-changes.jpg" alt="Demo: folders and files with changes, in green"> | <img src="docs/img/review-3d-code.jpg" alt="Demo: one method, with its changed lines in green"> |
+| **Go inside a call** | **Leave notes for Claude** |
+| <img src="docs/img/review-3d-tunnel.jpg" alt="Demo: a method framed inside the method that calls it"> | <img src="docs/img/review-3d-notes.jpg" alt="Demo: a note being written on a line, and an older note that Claude answered"> |
+
+## The status line
+
+Claude Code shows your model, context size and quota while you work. Three looks, one command: `/statusline-theme`.
+
+<p align="center"><img src="docs/img/statusline-default.svg" alt="The default theme: short rows with an emoji for each figure" width="100%"></p>
+<p align="center"><img src="docs/img/statusline-matrix.svg" alt="The matrix theme: green text, thin gauges and digital rain" width="100%"></p>
+<p align="center"><img src="docs/img/statusline-fallout.svg" alt="The fallout theme: amber text and block gauges, with the context shown as RADS" width="100%"></p>
+
+[What each row means](docs/status-line.md).
+
+## The secrets guard
+
+<p align="center"><img src="docs/img/guard.jpg" alt="Gandalf on a stone bridge, holding back fire and shadow with a shield of runes" width="100%"><br><em>An agent asks to read your <code>.env</code>.</em></p>
+
+It stops any tool call that names a `.env` file or a credentials folder such as `~/.ssh`. It is a safety net, not a wall. [What it misses](docs/how-it-works.md#the-secrets-guard).
+
+## More
+
+- [How it works](docs/how-it-works.md): what loads and when, and how Claude Code and Codex differ
+- [Contributing](CONTRIBUTING.md): change a skill, add one, release it
+- [Third-party skills](bundles/THIRD-PARTY.md): where the borrowed skills come from
+- [Security](SECURITY.md): report a problem in private
+- [The old `spell` plugin](docs/old-spell-plugin.md): kept, but no longer installed

@@ -1,0 +1,6 @@
+{
+  "name": "spells-dev",
+  "version": "0.5.2",
+  "description": "Spells dev: engineering standards, review, debugging, testing and design skills",
+  "skills": "./skills/"
+}

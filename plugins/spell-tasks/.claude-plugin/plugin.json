@@ -1,0 +1,16 @@
+{
+  "name": "spell-tasks",
+  "version": "0.4.0",
+  "description": "A Tasks pane for local markdown checklists: click an item to mark it done or open; add, edit and delete items and lists in place. Lists are plain files, so a CLI and other agents can share them.",
+  "license": "MIT",
+  "keywords": ["tasks", "todo", "checklist", "pane", "markdown"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "folder": {
+      "type": "string",
+      "title": "Lists folder",
+      "description": "Folder holding one <list>.md per list. Empty uses $SPELL_TASKS_DIR (legacy $DEV_TASKS_DIR), else $AI_HOME/state/tasks (default ~/.spellbook/state/tasks).",
+      "default": ""
+    }
+  }
+}

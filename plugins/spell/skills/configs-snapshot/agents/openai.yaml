@@ -1,0 +1,6 @@
+interface:
+  display_name: "Spell Configs Snapshot"
+  short_description: "Back up Claude Code, Codex and ~/.spellbook config"
+  default_prompt: "Use $spell-configs-snapshot [slug] to back up Claude Code, Codex and ~/.spellbook config into ~/.spellbook-backups."
+policy:
+  allow_implicit_invocation: false

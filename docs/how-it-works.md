@@ -1,0 +1,72 @@
+# How it works
+
+[← Back to the README](../README.md)
+
+Spells is a set of plugins. GitHub holds the only source, and each app keeps its own copy.
+
+```mermaid
+flowchart LR
+    repo["This repository"] --> claude["Claude Code"]
+    repo --> codex["Codex"]
+    claude --> all["Shared rules<br>Skills<br>Secrets guard"]
+    codex --> all
+    claude --> only["Agents<br>Status line"]
+```
+
+## When each part loads
+
+| Moment | What happens |
+|---|---|
+| A session or a helper agent starts | A hook gives it the [shared rules](../bundles/base/instructions.md) |
+| You ask for something | The agent sees the skill names and descriptions, and opens only the ones that fit |
+| Before every tool call | The guard checks for secret files |
+| While you work, in Claude Code | The status line updates. It costs no tokens |
+
+A **hook** is a small script the app runs at a fixed moment.
+
+## The shared rules
+
+They cover how the agent talks, what it must check, and what needs your approval. In short:
+
+- Short answers, starting with the answer. One question at a time.
+- Facts get checked before they are stated.
+- Nothing is changed, sent or deleted without your approval.
+- Secrets stay out of code, commits and replies.
+- No Claude attribution in commits or pull requests.
+- Coding standards load before any code work.
+
+[Read them in full](../bundles/base/instructions.md). To change them, see [Contributing](../CONTRIBUTING.md).
+
+## The secrets guard
+
+**Stops** tool calls that name:
+
+- a `.env` file, such as `.env` or `.env.local`
+- `~/.ssh`, `~/.aws`, `~/.gnupg` or `~/.config/gh`
+
+**Allows** `.env.example`, `.env.sample` and `.env.template`.
+
+> [!WARNING]
+> It reads the name in the call, not what the command does. A search across a whole folder, or a file name built while a script runs, still gets through. For real protection, add deny rules or a sandbox on the computer.
+
+It can also stop harmless commands that only mention `.env`.
+
+## The agents
+
+Helpers that Claude Code can hand work to. Codex does not get them.
+
+| Agent | Does |
+|---|---|
+| [`developer`](../bundles/base/agents/developer.md) | Makes one small, clear code change, with tests |
+| [`reviewer`](../bundles/base/agents/reviewer.md) | Reviews a change without editing it |
+
+## Claude Code and Codex side by side
+
+| | Claude Code | Codex |
+|---|---|---|
+| Shared rules and guard | Yes | Yes, after you approve the hooks |
+| Skills | Yes | Yes |
+| Call a skill | `/spells-base:recap` | `$spells-base:recap` |
+| `developer` and `reviewer` agents | Yes | No |
+| Status line and themes | Yes | No |
+| Whiteboard in `brainstorming` | Yes, signed in with claude.ai | No, it uses text |

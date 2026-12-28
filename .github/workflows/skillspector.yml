@@ -1,0 +1,46 @@
+name: SkillSpector
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install SkillSpector
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skillspector"
+          "$RUNNER_TEMP/skillspector/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/NVIDIA/skillspector.git@54824463814a0be01360792523ec7245a69190fc"
+
+      - name: Scan skills
+        shell: bash
+        run: |
+          scanner="$RUNNER_TEMP/skillspector/bin/skillspector"
+          failed=0
+          found=0
+
+          while IFS= read -r -d '' manifest; do
+            skill_dir="${manifest%/*}"
+            found=1
+            echo "::group::SkillSpector: $skill_dir"
+            if ! "$scanner" scan "$skill_dir" --no-llm --fail-on-incomplete; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done < <(find . -type f -name 'SKILL.md' -not -path './.git/*' -not -path './.vendor-cache/*' -print0)
+
+          if [[ "$found" -eq 0 ]]; then
+            echo "::notice::No SKILL.md files found; nothing to scan."
+          fi
+
+          exit "$failed"

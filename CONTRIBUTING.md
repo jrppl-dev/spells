@@ -1,0 +1,62 @@
+# Change Spells
+
+<p align="center"><img src="docs/img/who-da-man.jpg" alt="Dumbledore with arms raised: Who da man?! Someone shouts: Gandalf! Dumbledore: Who said that?" width="280"></p>
+
+## Where things are
+
+```text
+bundles/
+├── base/                 spells-base
+│   ├── instructions.md   the shared rules
+│   ├── skills/           one folder per skill
+│   ├── agents/           Claude Code agents
+│   ├── hooks/            loads the rules, runs the secrets guard
+│   └── statusline/       the status line and its themes
+├── dev/                  spells-dev
+├── design/               spells-design
+└── THIRD-PARTY.md        where borrowed skills come from
+docs/                     the guides and their pictures
+skills/                   unfinished and retired skills, never installed
+tests/
+plugins/, bin/            the old spell plugin, no longer installed
+```
+
+## Add or change a skill
+
+1. Edit `bundles/<bundle>/skills/<name>/SKILL.md`. The `name:` must match the folder.
+2. Write the `description:` with care. It is how the agent decides when to use the skill.
+3. Should it start only when called? Set both:
+   - `disable-model-invocation: true` in `SKILL.md`, for Claude Code
+   - `allow_implicit_invocation: false` in `agents/openai.yaml`, for Codex
+4. Add or update its row in [docs/skills.md](docs/skills.md). A test checks this.
+5. Copied it from someone else? Keep its license in the folder and add it to [THIRD-PARTY.md](bundles/THIRD-PARTY.md).
+
+Not ready yet? Put it in [`skills/in-progress/`](skills/in-progress/README.md).
+
+**Try it before you release it:**
+
+```sh
+claude --plugin-dir bundles/base
+```
+
+## Test
+
+```sh
+python3 -I tests/bundles.test.py       # guard, catalogs and docs
+claude plugin validate bundles/base    # and bundles/dev, bundles/design
+claude plugin test bundles/base        # status line
+```
+
+## Release a change
+
+1. Raise the version in **both** `plugin.json` files of the bundle: `.claude-plugin/` and `.codex-plugin/`. Claude Code skips an update with the same version.
+2. Open a pull request. GitHub runs two scans: one for secrets, one for unsafe skills.
+3. After the merge, [update each computer](docs/install.md#update).
+
+A change to the rules or the guard makes Codex ask for the hooks' approval again.
+
+Docs outside `bundles/` need no new version.
+
+## If the secret scan finds something
+
+The secret is already on GitHub. **Replace it first**, then remove it from the history. The scan runs after a push, so it cannot stop a leak.

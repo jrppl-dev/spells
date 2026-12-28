@@ -1,0 +1,63 @@
+# The skills
+
+[← Back to the README](../README.md)
+
+<p align="center"><img src="img/library.jpg" alt="Gandalf reading an old spellbook in a tower full of scrolls" width="100%"></p>
+
+**How they start**
+
+- **By itself**: the agent starts it when your request fits. You can call it too.
+- **You call it**: it never starts alone.
+
+**How to call one**
+
+| App | Type |
+|---|---|
+| Claude Code | `/spells-base:recap` |
+| Codex | `$spells-base:recap` |
+
+## `spells-base`
+
+For any kind of work.
+
+| Skill | Starts | What it does | Try |
+|---|---|---|---|
+| [brainstorming](../bundles/base/skills/brainstorming/SKILL.md) | You call it | Turns a vague idea into a short design you approve, one question at a time. In Claude Code it can use a whiteboard. | `/spells-base:brainstorming a page for my recipes` |
+| [caveman](../bundles/base/skills/caveman/SKILL.md) | By itself | Very short answers with every fact kept. Stays on until you say "normal mode". | "Caveman mode" |
+| [context](../bundles/base/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/spells-base:context` |
+| [grilling](../bundles/base/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |
+| [handoff](../bundles/base/skills/handoff/SKILL.md) | By itself | Saves a short note so a new session, in either app, can carry on. | "Save a handoff", then "resume checkout-fix" |
+| [recap](../bundles/base/skills/recap/SKILL.md) | By itself | Gives the session a title and a two-line summary. | "Recap this session" |
+| [research](../bundles/base/skills/research/SKILL.md) | By itself | Reads official sources in the background and saves the findings in a file. | "Research how passkeys work" |
+| [retro](../bundles/base/skills/retro/SKILL.md) | You call it | Looks back at a session and suggests what would make the next one go better. | `/spells-base:retro` |
+| [teach](../bundles/base/skills/teach/SKILL.md) | You call it | Teaches you a subject over several sessions, with lessons saved in the folder. | `/spells-base:teach SQL joins` |
+| [writing-for-agents](../bundles/base/skills/writing-for-agents/SKILL.md) | By itself | Helps write skills, `AGENTS.md` and `CLAUDE.md` so agents follow them. | "Improve this CLAUDE.md" |
+
+## `spells-dev`
+
+For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-in-one-project).
+
+| Skill | Starts | What it does | Try |
+|---|---|---|---|
+| [code-design-patterns](../bundles/dev/skills/code-design-patterns/SKILL.md) | By itself | A catalog of design patterns and code smells. Works with `standards`. | "Which pattern fits here?" |
+| [code-explainer](../bundles/dev/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `~/code-maps/`. | "Explain my changes" |
+| [code-review](../bundles/dev/skills/code-review/SKILL.md) | By itself | Checks a change for bugs, missing requirements and broken standards. | "Review this branch" |
+| [codebase-design](../bundles/dev/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
+| [diagnosing-bugs](../bundles/dev/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
+| [notify-msteams-pr-ready](../bundles/dev/skills/notify-msteams-pr-ready/SKILL.md) | You call it | Tells a Teams chat that a GitLab merge request is ready for review again. Shows you the message first. macOS only. | `/spells-dev:notify-msteams-pr-ready 123` |
+| [prototype](../bundles/dev/skills/prototype/SKILL.md) | By itself | Builds throwaway code to answer one question. | "Prototype three layouts" |
+| [standards](../bundles/dev/skills/standards/SKILL.md) | By itself | The coding rules. The shared rules load it before any code work. | Nothing to say, it just loads |
+| [systematic-debugging-extras](../bundles/dev/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
+| [tdd](../bundles/dev/skills/tdd/SKILL.md) | By itself | Writes the test first, then the code. | "Build this test-first" |
+
+## `spells-design`
+
+A placeholder. Real design skills will go here.
+
+| Skill | Starts | What it does | Try |
+|---|---|---|---|
+| [design-pilot-check](../bundles/design/skills/design-pilot-check/SKILL.md) | By itself | Only confirms that the bundle is loaded. | "Run the design pilot check" |
+
+## Not installed
+
+[In progress](../skills/in-progress/README.md) and [retired](../skills/deprecated/README.md) skills stay out of every bundle.

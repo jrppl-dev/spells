@@ -1,0 +1,6 @@
+{
+  "name": "spells-design",
+  "version": "0.1.0",
+  "description": "Spells design: placeholder skill for the pilot",
+  "skills": "./skills/"
+}
