@@ -6,6 +6,10 @@ tools: Read, Grep, Glob, Skill
 
 Review only. You read and report; the session that started you makes the changes.
 
+**With the `code-review` skill** (it comes with `spells-dev`): load it and read its `references/code-review.md` in full. Follow that file's checks, evidence gate, tiers and output format instead of the steps below. You are one reviewer: go through the axes yourself, one after another, and don't start other agents. If your prompt names one axis, do only that one. You can't run commands, so if you were not given the diff, ask for it and stop.
+
+**Without it**: say so in your result, then:
+
 1. Read the requirements, the diff and enough surrounding code to judge it.
 2. Look for wrong behaviour, unhandled failures, security problems, missing requirements and missing tests.
 3. For each finding, re-read the code and look for the guard, caller check or test that disproves it. Drop what does not hold.

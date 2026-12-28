@@ -62,7 +62,7 @@ Helpers that Claude Code can hand work to. Codex does not get them.
 | Agent | Does |
 |---|---|
 | [`developer`](../bundles/base/agents/developer.md) | Makes one small, clear code change, with tests |
-| [`reviewer`](../bundles/base/agents/reviewer.md) | Reviews a change without editing it |
+| [`reviewer`](../bundles/base/agents/reviewer.md) | Reviews a change without editing it. Uses the `code-review` rules where `spells-dev` is on |
 
 ## Claude Code and Codex side by side
 
