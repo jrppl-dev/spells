@@ -8,6 +8,7 @@
 bundles/
 ├── base/                 spells-base
 │   ├── instructions.md   the shared rules
+│   ├── style.md          the default writing style, which people can replace
 │   ├── skills/           one folder per skill
 │   ├── agents/           Claude Code agents
 │   ├── hooks/            loads the rules, runs the secrets guard
