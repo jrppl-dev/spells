@@ -15,12 +15,44 @@ When a change applies a pattern, principle, refactoring or smell fix, name it wi
 - Follow existing patterns and helpers. Add a type, enumeration, value object or file when the codebase models that kind of concept that way or a new invariant needs an owner; nothing speculative [Fowler:Yagni]. Tests are part of the requested behaviour.
 - Smallest change meeting the verified requirement in the owning layer; a short diff in the wrong layer is not smaller. Solve the problem known now [Google:Review]; YAGNI does not cover making code easier to modify [Fowler:Yagni]. Leave edited code better: preparatory refactoring under green tests, in its own commit ("Refactoring rules" below).
 - New classes, edits beyond the directly affected files, or a public contract change: explain why in the design note first.
-- Comments: first make the code say it (Extract Function, rename [R2 ch. 3, Comments], named constant, or a type ruling out the invalid case). Comment only the why code cannot carry (business rule, workaround and reason, hidden external constraint) and public interface contracts [AvC]. Never describe what code does, narrate steps, repeat a signature, or leave TODO or changelog text. Check each comment you add; match the file's comment density; keep comments you were not asked to change. Tool-required type annotations are not comments.
+- Comments: none, except as "Zero comments" below allows.
 - Names: what it is or does, in domain words, needing no comment [R2 ch. 3, Mysterious Name]; one term per concept, a new term for a new concept [EvansRef, ubiquitous language]. Classes and value types are nouns. Test helpers say what they build or do (`create<Thing>`, `<kind>Feature`, `postTo<Endpoint>`); inline a one-line wrapper around a literal. Before finishing, read each new name beside its neighbours and rename any vaguer one.
 - Method names start with a verb that shows whether the call reads or changes state [Fowler:CQS]. A read uses the prefix its neighbours use for the same job (`get…`, `is…`, `has…`, `calculate…`); a change names the change (`set…`, `enable…`, `changeSettings`). A noun alone, or a noun with a preposition, fails even when a neighbour does it: `priceOn(date)` becomes `calculatePriceOn(date)`. Exceptions: factories and conversions (`from`, `of`, `toArray`), names a framework or interface requires, and languages whose own convention is the bare accessor (Ruby, Rust, Go).
 - Production behaviour names its failure handling and operating signals (logs, metrics, alerts; golden signals latency, traffic, errors, saturation [SRE]) or why none is needed. Never log secrets or tokens [OWASP:Logging].
 - Inspect the working tree before editing. External coding-agent and CLI consultations may mutate state: isolated, read-only sessions, tree checked before and after.
 - After editing, cut anything beyond the stated scope and its preparatory refactorings; check for secrets, debug code, compatibility breaks and missing tests.
+
+### Zero comments
+Write self-documenting code. The default number of comments is zero.
+
+Basis:
+- "Don't comment bad code—rewrite it." [KP78, quoted in CleanCode ch. 4]
+- "Comments are always failures." [CleanCode ch. 4]
+- "comments are often used as a deodorant"; "When you feel the need to write a comment, first try to refactor the code so that any comment becomes superfluous." [R2 ch. 3, Comments]
+- "Good code is its own best documentation." [CodeComplete ch. 32]
+
+Before writing a comment, remove the need for it. Use the first move that fits:
+1. A complex condition: extract it into a boolean variable or method named for what it means (`isEligibleForRefund`).
+2. A block that needs a heading: extract it into a function with one responsibility, named for what it does.
+3. An unclear name: rename it.
+4. A bare number or string: make it a named constant, with the unit in the name.
+5. An assumption or invalid case: make it a type, or an assertion when a type cannot hold it.
+6. An example of use or an edge case: write a test whose name states it.
+
+Always:
+- Delete commented-out and dead code in the code you edit. Git keeps the history.
+- Delete comments in the code you edit that fail the exception below, after making the code say what they said. If one holds a reason you cannot confirm, keep it and report it. Leave comments in code you do not edit.
+- Never write a comment that says what the code does, narrates steps, marks sections, repeats a signature, records a change, names an author or leaves a TODO. Report unfinished work in the reply.
+- Doc comments follow the same rule, public methods included: names, types and tests carry the contract.
+
+Single exception: a comment may explain a non-obvious why that code cannot express. All three must hold:
+1. It gives a reason from outside the code: a workaround for an external API or library bug, a business, legal or security constraint, or why a regular expression must accept or reject a surprising input.
+2. No move above can carry that reason.
+3. Without it, a competent reader would probably "fix" the code and break it.
+
+Keep it to one or two lines directly above the code it explains, with the ticket or documentation link when one exists. When in doubt, leave it out.
+
+Text that a tool reads is not a comment under this rule: type annotations the language cannot express, linter and static-analysis directives, shebangs and required licence headers. Use the least the tool needs, with no added prose; a suppression states its reason.
 
 ## Engineering gates
 Required for every implementation, review, architecture discussion and completion report.
@@ -64,7 +96,7 @@ Non-trivial code changes (new behaviour, field or endpoint, refactor, integratio
 Skip for one-line fixes and mechanical edits. For a /to-spec ticket, put the steps in the ticket or its ADR; DESIGN.md holds the first line and a pointer.
 
 ### Self-review gate
-Before committing, write SELF_REVIEW.md next to DESIGN.md, one line per item over your diff: `<label>: clean: <evidence>` or `<label>: fixed: <what>`. Evidence names what was checked (files read, search, file:line); a bare "clean" fails. When self-review is selected in the profile and DESIGN.md exists, the commit guard enforces this in both Claude Code and Codex; profiles without that hook must still follow this prose process. Repeat the lines in the final reply under "Self-review". Items, all [R2 ch. 3] unless keyed: Duplicated Code (same logic shape or value list twice); Primitive Obsession; Mysterious Name (each new class, method, variable, test helper against Code rules, Names, including reusing an existing term for another concept; list every new method name and say whether it reads or changes state, against Code rules, Method names); Feature Envy (a rule in a controller, DTO or service using another object's data more than its own); Repeated Switches; Speculative Generality; Comments (each added or changed comment against Code rules, Comments; fix by extract or rename, then delete); Mutable Data (input or shared structure changed in place); Mock-heavy tests (mocking internal collaborators instead of asserting outcomes [Fowler:Mocks]); Layer leak (each rule in its Ownership layer); Regression ("Refactoring rules", regression guard).
+Before committing, write SELF_REVIEW.md next to DESIGN.md, one line per item over your diff: `<label>: clean: <evidence>` or `<label>: fixed: <what>`. Evidence names what was checked (files read, search, file:line); a bare "clean" fails. When self-review is selected in the profile and DESIGN.md exists, the commit guard enforces this in both Claude Code and Codex; profiles without that hook must still follow this prose process. Repeat the lines in the final reply under "Self-review". Items, all [R2 ch. 3] unless keyed: Duplicated Code (same logic shape or value list twice); Primitive Obsession; Mysterious Name (each new class, method, variable, test helper against Code rules, Names, including reusing an existing term for another concept; list every new method name and say whether it reads or changes state, against Code rules, Method names); Feature Envy (a rule in a controller, DTO or service using another object's data more than its own); Repeated Switches; Speculative Generality; Comments (list every comment the diff adds or changes, with the part of the "Zero comments" exception it meets; fix the rest by extract or rename, then delete); Mutable Data (input or shared structure changed in place); Mock-heavy tests (mocking internal collaborators instead of asserting outcomes [Fowler:Mocks]); Layer leak (each rule in its Ownership layer); Regression ("Refactoring rules", regression guard).
 
 Then independent review with the `code-review` skill: a subagent gets only the diff, DESIGN.md, that skill's references/code-review.md (give the absolute path) and this skill's references/examples.md, never your reasoning [SWE, partial], and writes REVIEW.md next to DESIGN.md ending `Must-fix: <count>`. Fix every Must-fix and re-run until 0; answer each Consider. When self-review is selected in the profile and DESIGN.md exists, the commit guard enforces this in both Claude Code and Codex; profiles without that hook must still follow this prose process. If a subagent cannot spawn its own subagents, it reviews the three axes itself, one after another. Contract changes beyond the task become questions for the user.
 
