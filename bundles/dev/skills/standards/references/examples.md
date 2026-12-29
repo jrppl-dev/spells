@@ -5,19 +5,19 @@ Loaded by the design gate with the code-design-patterns skill's references/desig
 ## 1. A partial update is applied by the owner of the data
 Rule: design-patterns.md, "Mapping layers and type flow"; [Fowler:TellDontAsk].
 
-Bad: the controller merges field by field, or calls a generic merge on the owner.
+Bad: the controller merges field by field, or calls a generic merge of raw values on the owner (`labelsWith`).
 ```
 controller.update(request, recipe):
     difficulty = request.difficulty ?? recipe.difficulty
     servings   = request.servings   ?? recipe.servings
-    labels = recipe.labelsWith(arrayOf(request.difficulty))   // generic merge of raw values
+    labels = recipe.labelsWith(arrayOf(request.difficulty))
     save(recipe.copy(difficulty, servings, labels))
 ```
 
-Good: the controller maps input to one domain change; the owner applies it.
+Good: the controller maps input to one typed domain change that knows which fields were sent; the owner applies it.
 ```
 controller.update(request, recipe):
-    change = RecipeChange.from(request)        // which fields were sent, already typed
+    change = RecipeChange.from(request)
     recipe.applyChange(change)
     save(recipe)
 
@@ -26,8 +26,8 @@ Recipe.applyChange(change):
     if change.has(servings):   this.servings   = change.servings
 ```
 
-## 2. A name replaces a comment
-Rule: senior-engineering.md, Code rules, Comments; [R2 ch. 3, Comments].
+## 2. Code replaces a comment
+Rule: senior-engineering.md, "Zero comments"; [R2 ch. 3, Comments].
 
 Bad:
 ```
@@ -35,14 +35,29 @@ Bad:
 const MAX = 240
 // only the toppings the customer picked
 fn toppingsFromForm(order)
+
+// loyal customers get free delivery on big orders
+if customer.orderCount > 10 and order.total > 50:
+    order.deliveryFee = 0
+// order.deliveryFee = 5
 ```
 
 Good:
 ```
 const MAX_BAKE_MINUTES = 4 * 60
 fn getChosenToppings(order)
+
+qualifiesForFreeDelivery = customer.isLoyal() and order.isLarge()
+if qualifiesForFreeDelivery:
+    order.waiveDeliveryFee()
 ```
-The second name says what the value is, not where it came from.
+`getChosenToppings` says what the value is, not where it came from. The commented-out line is deleted.
+
+Good, the single exception: the reason lies outside the code, and without it a reader would remove the call.
+```
+// The payment provider reports success before the charge can be read back.
+waitUntilChargeIsReadable(charge)
+```
 
 ## 3. A DTO carries shape, not rules
 Rule: design-patterns.md, "Enterprise patterns" (DTO holds shape only); Feature Envy [R2 ch. 3].
@@ -61,11 +76,11 @@ Pizza.addTopping(name)  / Pizza.addDoubleTopping(name)
 ## 4. An enumeration is the single source of a closed set
 Rule: senior-engineering.md, design gate, Types; [PragProg]; Replace Primitive with Object [R2 ch. 3].
 
-Bad: the enum exists, but the old constant list is kept and filled from it, or the value is checked and then passed on as a string.
+Bad: the enum exists, but the old constant list is kept and filled from it, or the value is checked and then passed on as a string (`recipe.difficulty`).
 ```
 enum Difficulty { EASY, HARD }
 const DIFFICULTIES = [Difficulty.EASY.value, Difficulty.HARD.value]
-recipe.difficulty = request.difficulty         // still a string
+recipe.difficulty = request.difficulty
 ```
 
 Good: callers use the enum; the type flows to the persistence boundary.
@@ -95,8 +110,8 @@ Product.priceOn(date)
 Product.discount(percent)
 ```
 
-Good:
+Good: `calculate` reads and changes nothing; `apply` changes the product.
 ```
-Product.calculatePriceOn(date)    // reads, changes nothing
-Product.applyDiscount(percent)    // changes the product
+Product.calculatePriceOn(date)
+Product.applyDiscount(percent)
 ```

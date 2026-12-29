@@ -187,7 +187,6 @@ def mark_agent(folder):
 
 
 def read_desktop_session(folder):
-    """The Claude desktop session that used the page last. Empty in a terminal or in another agent."""
     file = folder / "agent.session"
     return file.read_text() if file.is_file() else ""
 
