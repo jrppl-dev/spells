@@ -23,9 +23,10 @@ import notes
 import php_code
 import review
 import server
+import tools
 from changes import ReviewError, find_base, is_private, list_changes
 
-PHPSTAN = review.locate_phpstan(SCRIPTS.parents[4])
+PHPSTAN = tools.PHPSTAN.locate(SCRIPTS.parents[4])
 NOTE = {"file": "src/A.php", "line": 3, "method": "A::b", "original": "x", "note": "why?", "code": ""}
 
 
@@ -235,7 +236,7 @@ class PagesFolder(TemporaryFolder):
 
     def test_pages_stay_in_the_project_and_out_of_git(self):
         root = self.root.resolve()
-        page = review.create_own_folder(root) / review.name_page(root, ["src/Book.php"])
+        page = tools.create_own_folder(root) / review.name_page(root, ["src/Book.php"])
         self.assertEqual(page, root / ".code-maps/3d-Book")
         self.write(".code-maps/3d-Book/data.json", "{}")
         self.assertEqual(review.git(root, "status", "--short", "--untracked-files=all"), "")
@@ -246,14 +247,14 @@ class PagesFolder(TemporaryFolder):
                 self.write(f"{name}/3d-Book/notes.json", "[]")
                 self.git("add", name)
                 with self.assertRaisesRegex(review.ReviewError, "in Git"):
-                    review.create_own_folder(self.root)
+                    tools.create_own_folder(self.root)
                 self.git("rm", "-rqf", name)
 
     def test_a_changed_phpstan_is_not_used(self):
-        phpstan = review.locate_phpstan(self.root)
-        self.assertFalse(review.is_genuine_phpstan(phpstan))
+        phpstan = tools.PHPSTAN.locate(self.root)
+        self.assertFalse(tools.PHPSTAN.is_genuine(phpstan))
         self.write(phpstan.relative_to(self.root), "<?php evil();")
-        self.assertFalse(review.is_genuine_phpstan(phpstan))
+        self.assertFalse(tools.PHPSTAN.is_genuine(phpstan))
 
 
 @unittest.skipUnless(shutil.which("php") and PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
@@ -275,7 +276,7 @@ class CallMap(TemporaryFolder):
     def setUp(self):
         super().setUp()
         self.git("init", "-q", "-b", "main")
-        own_folder = review.create_own_folder(self.root)
+        own_folder = tools.create_own_folder(self.root)
         (own_folder / "phpstan").symlink_to(PHPSTAN.parent)
         self.write("composer.json", '{"require": {"php": ">=8.1"}}')
         self.write("src/Book.php", """<?php

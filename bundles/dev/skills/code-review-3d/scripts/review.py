@@ -1,6 +1,5 @@
 """Shows PHP code changes, or one file, as a 3D call tree in the browser. No project code is changed or run."""
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -23,37 +22,13 @@ from ideas import go_to, hide_idea, mark_agent, read_board, read_looking, show_i
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
 from php_code import Php
-from programs import run_program
 from server import open_page, serve
-
-PHPSTAN_VERSION = "2.4.1"
-PHPSTAN_SHA256 = "cffaef13a39181cf196706da6540a9a987430306716044860cb04677d5406690"
-PHPSTAN_URL = f"https://github.com/phpstan/phpstan/releases/download/{PHPSTAN_VERSION}/phpstan.phar"
-OWN_FOLDER = ".code-maps"
+from tools import OWN_FOLDER, PHPSTAN, create_own_folder
 
 
-def locate_phpstan(root):
-    return root / OWN_FOLDER / "phpstan" / f"phpstan-{PHPSTAN_VERSION}.phar"
-
-
-def is_genuine_phpstan(file):
-    return file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() == PHPSTAN_SHA256
-
-
-def install_phpstan(options):
-    root = Path(find_root(options.project))
-    create_own_folder(root)
-    phpstan = locate_phpstan(root)
-    phpstan.parent.mkdir(exist_ok=True)
-    partial = phpstan.with_suffix(".partial")
-    run = run_program(["curl", "-fsSL", "--proto", "=https", "-o", str(partial), PHPSTAN_URL], text=True)
-    if run.returncode:
-        raise ReviewError(f"Could not download PHPStan: {run.stderr.strip()}")
-    if not is_genuine_phpstan(partial):
-        partial.unlink()
-        raise ReviewError("The downloaded PHPStan is not the expected file, so it was deleted.")
-    partial.replace(phpstan)
-    print(f"PHPStan {PHPSTAN_VERSION} is in {phpstan}")
+def install(options):
+    file = options.tool.install(Path(find_root(options.project)))
+    print(f"{options.tool.name} {options.tool.version} is in {file}")
 
 
 def build(options):
@@ -101,9 +76,7 @@ def choose_languages(root, paths, options):
     """Only the languages of the files to show, so nothing else has to be installed."""
     languages = []
     if any(path.endswith(".php") for path in paths):
-        phpstan = locate_phpstan(root)
-        if not is_genuine_phpstan(phpstan):
-            raise ReviewError("PHPStan is not installed. Ask the user, then run: review.py install-phpstan")
+        phpstan = PHPSTAN.require(root)
         languages.append(Php(root, options.php, phpstan, phpstan.parent / "work"))
     return languages
 
@@ -126,15 +99,6 @@ def find_file(root, name):
 def name_page(root, opened):
     subject = "-".join(Path(path).stem for path in opened[:3]) if opened else "changes-" + (git(root, "branch", "--show-current").strip() or "detached")
     return "3d-" + re.sub(r"[^\w.-]+", "-", subject)
-
-
-def create_own_folder(root):
-    if git(root, "ls-files", "--", f":(top,icase){OWN_FOLDER}"):
-        raise ReviewError(f"{OWN_FOLDER} is in Git, so its notes and programs may come from someone else. Remove it from Git first.")
-    folder = root / OWN_FOLDER
-    folder.mkdir(exist_ok=True, mode=0o700)
-    (folder / ".gitignore").write_text("*\n")
-    return folder
 
 
 def open_for_agent(options):
@@ -203,9 +167,10 @@ def main():
     command.add_argument("--php", default="php")
     command.add_argument("--out", default="")
     command.set_defaults(run=build)
-    command = commands.add_parser("install-phpstan", help="download PHPStan into the project's .code-maps folder")
-    command.add_argument("--project", default=".")
-    command.set_defaults(run=install_phpstan)
+    for tool in (PHPSTAN,):
+        command = commands.add_parser(f"install-{tool.name.lower()}", help=f"download {tool.name} into the project's {OWN_FOLDER} folder")
+        command.add_argument("--project", default=".")
+        command.set_defaults(run=install, tool=tool)
     for name, run, explain in (("open", open_for_agent, "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
                                ("notes", show_notes, "print the open notes"), ("look", look, "print what the reader has on the screen"),
                                ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE"),
