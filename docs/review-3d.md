@@ -34,6 +34,8 @@ Scroll to read, as in an editor. The arrow keys, **Page Up**, **Page Down**, **H
 
 Drag to turn the view, and click **Focus** to set it straight again. To move it freely, hold **Cmd** or **Alt** and drag, or drag with the right or middle mouse button.
 
+The side buttons of the mouse go back and forward through every place you visited, as in PhpStorm. Your browser's own back and forward do the same.
+
 ## 3. See the whole picture
 
 **Map** shows who calls what. Here scrolling zooms, and **Cmd** or **Alt** with scrolling moves the view.
