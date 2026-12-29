@@ -66,6 +66,18 @@ class SharedRules(unittest.TestCase):
             self.assertEqual(text, f"{rules}\n{default}")
             self.assertIn("could not read", warning)
 
+    def test_ghost_rules_load_only_when_turned_on(self):
+        ghost = (ROOT / "bundles/base/skills/ghost/rules.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as home:
+            before, _ = self.load(home)
+            self.assertNotIn(ghost, before)
+            switch = pathlib.Path(home) / ".config/spells/ghost"
+            switch.parent.mkdir(parents=True)
+            switch.touch()
+            self.assertEqual(self.load(home), (f"{before}\n{ghost}", ""))
+            switch.unlink()
+            self.assertEqual(self.load(home), (before, ""))
+
 
 class Catalogs(unittest.TestCase):
     def test_both_catalogs_offer_the_same_bundles(self):
