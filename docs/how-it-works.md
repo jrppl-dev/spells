@@ -69,4 +69,5 @@ Helpers that Claude Code can hand work to. Codex does not get them.
 | Call a skill | `/spells-base:recap` | `$spells-base:recap` |
 | `developer` and `reviewer` agents | Yes | No |
 | Status line and themes | Yes | No |
+| Switch account in the same tab | Yes, in a terminal | No, it gives a command |
 | Whiteboard in `brainstorming` | Yes, signed in with claude.ai | No, it uses text |

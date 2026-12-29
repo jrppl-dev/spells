@@ -1,4 +1,0 @@
-{
-  "description": "Status line with switchable themes (Claude Code in the terminal and the desktop app)",
-  "modules": ["./register.js"]
-}

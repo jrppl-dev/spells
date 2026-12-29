@@ -25,6 +25,7 @@ function stubs(on: any, saved: Map<string, unknown>, { root = () => '/Users/me/s
   on('session.start', () => ({ cwd: '/work' }))
   on('session.measure', ($: any, e: any) => ({ changed: e.changed }))
   on('command.register', () => ({ value: undefined }))
+  on('tool.register', () => ({ value: undefined }))
   on('store.get', ($: any, e: any) => ({ value: saved.get(e.key) }))
   on('store.set', ($: any, e: any) => { saved.set(e.key, e.value); return { value: undefined } })
   on('fs.read', async () => ({ value: await account() }))

@@ -11,7 +11,8 @@ bundles/
 │   ├── skills/           one folder per skill
 │   ├── agents/           Claude Code agents
 │   ├── hooks/            loads the rules, runs the secrets guard
-│   └── statusline/       the status line and its themes
+│   ├── statusline/       the status line and its themes
+│   └── profile-switch/   opens another account in the same tab
 ├── dev/                  spells-dev
 ├── design/               spells-design
 └── THIRD-PARTY.md        where borrowed skills come from
