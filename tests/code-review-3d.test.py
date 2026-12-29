@@ -3,6 +3,7 @@ import http.client
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -225,13 +226,33 @@ class Server(TemporaryFolder):
         self.assertEqual((self.root / "server.json").stat().st_mode & 0o077, 0)
 
 
+class PagesFolder(TemporaryFolder):
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q", "-b", "main")
+
+    def test_pages_stay_in_the_project_and_out_of_git(self):
+        root = self.root.resolve()
+        page = review.choose_output(root, ["src/Book.php"])
+        self.assertEqual(page, root / ".code-maps/3d-Book")
+        self.write(".code-maps/3d-Book/data.json", "{}")
+        self.assertEqual(review.git(root, "status", "--short", "--untracked-files=all"), "")
+
+    def test_pages_that_came_with_the_project_are_refused(self):
+        self.write(".code-maps/3d-Book/notes.json", "[]")
+        self.git("add", ".code-maps")
+        with self.assertRaisesRegex(review.ReviewError, "in Git"):
+            review.choose_output(self.root, ["src/Book.php"])
+
+
 @unittest.skipUnless(shutil.which("php") and review.PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
 class CallMap(TemporaryFolder):
     def build(self, *files):
-        out = self.root / "out"
-        command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root), "--out", str(out)]
+        command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root)]
         run = subprocess.run([*command, *(part for file in files for part in ("--file", file))], check=False, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
+        out = pathlib.Path(re.search(r"^Folder: (.+)$", run.stdout, re.MULTILINE)[1])
+        self.assertEqual(out.parent, self.root.resolve() / ".code-maps")
         self.data = json.loads((out / "data.json").read_text())
         self.nodes = {node["name"]: node for node in self.data["nodes"]}
 
@@ -398,7 +419,8 @@ class Service
         self.assertEqual([line["text"].strip() for line in lines if line.get("changed")], ["return 2;"])
         self.assertEqual([line["text"].strip() for line in lines if line.get("removed")], ["return 1;"])
         self.assertFalse(self.nodes["Book::length"]["changed"])
-        shutil.rmtree(self.root / "out")
+        self.build()
+        self.assertEqual([file["path"] for file in self.data["files"]], ["notes.txt", "src/Book.php"])
         status = subprocess.run(["git", "-C", str(self.root), "status", "--short"], check=False, capture_output=True, text=True).stdout
         self.assertEqual(status.split(), ["M", "src/Book.php", "??", "notes.txt"])
 

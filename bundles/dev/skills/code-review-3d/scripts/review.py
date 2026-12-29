@@ -1,4 +1,4 @@
-"""Shows PHP code changes, or one file, as a 3D call tree in the browser. Nothing in the project is changed or run."""
+"""Shows PHP code changes, or one file, as a 3D call tree in the browser. No project code is changed or run."""
 import argparse
 import hashlib
 import json
@@ -31,6 +31,7 @@ PHPSTAN_SHA256 = "cffaef13a39181cf196706da6540a9a987430306716044860cb04677d54066
 PHPSTAN_URL = f"https://github.com/phpstan/phpstan/releases/download/{PHPSTAN_VERSION}/phpstan.phar"
 CACHE = Path.home() / ".cache/spells/code-review-3d"
 PHPSTAN = CACHE / f"phpstan-{PHPSTAN_VERSION}.phar"
+PAGES = ".code-maps"
 
 
 def install_phpstan(_):
@@ -111,9 +112,16 @@ def find_php(wanted):
 
 def choose_output(root, opened):
     subject = "-".join(Path(path).stem for path in opened[:3]) if opened else "changes-" + (git(root, "branch", "--show-current").strip() or "detached")
-    # two worktrees of one project have the same name, so the place tells them apart
-    place = hashlib.sha256(str(root).encode()).hexdigest()[:6]
-    return Path.home() / "code-maps" / f"{root.name}-{place}" / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
+    return create_pages_folder(root) / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
+
+
+def create_pages_folder(root):
+    if git(root, "ls-files", "--", PAGES):
+        raise ReviewError(f"{PAGES} is in Git, so its notes may come from someone else. Remove it from Git, or choose a folder with --out.")
+    folder = root / PAGES
+    folder.mkdir(exist_ok=True, mode=0o700)
+    (folder / ".gitignore").write_text("*\n")
+    return folder
 
 
 def open_for_agent(options):
