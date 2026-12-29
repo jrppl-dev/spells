@@ -39,6 +39,7 @@ function receiveIdeas(news) {
   const latest = news.ideas.reduce((best, idea) => idea.stamp > best.stamp ? idea : best, { stamp: 0 });
   page.orb.classList.toggle('here', news.quiet != null && news.quiet < HERE_SECONDS);
   page['orb-label'].textContent = news.quiet != null && news.quiet < HERE_SECONDS ? 'Claude is here' : 'Talk';
+  linkSession(news.session);
   const isNew = latest.stamp > newestIdea && !firstNews, moved = news.place && news.place.stamp > newestPlace && !firstNews;
   ideas = news.ideas;
   newestIdea = Math.max(newestIdea, latest.stamp);
@@ -242,6 +243,12 @@ function returnToPlace() {
 }
 
 // ---------- The hologram ----------
+
+function linkSession(id) {
+  page['session-link'].hidden = !id;
+  page['session-hint'].hidden = !!id;
+  page['session-link'].firstElementChild.href = `claude://code/continue?session=${id}`;
+}
 
 function toggleTalk() {
   const opening = page.talk.hidden;

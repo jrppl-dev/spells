@@ -91,7 +91,7 @@ Showing an idea changes no code. When they ask for the change, make it as any ot
 
 In a voice call, speak in one or two short sentences and let the page show the rest. Never read code aloud.
 
-If they ask how to start a call: in the Claude desktop app, open this session and click "Talk to Claude". Nothing on the page can start the call for them.
+If they ask how to start a call: in the Claude desktop app, open this session and click "Talk to Claude". The hologram on the page has a button that opens this session. Nothing on the page can start the call for them.
 
 ## What it cannot show
 Say this only when it matters:

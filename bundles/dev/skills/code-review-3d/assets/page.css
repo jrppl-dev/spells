@@ -153,6 +153,8 @@ body.on-files #orb { bottom: 40px; }
 body.on-files #talk { bottom: 202px; }
 #talk p { margin: 8px 0 0; font-size: 15px; }
 #talk a { color: var(--sky); }
+#session-link a { display: block; margin: 12px 0 10px; padding: 11px 14px; border: 1px solid var(--blue); border-radius: 6px; background: rgba(76, 199, 255, .16); text-align: center; text-decoration: none; color: #fff; }
+#session-link a:hover { background: rgba(76, 199, 255, .3); }
 
 @media (min-width: 900px) {
   body.with-notes #orb, body.with-notes #talk { right: 434px; }

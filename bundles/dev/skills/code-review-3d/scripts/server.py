@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from changes import ReviewError
-from ideas import count_quiet_seconds, keep_open, read_board, save_looking
+from ideas import count_quiet_seconds, keep_open, read_board, read_desktop_session, save_looking
 from notes import delete_note, read_notes, save_note
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -36,7 +36,8 @@ class Handler(BaseHTTPRequestHandler):
         elif name == "notes":
             built = (self.server.folder / "data.json").stat().st_mtime
             keep_open(self.server.folder)
-            news = {"built": built, "notes": read_notes(self.server.folder), **read_board(self.server.folder), "quiet": count_quiet_seconds(self.server.folder)}
+            news = {"built": built, "notes": read_notes(self.server.folder), **read_board(self.server.folder), "quiet": count_quiet_seconds(self.server.folder),
+                    "session": read_desktop_session(self.server.folder)}
             self.reply(200, json.dumps(news).encode())
         else:
             self.reply(404, b"{}")
