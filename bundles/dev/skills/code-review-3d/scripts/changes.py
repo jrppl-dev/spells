@@ -93,9 +93,9 @@ def read_hunks(root, base, change):
             change.removed.setdefault(position, []).append(line[1:].rstrip("\r"))
 
 
-def find_mentions(root, pattern):
-    """PHP files, new ones included, with text that matches the pattern."""
-    found = git(root, "grep", "-l", "-z", "-I", "-E", "--untracked", "-e", pattern, "--", "*.php", check=False)
+def find_mentions(root, pattern, files):
+    """Files, new ones included, with text that matches the pattern."""
+    found = git(root, "grep", "-l", "-z", "-I", "-E", "--untracked", "-e", pattern, "--", files, check=False)
     return [path for path in found.split("\0") if path and not is_private(path)]
 
 

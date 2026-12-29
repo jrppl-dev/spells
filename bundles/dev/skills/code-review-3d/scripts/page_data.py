@@ -3,6 +3,7 @@ import re
 import time
 
 from changes import git, read_text
+from language import create_file_symbol
 
 CONTEXT = 3
 TAB = 4
@@ -12,14 +13,15 @@ def build_page_data(project, call_map, changes, opened, compared):
     by_path = {change.path: change for change in changes}
     for path in [*by_path, *opened]:
         if not call_map.by_file[path]:
-            call_map.add_file(path)
+            call_map.add_symbol(create_file_symbol(path))
     shown = call_map.list_reached({i for path in [*by_path, *opened] for i in call_map.by_file[path]})
     ids = {symbol_id: number for number, symbol_id in enumerate(sorted(shown))}
     sources = Sources(call_map.root, by_path)
     possible = call_map.count_possible_callers()
     nodes = [build_node(call_map, sources, ids, symbol_id) for symbol_id in ids]
     for node, symbol_id in zip(nodes, ids):
-        node["possible"] = possible[choose_caller_word(call_map.symbols[symbol_id])] if not node["library"] else 0
+        symbol = call_map.symbols[symbol_id]
+        node["possible"] = possible[symbol["language"].choose_caller_word(symbol)] if not node["library"] else 0
     files = [describe_file(call_map, ids, nodes, path, by_path.get(path)) for path in dict.fromkeys([*by_path, *opened])]
     return {"project": project, "compared": compared, "built": time.time(), "opened": opened, "files": files,
             "folders": list_folders(call_map.root, [file["path"] for file in files]), "nodes": nodes}
@@ -64,34 +66,16 @@ def build_node(call_map, sources, ids, symbol_id):
     calls = place_calls(lines, raw, starts, call_map.links[symbol_id], ids)
     calls += place_methods(call_map, lines, raw, starts, methods, whole, ids)
     return {
-        "name": name_symbol(symbol), "file": symbol["file"], "kind": symbol["kind"], "library": call_map.is_library(symbol["file"]) or not symbol["file"],
+        "name": symbol["language"].label(symbol), "file": symbol["file"], "kind": symbol["kind"], "library": call_map.is_library(symbol["file"]) or not symbol["file"],
         "changed": any((line.get("changed") or line.get("removed")) and not line.get("short") for line in lines),
         "params": symbol["params"], "returns": symbol["returns"],
-        "startedBy": [text for text in list_start_attributes(symbol) if re.match(r"(Route|As[A-Z]\w+)", text)],
+        "startedBy": symbol["language"].list_starts(symbol),
         "lines": [{key: value for key, value in line.items() if value or key == "text"} for line in lines], "calls": calls,
         "implementations": [ids[to] for link in call_map.links[symbol_id] if link.get("implements") for to in link["to"] if to in ids],
         "class": ids.get(call_map.classes.get(symbol["class"].lower())) if symbol["kind"] == "method" else None,
         "top": next((i for i, line in enumerate(lines) if line.get("no") == symbol["first"]), 0) if symbol["kind"] == "class" else 0,
         "methods": [ids[i] for i in call_map.list_methods(symbol_id) if i in ids] if symbol["kind"] == "class" else [],
     }
-
-
-def choose_caller_word(symbol):
-    """What a file says when it calls this."""
-    if symbol["kind"] == "class" or symbol["name"] == "__construct":
-        return "new " + symbol["class"].rsplit("\\", 1)[-1]
-    return symbol["name"].rsplit("\\", 1)[-1]
-
-
-def list_start_attributes(symbol):
-    """An attribute on a class, such as a message handler's, starts its __invoke."""
-    return symbol["attributes"] + (symbol["class_attributes"] if symbol["kind"] == "method" and symbol["name"] == "__invoke" else [])
-
-
-def name_symbol(symbol):
-    short_class = symbol["class"].rsplit("\\", 1)[-1]
-    name = symbol["name"].rsplit("\\", 1)[-1]
-    return f"{short_class}::{name}" if symbol["kind"] in ("method", "stub") and short_class and name != short_class else name
 
 
 def choose_lines(call_map, symbol, raw, change):
@@ -122,8 +106,9 @@ def is_new_class(symbol, raw, change):
 
 def find_name(raw, starts, method):
     """The line that names a method, and where the name stands in the file."""
+    pattern = method["language"].match_name(method["name"])
     for number in range(method["first"], min(method["last"], len(raw)) + 1):
-        found = re.search(rb"\bfunction\s+&?\s*(" + re.escape(method["name"].encode()) + rb")\s*(\(|$)", raw[number - 1], re.IGNORECASE)
+        found = pattern.search(raw[number - 1])
         if found:
             return number, starts[number - 1] + found.start(1), starts[number - 1] + found.end(1)
     return None

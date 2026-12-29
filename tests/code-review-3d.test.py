@@ -20,6 +20,7 @@ sys.path.insert(0, str(SCRIPTS))
 import call_map
 import ideas
 import notes
+import php_code
 import review
 import server
 from changes import ReviewError, find_base, is_private, list_changes
@@ -361,7 +362,7 @@ class Service
         self.assertEqual(text[call["from"] * 2:call["until"] * 2].decode("utf-16-le"), "pages")
 
     def test_the_file_limit_also_holds_for_the_last_step(self):
-        found = call_map.CallMap(self.root, "php", PHPSTAN, self.root / "cache")
+        found = call_map.CallMap(self.root, [php_code.Php(self.root, "php", PHPSTAN, self.root / "cache")])
         with mock.patch.object(call_map, "MOST_FILES", 1):
             found.explore(["src/Service.php"], lambda code: code.list_symbols(["src/Service.php"]))
         self.assertEqual(found.read, {"src/Service.php"})
@@ -371,7 +372,7 @@ class Service
         for name in ("A", "B"):     # their own pages() makes a call to that name say nothing
             self.write(f"src/{name}.php", f"<?php\nnamespace App;\nclass {name}\n{{\n    public function pages(): int {{ return 2; }}\n    public function go(): int {{ return $this->pages(); }}\n}}\n")
         self.write("src/Reader.php", "<?php\nnamespace App;\nclass Reader\n{\n    public function go(Service $service): void { $service->find()->length(); }\n}\n")
-        found = call_map.CallMap(self.root, "php", PHPSTAN, self.root / "cache")
+        found = call_map.CallMap(self.root, [php_code.Php(self.root, "php", PHPSTAN, self.root / "cache")])
         with mock.patch.object(call_map, "MOST_DIRECT_CALLER_FILES", 2), mock.patch.object(call_map, "LEVELS", 1):
             found.explore(["src/Book.php"], lambda code: code.list_symbols(["src/Book.php"]))
         self.assertTrue({"src/Reader.php", "src/Service.php"} <= found.read)

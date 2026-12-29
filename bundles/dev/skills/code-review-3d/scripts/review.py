@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -23,6 +22,7 @@ from changes import (
 from ideas import go_to, hide_idea, mark_agent, read_board, read_looking, show_idea, write_whole
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
+from php_code import Php
 from programs import run_program
 from server import open_page, serve
 
@@ -74,28 +74,38 @@ def build(options):
     if not changes and not opened:
         raise ReviewError(f"No changes in {compared}. Name a file with --file to look at that.")
 
-    php_files = [path for path in opened or [change.path for change in changes] if path.endswith(".php")]
-    own_folder, phpstan = create_own_folder(root), locate_phpstan(root)
-    call_map = CallMap(root, find_php(options.php) if php_files else "", phpstan, phpstan.parent / "work")
-    if php_files:
-        if not is_genuine_phpstan(phpstan):
-            raise ReviewError("PHPStan is not installed. Ask the user, then run: review.py install-phpstan")
-        call_map.explore(php_files, lambda found: list_changed_symbols(found, changes) or found.list_symbols(php_files))
+    own_folder = create_own_folder(root)
+    paths = opened or [change.path for change in changes]
+    call_map = CallMap(root, choose_languages(root, paths, options))
+    code = [path for path in paths if call_map.language_of(path).can_read]
+    if code:
+        call_map.explore(code, lambda found: list_changed_symbols(found, changes) or found.list_symbols(code))
 
     data = build_page_data(root.name, call_map, changes, opened, compared)
     out = Path(options.out).expanduser() if options.out else own_folder / name_page(root, opened)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
     data |= {"root": str(root), "out": str(out.resolve())}
     write_whole(out / "data.json", json.dumps(data, ensure_ascii=False))
-    print(f"Folder: {out}\nFiles: {len(data['files'])}\nMethods and classes on the page: {len(data['nodes'])}\nPHP files read: {len(call_map.read)}")
+    print(f"Folder: {out}\nFiles: {len(data['files'])}\nMethods and classes on the page: {len(data['nodes'])}\nCode files read: {len(call_map.read)}")
     if compared and not opened:
         print(f"Compared: {compared}")
-    if php_files and not (call_map.vendor / "composer/ClassLoader.php").is_file():
-        print("Warning: no vendor folder, so calls into libraries are unclear. Run composer install for the full map.")
+    for warning in (warning for language in call_map.languages.values() for warning in language.list_warnings()):
+        print(f"Warning: {warning}")
     if call_map.count_unread():
         print(f"Warning: {call_map.count_unread()} files were not read, to keep it quick. Some calls may be missing.")
     if hidden:
         print(f"Private files left out: {', '.join(hidden)}")
+
+
+def choose_languages(root, paths, options):
+    """Only the languages of the files to show, so nothing else has to be installed."""
+    languages = []
+    if any(path.endswith(".php") for path in paths):
+        phpstan = locate_phpstan(root)
+        if not is_genuine_phpstan(phpstan):
+            raise ReviewError("PHPStan is not installed. Ask the user, then run: review.py install-phpstan")
+        languages.append(Php(root, options.php, phpstan, phpstan.parent / "work"))
+    return languages
 
 
 def list_changed_symbols(call_map, changes: list[FileChange]):
@@ -111,13 +121,6 @@ def find_file(root, name):
     if is_private(path):
         raise ReviewError(f"Private file, not shown: {path}")
     return path
-
-
-def find_php(wanted):
-    php = shutil.which(wanted)
-    if not php:
-        raise ReviewError(f"PHP is not on this computer ({wanted}). It must be here, not only in Docker, to find the calls.")
-    return php
 
 
 def name_page(root, opened):
