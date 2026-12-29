@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import secrets
-import subprocess
 import sys
 import time
 import webbrowser
@@ -13,6 +12,7 @@ from pathlib import Path
 from changes import ReviewError
 from ideas import count_quiet_seconds, keep_open, read_board, read_desktop_session, save_looking
 from notes import delete_note, read_notes, save_note
+from programs import DEVNULL, start_program
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 PAGE_FILES = {"": ("page.html", "text/html"), "page.css": ("page.css", "text/css"), "page.js": ("page.js", "text/javascript"),
@@ -135,8 +135,8 @@ def open_local(url):
 
 def start(folder):
     (folder / "server.json").unlink(missing_ok=True)
-    subprocess.Popen([sys.executable, "-I", str(Path(__file__).with_name("review.py")), "serve", str(folder)],
-                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    start_program([sys.executable, "-I", str(Path(__file__).with_name("review.py")), "serve", str(folder)],
+                  stdin=DEVNULL, stdout=DEVNULL, start_new_session=True)
     for _ in range(50):
         time.sleep(0.1)
         url = find_running(folder)

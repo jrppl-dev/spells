@@ -67,6 +67,24 @@ PHPSTAN_VERSION = "2.4.1"
 PHPSTAN = Tool("PHPStan", PHPSTAN_VERSION, f"phpstan-{PHPSTAN_VERSION}.phar",
                f"https://github.com/phpstan/phpstan/releases/download/{PHPSTAN_VERSION}/phpstan.phar",
                "cffaef13a39181cf196706da6540a9a987430306716044860cb04677d5406690")
+TY_VERSION = "1.5.0"
+TY_SHA256 = {
+    "aarch64-apple-darwin": "55dd32abc1c0ae2c7481167e773b83d8864d9c3b424971075a45fa2d38526b05",
+    "x86_64-apple-darwin": "fe4a534240818ea281eca3fb962504cec2f1eced4cd45b2bf938e1ba44991a50",
+    "x86_64-unknown-linux-gnu": "3b95e878f1290122fea3f3eaae03dbc8589cbbcf8dc2dda80b58a4ab891f25eb",
+    "aarch64-unknown-linux-gnu": "b6ad807a0fbe55163ae45f4343dcf33bb37d40454a9f1e5919f2f69b6099e5df",
+}
+
+
+def choose_ty():
+    system = {"darwin": "apple-darwin", "linux": "unknown-linux-gnu"}.get(sys.platform)
+    machine = {"arm64": "aarch64", "amd64": "x86_64"}.get(platform.machine().lower(), platform.machine())
+    target = f"{machine}-{system}"
+    return Tool("ty", TY_VERSION, f"ty-{TY_VERSION}", f"https://github.com/astral-sh/ty/releases/download/{TY_VERSION}/ty-{target}.tar.gz",
+                TY_SHA256.get(target, ""), f"ty-{target}/ty")
+
+
+TY = choose_ty()
 
 
 def create_own_folder(root):

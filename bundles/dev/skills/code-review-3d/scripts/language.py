@@ -23,20 +23,27 @@ class Language:
     def list_warnings(self):
         return []
 
-    def close(self):
-        """Stops what the language started."""
+    @classmethod
+    def owns(cls, root, path):
+        return path.endswith(cls.suffix)
+
+    def fold(self, name):
+        return name
 
     def shorten(self, name):
         return name
 
     def label(self, symbol):
-        """The name on the page."""
         short_class, name = self.shorten(symbol["class"]), self.shorten(symbol["name"])
         return f"{short_class}{self.joiner}{name}" if symbol["kind"] in ("method", "stub") and short_class and name != short_class else name
 
     def choose_caller_word(self, symbol):
         """What a file says when it calls this."""
         return self.shorten(symbol["name"])
+
+    def choose_class_word(self, symbol):
+        """What a file says when it names the class this belongs to."""
+        return self.shorten(symbol["class"])
 
     def choose_searches(self, symbols):
         """The names of methods and functions, and of classes, whose callers are searched."""
@@ -46,7 +53,6 @@ class Language:
         return []
 
     def find_mentions(self, pattern):
-        """The files of this language, new ones included, with text that matches the pattern."""
         return find_mentions(self.root, pattern, "*" + self.suffix)
 
     def find_words(self, words):
@@ -79,6 +85,7 @@ class Language:
 
 class PlainFile(Language):
     """A file whose calls are not searched, such as a template."""
+    name = "plain"
     can_read = False
 
     def __init__(self):
@@ -86,7 +93,6 @@ class PlainFile(Language):
 
 
 def create_file_symbol(path):
-    """A file without classes: a script, a template, a configuration file."""
     return {"kind": "file", "name": path.rsplit("/", 1)[-1], "file": path, "class": "", "first": 1, "last": 10**9,
             "params": [], "returns": "", "attributes": [], "abstract": False}
 

@@ -1,4 +1,4 @@
-"""Shows PHP code changes, or one file, as a 3D call tree in the browser. No project code is changed or run."""
+"""Shows PHP and Python code changes, or one file, as a 3D call tree in the browser. No project code is changed or run."""
 import argparse
 import json
 import re
@@ -17,13 +17,15 @@ from changes import (
     git,
     is_private,
     list_changes,
+    read_text,
 )
 from ideas import go_to, hide_idea, mark_agent, read_board, read_looking, show_idea, write_whole
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
 from php_code import Php
+from python_code import Python
 from server import open_page, serve
-from tools import OWN_FOLDER, PHPSTAN, create_own_folder
+from tools import OWN_FOLDER, PHPSTAN, TY, create_own_folder
 
 
 def install(options):
@@ -64,7 +66,7 @@ def build(options):
     print(f"Folder: {out}\nFiles: {len(data['files'])}\nMethods and classes on the page: {len(data['nodes'])}\nCode files read: {len(call_map.read)}")
     if compared and not opened:
         print(f"Compared: {compared}")
-    for warning in (warning for language in call_map.languages.values() for warning in language.list_warnings()):
+    for warning in (warning for language in call_map.languages for warning in language.list_warnings()):
         print(f"Warning: {warning}")
     if call_map.count_unread():
         print(f"Warning: {call_map.count_unread()} files were not read, to keep it quick. Some calls may be missing.")
@@ -75,15 +77,24 @@ def build(options):
 def choose_languages(root, paths, options):
     """Only the languages of the files to show, so nothing else has to be installed."""
     languages = []
-    if any(path.endswith(".php") for path in paths):
+    if any(Php.owns(root, path) for path in paths):
         phpstan = PHPSTAN.require(root)
         languages.append(Php(root, options.php, phpstan, phpstan.parent / "work"))
+    if any(Python.owns(root, path) for path in paths):
+        languages.append(Python(root, TY.require(root)))
     return languages
 
 
 def list_changed_symbols(call_map, changes: list[FileChange]):
-    owners = (call_map.find_owner(change.path, line) for change in changes for line in sorted(change.added | set(change.removed)))
+    owners = (call_map.find_owner(change.path, line) for change in changes for line in list_written_lines(call_map.root, change))
     return list(dict.fromkeys(owner for owner in owners if owner))
+
+
+def list_written_lines(root, change):
+    """The changed lines, without blank ones: a new function also brings blank lines around it."""
+    lines = (read_text(root, change.path) or "").split("\n")
+    return [number for number in sorted(change.added | set(change.removed))
+            if any(map(str.strip, [*lines[number - 1:number], *change.removed.get(number, ())]))]
 
 
 def find_file(root, name):
@@ -167,7 +178,7 @@ def main():
     command.add_argument("--php", default="php")
     command.add_argument("--out", default="")
     command.set_defaults(run=build)
-    for tool in (PHPSTAN,):
+    for tool in (PHPSTAN, TY):
         command = commands.add_parser(f"install-{tool.name.lower()}", help=f"download {tool.name} into the project's {OWN_FOLDER} folder")
         command.add_argument("--project", default=".")
         command.set_defaults(run=install, tool=tool)

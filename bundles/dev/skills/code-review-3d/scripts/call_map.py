@@ -1,6 +1,5 @@
 """Builds the call map around some files: each language finds its own calls, a text search finds the files that may hold callers."""
 from collections import Counter, defaultdict
-from pathlib import Path
 
 from changes import is_private, read_text
 from language import PlainFile
@@ -10,6 +9,7 @@ MOST_DIRECT_CALLER_FILES = 600   # files that may call the starting code
 MOST_CALLER_FILES = 250          # the same for each step further out
 MOST_FILES = 1000
 MOST_LIBRARY_FILES = 150
+CONTAINERS = ("class", "module")
 PLAIN_FILE = PlainFile()
 
 
@@ -18,7 +18,8 @@ class CallMap:
 
     def __init__(self, root, languages):
         self.root = root
-        self.languages = {language.suffix: language for language in languages}
+        self.languages = languages
+        self.owners = {}        # path -> its language
         self.read = set()
         self.symbols = {}       # id -> symbol
         self.by_file = defaultdict(list)
@@ -31,7 +32,9 @@ class CallMap:
         self.starts = []
 
     def language_of(self, path):
-        return self.languages.get(Path(path).suffix, PLAIN_FILE)
+        if path not in self.owners:
+            self.owners[path] = next((language for language in self.languages if language.owns(self.root, path)), PLAIN_FILE)
+        return self.owners[path]
 
     def is_library(self, path):
         return self.language_of(path).is_library(path)
@@ -42,7 +45,7 @@ class CallMap:
         new = [path for path in dict.fromkeys(paths) if path not in self.read and not is_private(path)
                and self.language_of(path).can_read and (self.root / path).is_file()]
         self.read.update(new)
-        for language in self.languages.values():
+        for language in self.languages:
             own = [path for path in new if self.language_of(path) is language]
             if not own:
                 continue
@@ -60,7 +63,7 @@ class CallMap:
         symbol["id"] = f"{symbol['file']}#{name}"
         symbol["language"] = self.language_of(symbol["file"])
         if symbol["kind"] == "class":
-            self.classes[symbol["name"].lower()] = symbol["id"]
+            self.classes[symbol["language"].fold(symbol["name"])] = symbol["id"]
         if symbol["id"] not in self.by_file[symbol["file"]]:
             self.by_file[symbol["file"]].append(symbol["id"])
         self.symbols[symbol["id"]] = symbol
@@ -69,21 +72,21 @@ class CallMap:
     def find_owner(self, path, line):
         """The innermost symbol that holds a line: its method, else its class, else the file."""
         holders = [self.symbols[i] for i in self.by_file[path] if self.symbols[i]["first"] <= line <= self.symbols[i]["last"]]
-        order = {"method": 0, "function": 0, "class": 1, "file": 2}
+        order = {"method": 0, "function": 0, "class": 1, "module": 2, "file": 2}
         return min(holders, key=lambda s: (order[s["kind"]], s["last"] - s["first"]))["id"] if holders else None
 
     def find_target(self, target, language):
         """The id of what a call reaches. Code that was not read gets an entry with its names and types only."""
         path = target["file"]
         if not target["method"]:
-            known = self.classes.get(target["class"].lower())
+            known = self.classes.get(language.fold(target["class"]))
         else:
             known = next((i for i in self.by_file.get(path, ()) if self.symbols[i]["kind"] in ("method", "function")
-                          and self.symbols[i]["name"].lower() == target["method"].lower()
-                          and (self.symbols[i]["class"].lower() == target["class"].lower() or not target["class"])), None)
+                          and language.fold(self.symbols[i]["name"]) == language.fold(target["method"])
+                          and language.fold(self.symbols[i]["class"]) == language.fold(target["class"])), None)
             # a method that comes from a trait stands in the trait's file, under the trait's name
             known = known or next((i for i in self.by_file.get(path, ()) if self.symbols[i]["kind"] == "method"
-                                   and self.symbols[i]["name"].lower() == target["method"].lower() and self.symbols[i]["in_trait"]), None)
+                                   and language.fold(self.symbols[i]["name"]) == language.fold(target["method"]) and self.symbols[i]["in_trait"]), None)
         if known:
             return known
         name = "::".join(part for part in (target["class"], target["method"]) if part)
@@ -108,7 +111,7 @@ class CallMap:
                 to = list(dict.fromkeys(self.find_target(target, self.language_of(path)) for target in call["targets"]))
                 if not to and not self.is_library(path):
                     self.unclear.add((path, texts[path][start:call["end"]].decode(errors="replace")))
-                self.links[owner].append({"start": start, "end": call["end"], "args": call["args"], "to": to})
+                self.links[owner].append({"start": start, "end": call["end"], "args": call["args"], "to": to, "named": call.get("named", False)})
         for class_id in list(self.classes.values()):
             for use in self.symbols[class_id]["uses"]:
                 if not use["file"] or self.is_library(use["file"]):
@@ -118,7 +121,7 @@ class CallMap:
                 if used != class_id:
                     self.links[class_id].append({"start": use["start"], "end": use["end"], "args": [], "to": [used], "mapped": True})
         self.link_implementations()
-        for language in self.languages.values():
+        for language in self.languages:
             language.link_start(self)
         self.callers = defaultdict(set)
         for owner, links in self.links.items():
@@ -129,9 +132,9 @@ class CallMap:
     def link_implementations(self):
         self.implementations = defaultdict(list)
         for class_id in self.classes.values():
-            for method_id in self.list_methods(class_id):
+            for method_id in self.list_members(class_id):
                 method = self.symbols[method_id]
-                if method["abstract"]:
+                if method["abstract"] or method["kind"] != "method":
                     continue
                 for parent in self.list_ancestors(self.symbols[class_id]):
                     declared = f"{parent['file']}#{parent['name']}::{method['name']}"
@@ -142,14 +145,24 @@ class CallMap:
 
     def list_ancestors(self, symbol, seen=()):
         for name in symbol["parents"]:
-            parent = self.symbols.get(self.classes.get(name.lower()))
+            parent = self.symbols.get(self.classes.get(symbol["language"].fold(name)))
             if parent and parent["id"] not in seen:
                 yield parent
                 yield from self.list_ancestors(parent, (*seen, parent["id"]))
 
-    def list_methods(self, class_id):
-        symbol = self.symbols[class_id]
-        return [i for i in self.by_file[symbol["file"]] if self.symbols[i]["kind"] == "method" and self.symbols[i]["class"] == symbol["name"]]
+    def list_members(self, symbol_id):
+        """The methods of a class, or the functions and classes of a module."""
+        symbol = self.symbols[symbol_id]
+        if symbol["kind"] not in CONTAINERS:
+            return []
+        return [i for i in self.by_file[symbol["file"]] if self.symbols[i].get("holder") == symbol["name"]]
+
+    def list_all_members(self, symbol_id):
+        return [i for member in self.list_members(symbol_id) for i in (member, *self.list_all_members(member))]
+
+    def find_holder(self, symbol):
+        """The class of a method, or the module of a function."""
+        return f"{symbol['file']}#{symbol['holder']}" if symbol.get("holder") else None
 
     # ---------- following calls ----------
 
@@ -202,14 +215,14 @@ class CallMap:
         beside = {to for i in above for link in self.links[i] if not link.get("mapped") for to in link["to"]
                   if not self.is_library(self.symbols[to]["file"])}
         near = above | beside | self.list_below()
-        return near | {method for i in near if self.symbols[i]["kind"] == "class" for method in self.list_methods(i)}
+        return near | {member for i in near if self.symbols[i]["kind"] == "class" or i in self.starts for member in self.list_all_members(i)}
 
     def list_called_files(self, symbol_id):
         return [self.symbols[to]["file"] for link in self.links[symbol_id] for to in link["to"] if self.symbols[to]["file"]]
 
     def find_caller_files(self, above, most):
         methods, found = set(), []
-        for language in self.languages.values():
+        for language in self.languages:
             words, classes = language.choose_searches([self.symbols[i] for i in above if self.symbols[i]["language"] is language])
             words, classes = ({name for name in names if (language, name) not in self.searched} for names in (words, classes))
             self.searched |= {(language, name) for name in words | classes}
@@ -241,12 +254,13 @@ class CallMap:
     def count_possible_callers(self):
         """Name -> files that use it and are not on the page as callers: they were not read, or what they call is not clear."""
         files = defaultdict(set)
-        for path in (path for language in self.languages.values() for path in language.find_mentions(r"\(")):
-            if path not in self.read and not self.is_library(path):
-                for name in self.read_names(path)[0]:
-                    files[name].add(path)
+        for language in self.languages:
+            for path in language.find_mentions(r"\("):
+                if path not in self.read and not self.is_library(path):
+                    for name in self.read_names(path)[0]:
+                        files[language, name].add(path)
         for path, name in self.unclear:
-            files[name].add(path)
+            files[self.language_of(path), name].add(path)
         return Counter({name: len(paths) for name, paths in files.items()})
 
     def find_implementing_files(self, near):
@@ -257,7 +271,7 @@ class CallMap:
         names = defaultdict(set)
         for symbol in (self.symbols[i] for i in symbol_ids):
             if symbol["class"]:
-                names[symbol["language"]].add(symbol["language"].shorten(symbol["class"]))
+                names[symbol["language"]].add(symbol["language"].choose_class_word(symbol))
         return [path for language, classes in names.items() for path in language.find_words(classes) if not self.is_library(path)]
 
     def read_edges(self):
@@ -269,7 +283,7 @@ class CallMap:
         room = max(MOST_FILES - len(self.read), 0)
         self.unread.update(new[room:])
         library += new[:room]
-        starts = [file for language in self.languages.values() for file in language.list_start_files([self.symbols[i] for i in near])]
+        starts = [file for language in self.languages for file in language.list_start_files([self.symbols[i] for i in near])]
         self.read_files(library + starts)
         self.link()
 

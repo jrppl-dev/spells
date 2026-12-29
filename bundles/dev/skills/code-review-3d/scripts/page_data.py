@@ -2,6 +2,7 @@
 import re
 import time
 
+from call_map import CONTAINERS
 from changes import git, read_text
 from language import create_file_symbol
 
@@ -21,9 +22,9 @@ def build_page_data(project, call_map, changes, opened, compared):
     nodes = [build_node(call_map, sources, ids, symbol_id) for symbol_id in ids]
     for node, symbol_id in zip(nodes, ids):
         symbol = call_map.symbols[symbol_id]
-        node["possible"] = possible[symbol["language"].choose_caller_word(symbol)] if not node["library"] else 0
+        node["possible"] = possible[symbol["language"], symbol["language"].choose_caller_word(symbol)] if not node["library"] else 0
     files = [describe_file(call_map, ids, nodes, path, by_path.get(path)) for path in dict.fromkeys([*by_path, *opened])]
-    return {"project": project, "compared": compared, "built": time.time(), "opened": opened, "files": files,
+    return {"project": project, "compared": compared, "libraries": " and ".join(language.libraries for language in call_map.languages) or "libraries", "built": time.time(), "opened": opened, "files": files,
             "folders": list_folders(call_map.root, [file["path"] for file in files]), "nodes": nodes}
 
 
@@ -59,22 +60,23 @@ def build_node(call_map, sources, ids, symbol_id):
     change = sources.changes.get(symbol["file"])
     lines = [build_line(raw, starts, change, number) for number in choose_lines(call_map, symbol, raw, change)] if raw else []
     lines = insert_removed(lines, change, symbol)
-    methods = [call_map.symbols[i] for i in call_map.list_methods(symbol_id)] if symbol["kind"] == "class" and lines else []
+    methods = [call_map.symbols[i] for i in call_map.list_members(symbol_id)] if raw else []
     whole = is_new_class(symbol, raw, change)
     if not whole:
         lines = name_methods(lines, methods, raw, starts, change)
     calls = place_calls(lines, raw, starts, call_map.links[symbol_id], ids)
-    calls += place_methods(call_map, lines, raw, starts, methods, whole, ids)
+    opening = [call_map.symbols[i] for i in call_map.list_all_members(symbol_id)] if whole else methods
+    calls += place_methods(call_map, lines, raw, starts, opening, whole, ids)
     return {
         "name": symbol["language"].label(symbol), "file": symbol["file"], "kind": symbol["kind"], "library": call_map.is_library(symbol["file"]) or not symbol["file"],
-        "changed": any((line.get("changed") or line.get("removed")) and not line.get("short") for line in lines),
+        "changed": any((line.get("changed") or line.get("removed")) and line["text"].strip() and not line.get("short") for line in lines),
         "params": symbol["params"], "returns": symbol["returns"],
         "startedBy": symbol["language"].list_starts(symbol),
         "lines": [{key: value for key, value in line.items() if value or key == "text"} for line in lines], "calls": calls,
         "implementations": [ids[to] for link in call_map.links[symbol_id] if link.get("implements") for to in link["to"] if to in ids],
-        "class": ids.get(call_map.classes.get(symbol["class"].lower())) if symbol["kind"] == "method" else None,
+        "holder": ids.get(call_map.find_holder(symbol)), "language": symbol["language"].name,
         "top": next((i for i, line in enumerate(lines) if line.get("no") == symbol["first"]), 0) if symbol["kind"] == "class" else 0,
-        "methods": [ids[i] for i in call_map.list_methods(symbol_id) if i in ids] if symbol["kind"] == "class" else [],
+        "methods": [ids[i] for i in call_map.list_members(symbol_id) if i in ids],
     }
 
 
@@ -84,8 +86,8 @@ def choose_lines(call_map, symbol, raw, change):
     if symbol["kind"] in ("method", "function"):
         first = symbol["comment"] if any(symbol["comment"] <= n < symbol["first"] for n in changed) else symbol["first"]
         return range(first, min(symbol["last"], count) + 1)
-    if symbol["kind"] == "class":
-        inside = set() if is_new_class(symbol, raw, change) else {n for i in call_map.list_methods(symbol["id"]) for n in range(call_map.symbols[i]["comment"], call_map.symbols[i]["last"] + 1)}
+    if symbol["kind"] in CONTAINERS:
+        inside = set() if is_new_class(symbol, raw, change) else {n for i in call_map.list_members(symbol["id"]) for n in range(call_map.symbols[i]["comment"], call_map.symbols[i]["last"] + 1)}
         others = [call_map.symbols[i] for i in call_map.by_file[symbol["file"]] if call_map.symbols[i]["kind"] in ("class", "function")]
         outside = {n for n in changed if not any(other.get("comment", other["first"]) <= n <= other["last"] for other in others)}
         if call_map.by_file[symbol["file"]][0] != symbol["id"]:
@@ -99,7 +101,7 @@ def choose_lines(call_map, symbol, raw, change):
 
 
 def is_new_class(symbol, raw, change):
-    if symbol["kind"] != "class" or not change or not raw:
+    if symbol["kind"] not in CONTAINERS or not change or not raw:
         return False
     return all(n in change.added for n in range(symbol["first"], min(symbol["last"], len(raw)) + 1))
 
@@ -119,17 +121,22 @@ def name_methods(lines, methods, raw, starts, change):
     names = [(place[0], method) for method in methods if (place := find_name(raw, starts, method))]
     touched = change.added | set(change.removed) if change else set()
     result, previous = [], 0
+
+    def show_hidden(until):
+        hidden = sorted(((n, method) for n, method in names if previous < n < until), key=lambda pair: pair[0])
+        for number, method in hidden:
+            edited = any(method["first"] <= n <= method["last"] for n in touched)
+            result.append({**build_line(raw, starts, change, number), "short": True, "edited": edited, "more": number < method["last"]})
+        return bool(hidden)
+
     for i, line in enumerate(lines):
         if line.get("gap"):
             until = next((after["no"] for after in lines[i:] if after.get("no")), len(raw) + 1)
-            hidden = sorted(((n, method) for n, method in names if previous < n < until), key=lambda pair: pair[0])
-            for number, method in hidden:
-                edited = any(method["first"] <= n <= method["last"] for n in touched)
-                result.append({**build_line(raw, starts, change, number), "short": True, "edited": edited, "more": number < method["last"]})
-            if hidden:
+            if show_hidden(until):
                 continue
         previous = line.get("no") or previous
         result.append(line)
+    show_hidden(len(raw) + 1)
     return result
 
 
@@ -193,6 +200,8 @@ def place_calls(lines, raw, starts, links, ids):
                 "args": [re.sub(r"\s+", " ", joined[a:b].decode(errors="replace"))[:80] for a, b in link["args"]]}
         if link.get("mapped"):
             call["mapped"] = True
+        if link.get("named"):
+            call["named"] = True
         if not link["to"]:
             call["unclear"] = True
         calls.append(call)

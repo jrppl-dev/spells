@@ -99,5 +99,11 @@ def find_mentions(root, pattern, files):
     return [path for path in found.split("\0") if path and not is_private(path)]
 
 
+def list_files(root, patterns):
+    """The project's files, new ones included, whose path matches one of the patterns."""
+    found = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *patterns)
+    return [path for path in found.split("\0") if path]
+
+
 def find_root(folder):
     return os.path.realpath(git(folder, "rev-parse", "--show-toplevel").strip())

@@ -36,6 +36,9 @@ class Php(Language):
     def is_library(self, path):
         return "vendor" in Path(path).parts
 
+    def fold(self, name):
+        return name.lower()
+
     def shorten(self, name):
         return name.rsplit("\\", 1)[-1]
 
@@ -63,7 +66,7 @@ class Php(Language):
             uses = [{**use, "file": self.relative(use["file"])} for use in found["uses"]]
             yield {**found, "uses": uses, "file": path, "class": found["name"], "params": [], "returns": "", "abstract": False}
             for method in found["methods"]:
-                yield {**method, "kind": "method", "file": path, "class": found["name"], "class_attributes": found["attributes"], "in_trait": found["trait"]}
+                yield {**method, "kind": "method", "file": path, "class": found["name"], "holder": found["name"], "class_attributes": found["attributes"], "in_trait": found["trait"]}
         if not any(found["kind"] == "class" for found in structures):
             yield create_file_symbol(path)
 

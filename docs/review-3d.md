@@ -12,7 +12,7 @@ You start at the folders and fly into the code. Green is changed, grey is not.
 | You want to see | Type in Claude Code |
 |---|---|
 | Your changes | `/spells-dev:code-review-3d` |
-| One file, with who calls it and what it calls | `/spells-dev:code-review-3d src/Entity/Post.php` |
+| One PHP or Python file, with who calls it and what it calls | `/spells-dev:code-review-3d src/Entity/Post.php` |
 
 In Codex, type `$` instead of `/`. It needs [`spells-dev` turned on](install.md#turn-on-spells-dev-in-one-project) in the project.
 
@@ -26,7 +26,7 @@ The pictures below show Symfony's public blog app, with a made-up change.
 
 You see one method. Click a call to open what it calls.
 
-A new class opens with all its code. Any other class shows the first line of each method: click its name to open it.
+A new class opens with all its code. Any other class shows the first line of each method: click its name to open it. A Python file does the same with its functions and classes.
 
 <p><img src="img/review-3d-code.jpg" alt="Code view: one method, with its changed lines in green and its calls underlined" width="100%"></p>
 
@@ -70,10 +70,10 @@ Other agents and scripts can show ideas too: see [the format](../bundles/dev/ski
 
 ## Good to know
 
-- **PHP only**, for now. Other changed files show their changed lines, without calls.
-- **PHP must be on your computer**, not only in Docker.
-- The first time in each project or worktree, it asks to download PHPStan (32 MB), the tool that finds the calls. That first review is slower.
+- **PHP and Python.** Other changed files show their changed lines, without calls.
+- For PHP code, **PHP must be on your computer**, not only in Docker.
+- The first time in each project or worktree, it asks to download the tool that finds the calls: PHPStan for PHP (32 MB) or ty for Python (15 MB). That first review is slower.
 - Your code does not change and does not run. It changes only when you ask, in a note or in the talk.
-- Everything stays in your project, in `.code-maps/`, which Git ignores: the page, your notes and PHPStan. Delete the folder to remove it all. The page holds your source code, so do not share it.
-- A call with a **dotted line** is one it is not sure about.
+- Everything stays in your project, in `.code-maps/`, which Git ignores: the page, your notes and those tools. Delete the folder to remove it all. The page holds your source code, so do not share it.
+- A call with a **dotted line** is one it is not sure about. In Python, type hints make more calls clear.
 - Calls made from Twig templates or configuration files are not found.
