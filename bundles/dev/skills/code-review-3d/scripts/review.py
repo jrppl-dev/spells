@@ -29,22 +29,31 @@ from server import open_page, serve
 PHPSTAN_VERSION = "2.4.1"
 PHPSTAN_SHA256 = "cffaef13a39181cf196706da6540a9a987430306716044860cb04677d5406690"
 PHPSTAN_URL = f"https://github.com/phpstan/phpstan/releases/download/{PHPSTAN_VERSION}/phpstan.phar"
-CACHE = Path.home() / ".cache/spells/code-review-3d"
-PHPSTAN = CACHE / f"phpstan-{PHPSTAN_VERSION}.phar"
-PAGES = ".code-maps"
+OWN_FOLDER = ".code-maps"
 
 
-def install_phpstan(_):
-    CACHE.mkdir(parents=True, exist_ok=True)
-    partial = PHPSTAN.with_suffix(".partial")
+def locate_phpstan(root):
+    return root / OWN_FOLDER / "phpstan" / f"phpstan-{PHPSTAN_VERSION}.phar"
+
+
+def is_genuine_phpstan(file):
+    return file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() == PHPSTAN_SHA256
+
+
+def install_phpstan(options):
+    root = Path(find_root(options.project))
+    create_own_folder(root)
+    phpstan = locate_phpstan(root)
+    phpstan.parent.mkdir(exist_ok=True)
+    partial = phpstan.with_suffix(".partial")
     run = run_program(["curl", "-fsSL", "--proto", "=https", "-o", str(partial), PHPSTAN_URL], text=True)
     if run.returncode:
         raise ReviewError(f"Could not download PHPStan: {run.stderr.strip()}")
-    if hashlib.sha256(partial.read_bytes()).hexdigest() != PHPSTAN_SHA256:
+    if not is_genuine_phpstan(partial):
         partial.unlink()
         raise ReviewError("The downloaded PHPStan is not the expected file, so it was deleted.")
-    partial.replace(PHPSTAN)
-    print(f"PHPStan {PHPSTAN_VERSION} is in {PHPSTAN}")
+    partial.replace(phpstan)
+    print(f"PHPStan {PHPSTAN_VERSION} is in {phpstan}")
 
 
 def build(options):
@@ -66,14 +75,15 @@ def build(options):
         raise ReviewError(f"No changes in {compared}. Name a file with --file to look at that.")
 
     php_files = [path for path in opened or [change.path for change in changes] if path.endswith(".php")]
-    call_map = CallMap(root, find_php(options.php) if php_files else "", PHPSTAN, CACHE / "phpstan")
+    own_folder, phpstan = create_own_folder(root), locate_phpstan(root)
+    call_map = CallMap(root, find_php(options.php) if php_files else "", phpstan, phpstan.parent / "work")
     if php_files:
-        if not PHPSTAN.is_file():
+        if not is_genuine_phpstan(phpstan):
             raise ReviewError("PHPStan is not installed. Ask the user, then run: review.py install-phpstan")
         call_map.explore(php_files, lambda found: list_changed_symbols(found, changes) or found.list_symbols(php_files))
 
     data = build_page_data(root.name, call_map, changes, opened, compared)
-    out = Path(options.out).expanduser() if options.out else choose_output(root, opened)
+    out = Path(options.out).expanduser() if options.out else own_folder / name_page(root, opened)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
     data |= {"root": str(root), "out": str(out.resolve())}
     write_whole(out / "data.json", json.dumps(data, ensure_ascii=False))
@@ -110,15 +120,15 @@ def find_php(wanted):
     return php
 
 
-def choose_output(root, opened):
+def name_page(root, opened):
     subject = "-".join(Path(path).stem for path in opened[:3]) if opened else "changes-" + (git(root, "branch", "--show-current").strip() or "detached")
-    return create_pages_folder(root) / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
+    return "3d-" + re.sub(r"[^\w.-]+", "-", subject)
 
 
-def create_pages_folder(root):
-    if git(root, "ls-files", "--", PAGES):
-        raise ReviewError(f"{PAGES} is in Git, so its notes may come from someone else. Remove it from Git, or choose a folder with --out.")
-    folder = root / PAGES
+def create_own_folder(root):
+    if git(root, "ls-files", "--", f":(top,icase){OWN_FOLDER}"):
+        raise ReviewError(f"{OWN_FOLDER} is in Git, so its notes and programs may come from someone else. Remove it from Git first.")
+    folder = root / OWN_FOLDER
     folder.mkdir(exist_ok=True, mode=0o700)
     (folder / ".gitignore").write_text("*\n")
     return folder
@@ -190,7 +200,9 @@ def main():
     command.add_argument("--php", default="php")
     command.add_argument("--out", default="")
     command.set_defaults(run=build)
-    commands.add_parser("install-phpstan", help="download PHPStan into this skill's own cache").set_defaults(run=install_phpstan)
+    command = commands.add_parser("install-phpstan", help="download PHPStan into the project's .code-maps folder")
+    command.add_argument("--project", default=".")
+    command.set_defaults(run=install_phpstan)
     for name, run, explain in (("open", open_for_agent, "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
                                ("notes", show_notes, "print the open notes"), ("look", look, "print what the reader has on the screen"),
                                ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE"),
