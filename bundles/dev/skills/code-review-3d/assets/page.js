@@ -9,7 +9,7 @@ const TITLE = 44, ROW = 30, GUTTER = 70, PERSPECTIVE = 1400;
 const TUNNEL_STEP = 420;
 const TUNNEL_PAD = 56;      // empty band above each tunnel title, so the frame in front never hides it
 const MAP_ROWS = 40, MAP_MOST = 60;
-const TILT = { code: [-9, 24], map: [-8, 14], tunnel: [0, 0] };
+const TILT = { code: [-9, 24], map: [-8, 14], tunnel: [0, 0], ideas: [-7, 11] };
 const CHAR = measureCharacter();
 
 let review;                 // what the skill found: files, folders, nodes
@@ -90,8 +90,8 @@ function open(id) {
 function findCaller() {
   return at ? path[at - 1] : callers[current()].filter(isShown)[0];
 }
-const goBack = () => { const caller = findCaller(); if (caller != null) open(caller); };
-const goForward = () => { if (path[at + 1] != null) open(path[at + 1]); };
+const goBack = () => { if (view == 'ideas') return stepIdea(-1); const caller = findCaller(); if (caller != null) open(caller); };
+const goForward = () => { if (view == 'ideas') return stepIdea(1); if (path[at + 1] != null) open(path[at + 1]); };
 
 function closeCall() {
   if (!at) return;
@@ -151,19 +151,23 @@ function showFiles() {
 
 function showHeader() {
   const inScene = screen == 'scene';
+  showIdeasButton();
   const place = inScene ? node(current()).file.split('/').slice(0, -1).join('/') : folder;
   const crumbs = [['', review.project], ...(place ? place.split('/') : []).map((name, i, all) => [all.slice(0, i + 1).join('/'), name])];
-  if (inScene) crumbs.push([null, node(current()).file.split('/').pop() || node(current()).name]);
+  if (inScene && view == 'ideas') crumbs.splice(1, 9, [null, 'Ideas']);
+  else if (inScene) crumbs.push([null, node(current()).file.split('/').pop() || node(current()).name]);
   page.crumbs.innerHTML = crumbs.map(([target, name], i) => i == crumbs.length - 1 || target && !review.folders.includes(target)
     ? `<b>${escapeHtml(name)}</b>` : `<button data-folder="${escapeHtml(target)}">${escapeHtml(name)}</button>`).join('<span class="dim">/</span>');
   page.totals.innerHTML = inScene ? '' : describeCounts(filesIn(folder));
   page.files.hidden = inScene;
   for (const id of ['scene', 'views', 'library']) page[id].hidden = !inScene;
+  if (view == 'ideas') page.library.hidden = true;
   page.library.textContent = withLibrary ? 'Hide Symfony and vendor' : 'Show Symfony and vendor';
   page.library.setAttribute('aria-pressed', withLibrary);
 }
 
 function openFile(file) {
+  leaveIdeas();
   land(file.start);
   screen = 'scene';
   showHeader(); build(); showInfo(); focus(true);
@@ -327,11 +331,12 @@ function build() {
   const before = blocks;
   world.textContent = '';
   blocks = {}; lines = [];
+  document.querySelectorAll('#views button').forEach(button => button.setAttribute('aria-pressed', button.dataset.view == view));
+  if (view == 'ideas') return buildIdea();
   if (view == 'tunnel') addTunnel(measureTunnel(0), 0, 0, 0);
   else if (view == 'code') buildCode();
   else buildMap();
   if (view != 'map') for (const id in blocks) if (!before[id]) blocks[id].element.classList.add('arriving');
-  document.querySelectorAll('#views button').forEach(button => button.setAttribute('aria-pressed', button.dataset.view == view));
   markSelected();
   markNotes();
 }
@@ -372,7 +377,7 @@ function project(x, y, z, view = camera) {
 function draw() {
   const { x, y, z, s, rx, ry } = camera;
   world.style.transform = `translateZ(${PERSPECTIVE - PERSPECTIVE / s}px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${-x}px,${-y}px,${-z}px)`;
-  page.lines.innerHTML = lines.map(drawLine).join('');
+  page.lines.innerHTML = view == 'ideas' ? drawArrows() : lines.map(drawLine).join('');
   if (view != 'tunnel') return;
   // a frame fades as the eye passes through it
   for (const id in blocks) {
@@ -428,6 +433,7 @@ function frameBlock(id) {
 }
 
 function focus(jump) {
+  if (view == 'ideas') return focusIdea(jump);
   const target = frameBlock(current()), caller = at && view == 'code' && blocks[path[at - 1]];
   if (caller) {
     const block = blocks[current()], x0 = Math.min(block.x, caller.x), x1 = Math.max(block.x + block.width, caller.x + caller.width * .8);
@@ -442,7 +448,9 @@ function focus(jump) {
 }
 
 function seeAll() {
-  const target = { ...aim, s: .3 }, width = stage.clientWidth, height = stage.clientHeight, all = Object.values(blocks);
+  // the buttons on the right must not cover an idea
+  const room = view == 'ideas' && stage.clientWidth > 900 ? 210 : 0;
+  const target = { ...aim, s: .3 }, width = stage.clientWidth - room, height = stage.clientHeight, all = Object.values(blocks);
   [target.rx, target.ry] = view == 'tunnel' ? [-16, 38] : TILT[view];
   const findMiddle = (key, size) => (Math.min(...all.map(b => b[key])) + Math.max(...all.map(b => b[key] + (size ? b[size] : 0)))) / 2;
   Object.assign(target, { x: findMiddle('x', 'width'), y: findMiddle('y', 'height'), z: findMiddle('z') });
@@ -552,6 +560,7 @@ addEventListener('pointercancel', release);
 function click(target) {
   const block = target.closest('.block');
   if (!block) return;
+  if (view == 'ideas') return openPlace(target);
   const id = +block.querySelector('.title').dataset.node, link = target.closest('[data-open]'), row = target.closest('[data-line]');
   if (link) {
     const targets = link.dataset.open.split(',').map(Number);
@@ -605,7 +614,7 @@ page.forward.onclick = goForward;
 page.library.onclick = toggleLibrary;
 page.views.onclick = event => {
   const button = event.target.closest('button');
-  if (button) { view = button.dataset.view; build(); focus(true); }
+  if (button) { view = button.dataset.view; showHeader(); build(); showInfo(); focus(true); }
 };
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-folder], [data-file]');
@@ -621,6 +630,7 @@ new ResizeObserver(() => { if (screen == 'scene') requestMove(); }).observe(stag
 // ---------- About the selected method ----------
 
 function showInfo() {
+  if (view == 'ideas') return showIdeaInfo();
   const id = current(), item = node(id), caller = at ? path[at - 1] : null;
   const call = caller != null ? callTo(caller, id) : null;
   const chips = ids => ids.map(other => `<button data-to="${other}">${escapeHtml(node(other).name)}</button>`).join('');
@@ -674,7 +684,7 @@ page.info.onclick = event => {
 
 // ---------- Notes: saved beside this page, never in the project ----------
 
-const POLL = 3000;
+const POLL = 1000;
 let notes = {}, editing = null, built = null;
 const saving = new Map();       // note id -> its last write, so that writes for one note keep their order
 
@@ -727,6 +737,7 @@ function listNotes() {
 }
 
 function openNote({ id, index }) {
+  leaveIdeas();
   if (screen != 'scene') { land(id); screen = 'scene'; showHeader(); build(); showInfo(); focus(true); } else if (current() != id) open(id);
   editNote(id, index);
 }
@@ -777,6 +788,7 @@ function editNote(id, index) {
 }
 
 function addNote() {
+  if (view == 'ideas') return;
   const all = node(current()).lines, first = all.findIndex(line => line.no && line.changed && line.text.trim());
   const index = first >= 0 ? first : all.findIndex(line => line.no);
   if (index >= 0) editNote(current(), index);
@@ -796,7 +808,7 @@ page['delete-note'].onclick = () => {
 };
 page['close-notes'].onclick = closeNotes;
 page['show-notes'].onclick = () => { if (page.notes.hidden) { showNotes(); listNotes(); } else closeNotes(); };
-page.reload.onclick = () => { keepNote(); Promise.all(saving.values()).then(() => location.reload()); };
+page.reload.onclick = () => { keepNote(); rememberPlace(); Promise.all(saving.values()).then(() => location.reload()); };
 
 /** Picks up Claude's answers, and tells when the code was read again. */
 async function readNotes() {
@@ -809,6 +821,8 @@ async function readNotes() {
     built ??= answer.built;
     page.reload.hidden = answer.built == built;
     if (JSON.stringify(next) != JSON.stringify(notes)) { notes = next; refreshNotes(); }
+    receiveIdeas(answer);
+    tellPlace();
   } catch { /* the page stays readable without its server; saving a note says so */ }
 }
 
@@ -824,6 +838,7 @@ async function loadPage() {
   // one file was asked for: go straight to it
   if (review.opened.length == 1) openFile(review.files[0]);
   else { showFiles(); showHeader(); }
+  returnToPlace();
   listNotes();
 }
-loadPage().catch(error => { console.error(error); page.crumbs.textContent = 'The page could not load. Ask Claude to open it again.'; });
+addEventListener('DOMContentLoaded', () => loadPage().catch(error => { console.error(error); page.crumbs.textContent = 'The page could not load. Ask Claude to open it again.'; }));

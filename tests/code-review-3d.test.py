@@ -16,6 +16,7 @@ SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "bundles/dev/skills/c
 sys.path.insert(0, str(SCRIPTS))
 
 import call_map
+import ideas
 import notes
 import review
 import server
@@ -123,6 +124,51 @@ class Notes(TemporaryFolder):
             notes.answer_note(self.root, "abcdef12", "x")
 
 
+class Ideas(TemporaryFolder):
+    def setUp(self):
+        super().setUp()
+        self.write("src/Post.php", "<?php\nclass Post\n{\n    old();\n}\n")
+
+    def show(self, **idea):
+        return ideas.show_idea(self.root, self.root, idea)
+
+    def test_new_code_is_paired_with_the_current_lines(self):
+        self.show(title="a", changes=[{"file": "src/Post.php", "from": 3, "to": 5, "code": "{\n    one();\n    two();\n}"}])
+        rows = ideas.read_board(self.root)["ideas"][0]["changes"][0]["rows"]
+        self.assertEqual([(row["no"], row["now"], row["new"]) for row in rows],
+                         [(3, "{", "{"), (4, "    old();", "    one();"), (0, None, "    two();"), (5, "}", "}")])
+
+    def test_a_new_file_has_only_new_lines(self):
+        self.show(title="a", changes=[{"file": "src/New.php", "code": "<?php\nnew();"}])
+        self.assertEqual([row["now"] for row in ideas.read_board(self.root)["ideas"][0]["changes"][0]["rows"]], [None, None])
+
+    def test_an_idea_can_change_and_go_away_and_its_id_is_not_used_again(self):
+        first = self.show(title="a", text="b")
+        self.show(id=first, done=True)
+        idea = ideas.read_board(self.root)["ideas"][0]
+        self.assertEqual((idea["title"], idea["text"], idea["done"]), ("a", "b", True))
+        ideas.hide_idea(self.root, first)
+        self.assertNotEqual(self.show(title="c"), first)
+
+    def test_refuses_what_it_cannot_show(self):
+        box = {"id": "a"}
+        for idea in ({}, {"title": 3}, {"title": "a", "id": 9}, {"title": "a", "other": 1}, {"title": "a", "changes": [{"file": ".env", "code": ""}]},
+                     {"title": "a", "changes": [{"file": "../x.php", "code": ""}]}, {"title": "a", "changes": [{"file": "src/Post.php", "from": 4, "to": 9, "code": ""}]},
+                     {"title": "a", "diagram": {"boxes": [box, box]}}, {"title": "a", "diagram": {"boxes": [box], "arrows": [{"from": "a", "to": "b"}]}},
+                     {"title": "a", "diagram": {"boxes": [{**box, "at": ".env:1"}]}}, {"title": "a", "diagram": {"boxes": [{**box, "state": "odd"}]}}):
+            with self.subTest(idea), self.assertRaises(ReviewError):
+                self.show(**idea)
+        self.assertEqual(ideas.read_board(self.root)["ideas"], [])
+
+    def test_ideas_sent_at_the_same_time_are_all_kept(self):
+        threads = [threading.Thread(target=self.show, kwargs={"title": str(number)}) for number in range(12)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual({idea["id"] for idea in ideas.read_board(self.root)["ideas"]}, set(range(1, 13)))
+
+
 class Server(TemporaryFolder):
     def setUp(self):
         super().setUp()
@@ -154,6 +200,19 @@ class Server(TemporaryFolder):
         self.assertEqual(self.ask("PUT", "/wrong/notes/abcdef12", json.dumps(NOTE))[0], 404)
         self.assertEqual(self.ask("GET", f"/{self.base}../../data.json")[0], 404)
         self.assertEqual(self.ask("PUT", f"/{self.base}notes/abcdef12", "{not json")[0], 400)
+
+    def test_tells_the_agent_where_the_reader_is_and_the_page_what_to_show(self):
+        self.assertFalse(ideas.read_looking(self.root)["page_open"])
+        self.assertEqual(self.ask("PUT", f"/{self.base}looking", json.dumps({"method": "Post::isOpen", "first": 3, "other": "x"}))[0], 200)
+        self.assertEqual(ideas.read_looking(self.root), {"page_open": True, "method": "Post::isOpen", "first": 3})
+        ideas.show_idea(self.root, self.root, {"title": "a"})
+        self.assertEqual(json.loads(self.ask("GET", f"/{self.base}notes")[1])["ideas"][0]["title"], "a")
+        self.assertEqual(self.ask("PUT", f"/{self.base}looking", "[]")[0], 400)
+
+    def test_a_page_from_an_older_version_is_not_used(self):
+        with mock.patch.object(server, "VERSION", "newer"):
+            self.assertIsNone(server.find_running(self.root))
+        self.assertIsNotNone(server.find_running(self.root))
 
     def test_only_this_user_can_read_the_address(self):
         self.assertEqual((self.root / "server.json").stat().st_mode & 0o077, 0)

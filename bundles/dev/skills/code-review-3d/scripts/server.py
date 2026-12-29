@@ -1,4 +1,5 @@
 """Serves the page to this computer only, and saves the reader's notes. Stops by itself when the page is closed."""
+import hashlib
 import json
 import os
 import secrets
@@ -10,11 +11,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from changes import ReviewError
+from ideas import count_quiet_seconds, keep_open, read_board, save_looking
 from notes import delete_note, read_notes, save_note
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-PAGE_FILES = {"": ("page.html", "text/html"), "page.css": ("page.css", "text/css"), "page.js": ("page.js", "text/javascript")}
+PAGE_FILES = {"": ("page.html", "text/html"), "page.css": ("page.css", "text/css"), "page.js": ("page.js", "text/javascript"),
+              "ideas.js": ("ideas.js", "text/javascript")}
 IDLE_SECONDS = 1800
+# a page started before an update of the skill must not be used after it
+VERSION = hashlib.sha256(b"".join(file.read_bytes() for file in sorted(Path(__file__).parent.glob("*.py")))).hexdigest()[:16]
 POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 
@@ -30,7 +35,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, (self.server.folder / "data.json").read_bytes())
         elif name == "notes":
             built = (self.server.folder / "data.json").stat().st_mtime
-            self.reply(200, json.dumps({"built": built, "notes": read_notes(self.server.folder)}).encode())
+            keep_open(self.server.folder)
+            news = {"built": built, "notes": read_notes(self.server.folder), **read_board(self.server.folder), "quiet": count_quiet_seconds(self.server.folder)}
+            self.reply(200, json.dumps(news).encode())
         else:
             self.reply(404, b"{}")
 
@@ -39,10 +46,14 @@ class Handler(BaseHTTPRequestHandler):
         if name is None:
             return
         length = int(self.headers.get("Content-Length") or 0)
-        if not name.startswith("notes/") or not 0 < length <= 100_000:
+        if not name.startswith("notes/") and name != "looking" or not 0 < length <= 100_000:
             return self.reply(400, b"{}")
         try:
-            save_note(self.server.folder, name[6:], json.loads(self.rfile.read(length)))
+            sent = json.loads(self.rfile.read(length))
+            if name == "looking":
+                save_looking(self.server.folder, sent)
+            else:
+                save_note(self.server.folder, name[6:], sent)
         except ValueError:
             return self.reply(400, b"{}")
         self.reply(200, b"{}")
@@ -84,12 +95,14 @@ def serve(folder):
     server.timeout = 30
     address = folder / "server.json"
     with open(os.open(address, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
-        json.dump({"url": f"http://127.0.0.1:{server.server_port}/{server.secret}/"}, file)
+        own = {"url": f"http://127.0.0.1:{server.server_port}/{server.secret}/", "version": VERSION}
+        json.dump(own, file)
     try:
         while time.monotonic() - server.last_request < IDLE_SECONDS:
             server.handle_request()
     finally:
-        address.unlink(missing_ok=True)
+        if address.is_file() and json.loads(address.read_text()) == own:
+            address.unlink()
 
 
 def open_page(folder, show):
@@ -104,7 +117,10 @@ def open_page(folder, show):
 
 def find_running(folder):
     try:
-        url = json.loads((folder / "server.json").read_text())["url"]
+        known = json.loads((folder / "server.json").read_text())
+        url = known["url"]
+        if known.get("version") != VERSION:
+            return None
         with open_local(url + "notes") as answer:
             return url if answer.status == 200 else None
     except (OSError, ValueError, KeyError):

@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import sys
@@ -21,6 +20,7 @@ from changes import (
     is_private,
     list_changes,
 )
+from ideas import go_to, hide_idea, mark_agent, read_board, read_looking, show_idea, write_whole
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
 from programs import run_program
@@ -74,6 +74,7 @@ def build(options):
     data = build_page_data(root.name, call_map, changes, opened, compared)
     out = Path(options.out).expanduser() if options.out else choose_output(root, opened)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
+    data |= {"root": str(root), "out": str(out.resolve())}
     write_whole(out / "data.json", json.dumps(data, ensure_ascii=False))
     print(f"Folder: {out}\nFiles: {len(data['files'])}\nMethods and classes on the page: {len(data['nodes'])}\nPHP files read: {len(call_map.read)}")
     if compared and not opened:
@@ -115,12 +116,6 @@ def choose_output(root, opened):
     return Path.home() / "code-maps" / f"{root.name}-{place}" / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
 
 
-def write_whole(file, text):
-    partial = file.with_suffix(".partial")
-    partial.write_text(text)
-    os.replace(partial, file)
-
-
 def show_notes(options):
     print(json.dumps(list_open_notes(Path(options.folder)), indent=1, ensure_ascii=False))
 
@@ -128,6 +123,43 @@ def show_notes(options):
 def save_answer(options):
     answer_note(Path(options.folder), options.id, options.text)
     print("Saved. It shows on the page.")
+
+
+def look(options):
+    folder = find_page(options)
+    mark_agent(folder)
+    ideas = [{"id": idea["id"], "title": idea["title"], "done": idea.get("done", False)} for idea in read_board(folder)["ideas"]]
+    print(json.dumps({**read_looking(folder), "ideas": ideas, "open_notes": len(list_open_notes(folder))}, indent=1, ensure_ascii=False))
+
+
+def show(options):
+    folder = find_page(options)
+    try:
+        given = json.load(sys.stdin)
+    except ValueError as error:
+        raise ReviewError(f"The idea is not valid JSON: {error}") from None
+    idea_id = show_idea(folder, Path(find_root(options.project)), given)
+    mark_agent(folder)
+    print(f"Idea {idea_id} is on the page.")
+
+
+def go(options):
+    folder = find_page(options)
+    go_to(folder, Path(find_root(options.project)), options.place)
+    mark_agent(folder)
+    print("The page moves there if it holds that code.")
+
+
+def hide(options):
+    hide_idea(find_page(options), options.id)
+    print("Removed from the page.")
+
+
+def find_page(options):
+    folder = Path(options.folder).expanduser()
+    if not (folder / "data.json").is_file():
+        raise ReviewError(f"No page in {folder}. Run build first.")
+    return folder
 
 
 def main():
@@ -142,11 +174,19 @@ def main():
     command.set_defaults(run=build)
     commands.add_parser("install-phpstan", help="download PHPStan into this skill's own cache").set_defaults(run=install_phpstan)
     for name, run, explain in (("open", lambda o: open_page(Path(o.folder), not o.no_browser), "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
-                               ("notes", show_notes, "print the open notes")):
+                               ("notes", show_notes, "print the open notes"), ("look", look, "print what the reader has on the screen"),
+                               ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE"),
+                               ("hide", hide, "remove an idea")):
         command = commands.add_parser(name, help=explain)
         command.add_argument("folder")
         if name == "open":
             command.add_argument("--no-browser", action="store_true")
+        if name in ("show", "go"):
+            command.add_argument("--project", default=".")
+        if name == "go":
+            command.add_argument("place", metavar="FILE:LINE")
+        if name == "hide":
+            command.add_argument("id", type=int)
         command.set_defaults(run=run)
     command = commands.add_parser("answer", help="mark a note as done, with a short answer")
     command.add_argument("folder")

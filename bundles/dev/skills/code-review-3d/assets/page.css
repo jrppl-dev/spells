@@ -71,7 +71,7 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 .frame { position: absolute; inset: 0; border: 2px solid #3f86a8; background: rgba(5, 26, 40, .93); }
 .changed .frame { border-color: #35c47a; background: rgba(4, 32, 34, .94); }
 .block:not(.selected) .frame { cursor: pointer; }
-.block:not(.selected) .frame:hover, .selected .frame { border-color: var(--gold); }
+#stage:not(.ideas) .block:not(.selected) .frame:hover, .selected .frame { border-color: var(--gold); }
 .title { position: absolute; left: 0; top: 0; height: 44px; line-height: 44px; padding: 0 16px; font-size: 24px; font-weight: 700; color: #fff; cursor: pointer; }
 .title span { font-size: 16px; font-weight: 400; color: #8fb8cc; margin-left: 14px; }
 .selected .title, .title:hover { color: var(--gold); }
@@ -124,17 +124,63 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 #notes-list code { display: block; white-space: pre-wrap; font: inherit; color: var(--gold); }
 #notes-list .answer { display: block; white-space: pre-wrap; color: var(--green); margin-top: 6px; }
 
+/* ideas */
+.frame.now { border-color: #3f86a8; }
+.frame.idea, .frame.is-new { border-color: #35c47a; background: rgba(4, 32, 34, .94); }
+.frame.is-changed { border-color: var(--gold); }
+.frame.is-removed { border-color: var(--red); border-style: dashed; }
+.ideas .block .frame { cursor: default; }
+.ideas #hint span { display: none; }
+.ideas .title { cursor: default; color: #fff; }
+.ideas .title[data-place] { cursor: pointer; text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 6px; }
+.ideas .title[data-place]:hover { color: var(--gold); }
+.ideas .prose { color: var(--ink); }
+.ideas .prose b { color: var(--gold); }
+#lines text { fill: var(--sky); font-family: var(--code); paint-order: stroke; stroke: #051c2d; stroke-width: 6px; }
+#show-ideas { border-color: var(--gold); color: var(--gold); }
+
+/* the hologram that opens the talk */
+#orb { position: absolute; right: 14px; bottom: 204px; width: 132px; height: 132px; padding: 0; border-radius: 50%; z-index: 3; text-align: center; background: none; color: var(--sky); }
+#orb svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--blue); stroke-width: 2; filter: drop-shadow(0 0 7px rgba(76, 199, 255, .8)); }
+#orb .glow { fill: rgba(76, 199, 255, .10); stroke: none; }
+#orb .core { fill: #e9faff; stroke: none; }
+#orb .globe { stroke-width: 1.4; opacity: .85; }
+#orb-label { position: absolute; left: 50%; transform: translateX(-50%); bottom: -20px; font-size: 14px; white-space: nowrap; text-shadow: 0 0 6px var(--ground); pointer-events: none; }
+#orb:hover svg, #orb.here svg { stroke: #b6ecff; filter: drop-shadow(0 0 14px #4cc7ff); }
+#orb.news svg { stroke: var(--gold); filter: drop-shadow(0 0 14px var(--gold)); }
+body.on-files #orb { bottom: 40px; }
+#talk { position: absolute; right: 14px; bottom: 366px; width: min(380px, calc(100% - 28px)); z-index: 5; background: #04141f; border: 1px solid var(--blue); border-radius: 8px; padding: 12px 16px; box-shadow: 0 0 30px rgba(76, 199, 255, .35); }
+body.on-files #talk { bottom: 202px; }
+#talk p { margin: 8px 0 0; font-size: 15px; }
+#talk a { color: var(--sky); }
+
 @media (min-width: 900px) {
+  body.with-notes #orb, body.with-notes #talk { right: 434px; }
   body.with-notes main { margin-right: 420px; }
 }
 @media (max-width: 720px) {
   body { font-size: 15px; }
   #files { grid-template-columns: minmax(0, 1fr); }
   #folders, #hint { display: none; }
+  #orb { width: 84px; height: 84px; }
+  #orb-label { font-size: 12px; }
+  #talk { bottom: 312px; }
   #rows button { grid-template-columns: minmax(0, 1fr) 44px 44px; font-size: 14px; }
   #rows .status { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #orb .ring { animation: turn 24s linear infinite; }
+  #orb .back { animation: turn 15s linear infinite reverse; }
+  #orb .fast { animation: turn 7s linear infinite; }
+  #orb .spin { animation: spin 6s linear infinite; }
+  #orb .b { animation-delay: -2s; }
+  #orb .c { animation-delay: -4s; }
+  #orb .core { animation: pulse 2.4s ease-in-out infinite; }
+  #orb.here .fast, #orb.news .fast { animation-duration: 2s; }
+  #orb.here .core, #orb.news .core { animation-duration: .8s; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes spin { from { transform: scaleX(1); } 50% { transform: scaleX(-1); } to { transform: scaleX(1); } }
+  @keyframes pulse { 50% { transform: scale(1.5); opacity: .7; } }
   .block.arriving { animation: arrive .7s; }
   @keyframes arrive { from { opacity: 0; } }
 }
