@@ -61,7 +61,7 @@ Quota gauges turn yellow with 30% left and red with 10% left.
 ## Where it appears
 
 - **Terminal:** under the prompt.
-- **Desktop app:** above the prompt, in Code tab sessions that run on your computer.
+- **Desktop app:** above the prompt, in Code tab sessions that run on your computer. It has no background of its own. `matrix` and `fallout` use bright colors, so they read best in dark mode.
 
 It needs Claude Code 2.1.358 or later. In the terminal, a `statusLine` in your own settings replaces it.
 

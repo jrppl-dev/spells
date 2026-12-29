@@ -3,7 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import { layout, visible } from './layout.js'
 import { modelName } from './register.js'
 import { themes } from './themes.js'
-import { hex, runs } from './tree.js'
+import { hex, runs, tree } from './tree.js'
 
 const plain = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, '')
 const DATA = {
@@ -207,6 +207,14 @@ test('color codes become colored runs', () => {
   expect(runs('\u001b[1;38;5;157mOpus\u001b[0m plain')).toEqual([
     { color: '#afffaf', weight: 'bold', text: 'Opus' }, { text: ' plain' },
   ])
+})
+
+test('the desktop app keeps its own background and text color', () => {
+  const props = (given: object) => given
+  expect(tree({ Box: props, Text: props }, 'plain \u001b[38;5;46mgreen\u001b[0m')).toEqual({
+    flexDirection: 'column', paddingX: 1,
+    children: [{ mono: true, wrap: 'clip', children: [{ children: ['plain '] }, { color: '#00ff00', children: ['green'] }] }],
+  })
 })
 
 test('the desktop app draws the rows above the prompt, in the chosen theme', async ($, on) => {

@@ -3,11 +3,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { layout, visible } from '../../bundles/base/statusline/layout.js'
 import { themes } from '../../bundles/base/statusline/themes.js'
-import { PLAIN, runs } from '../../bundles/base/statusline/tree.js'
+import { runs } from '../../bundles/base/statusline/tree.js'
 
 const register = readFileSync(new URL('../../bundles/base/statusline/register.js', import.meta.url), 'utf8')
 const limit = name => Number(register.match(new RegExp(`const ${name} = (\\d+)`))[1])
 
+const PLAIN = '#d0d0d0'
 const CELL = 8.4
 const LINE = 22
 const PAD = 14
