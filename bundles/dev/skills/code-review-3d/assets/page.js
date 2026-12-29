@@ -519,6 +519,8 @@ function turn(dx, dy) {
 // ---------- Touch, trackpad, mouse, keyboard ----------
 
 const pointers = new Map();
+const holdsMoveKey = event => event.metaKey || event.altKey;
+const movesView = event => holdsMoveKey(event) || event.shiftKey || (event.buttons & 6) > 0;
 let dragged = 0, pressed = null, lastScale = 1;
 const pointOf = event => { const box = stage.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
 
@@ -536,7 +538,7 @@ addEventListener('pointermove', event => {
     dragged += Math.abs(dx) + Math.abs(dy);
     if (dragged > 5) {
       stage.classList.add('dragging');
-      event.shiftKey || event.buttons & 6 ? pan(dx, dy) : turn(dx, dy);
+      movesView(event) ? pan(dx, dy) : turn(dx, dy);
     }
   } else if (pointers.size == 2) {
     dragged = 99;
@@ -573,6 +575,7 @@ function click(target) {
 stage.addEventListener('contextmenu', event => event.preventDefault());
 stage.addEventListener('wheel', event => {
   event.preventDefault();
+  if (holdsMoveKey(event)) return pan(-event.deltaX, -event.deltaY);
   const amount = Math.max(-120, Math.min(120, event.deltaY * (event.deltaMode == 1 ? 16 : 1)));
   zoom(Math.exp(-amount * (event.ctrlKey ? .01 : .0022)), ...pointOf(event));
 }, { passive: false });
@@ -601,8 +604,10 @@ function pressKey(key) {
   }
   return true;
 }
+const showMoveMode = event => stage.classList.toggle('moving', event.type != 'blur' && holdsMoveKey(event));
+for (const type of ['keydown', 'keyup', 'blur', 'pointermove']) addEventListener(type, showMoveMode);
 stage.addEventListener('keydown', event => {
-  if (event.target == stage && !event.metaKey && !event.ctrlKey && pressKey(event.key)) event.preventDefault();
+  if (event.target == stage && !holdsMoveKey(event) && !event.ctrlKey && pressKey(event.key)) event.preventDefault();
 });
 
 page['zoom-in'].onclick = () => zoomMiddle(1.3);
