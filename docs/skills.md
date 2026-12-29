@@ -53,11 +53,13 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 
 ## `spells-design`
 
-A home for popular third-party skills that work in both apps. Only a placeholder for now.
+Popular skills by other people, for projects with a web interface. Turn it on per project, [like `spells-dev`](install.md#turn-on-spells-dev-in-one-project).
 
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
-| [design-pilot-check](../bundles/design/skills/design-pilot-check/SKILL.md) | By itself | Only confirms that the bundle is loaded. | "Run the design pilot check" |
+| [emil-design-eng](../bundles/design/skills/emil-design-eng/SKILL.md) | By itself | Polishes motion and small details, and says when not to animate. | "Make this menu feel better" |
+| [frontend-design](../bundles/design/skills/frontend-design/SKILL.md) | By itself | Gives a new page its own look instead of a template one. | "Design a page for my bakery" |
+| [web-design-guidelines](../bundles/design/skills/web-design-guidelines/SKILL.md) | By itself | Checks UI code for accessibility and usability problems. | "Check the accessibility of this page" |
 
 ## Not installed
 
