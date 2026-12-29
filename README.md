@@ -10,7 +10,7 @@
 |---|---|---|
 | **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
 | **`spells-dev`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
-| **`spells-design`** | A home for popular third-party skills. Only a placeholder for now | Nowhere yet |
+| **`spells-design`** | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
 
 ## Install
 

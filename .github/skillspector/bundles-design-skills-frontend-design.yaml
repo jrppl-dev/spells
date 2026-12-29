@@ -1,0 +1,6 @@
+version: 2
+rules:
+  - id: AR2
+    path: SKILL.md
+    message: "*don't apologize*"
+    reason: "Advice on the wording of error messages in an interface. It does not hide warnings from the user."
