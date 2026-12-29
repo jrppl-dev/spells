@@ -169,10 +169,10 @@ class CallMap(TemporaryFolder):
         self.data = json.loads((out / "data.json").read_text())
         self.nodes = {node["name"]: node for node in self.data["nodes"]}
 
-    def calls(self, name):
+    def calls(self, name, inside=False):
         node = self.nodes[name]
         return [(node["lines"][call["line"]]["text"][call["from"]:call["until"]], [self.data["nodes"][to]["name"] for to in call["to"]])
-                for call in node["calls"] if "from" in call]
+                for call in node["calls"] if "from" in call and call.get("inside", False) == inside]
 
     def setUp(self):
         super().setUp()
@@ -296,6 +296,30 @@ class Service
         self.write("docs/a.txt", "a")
         self.build("src/Book.php")
         self.assertEqual(self.data["folders"], ["docs", "src"])
+
+    def test_a_new_class_shows_the_code_of_its_methods(self):
+        code = "<?php\nnamespace App;\n\nclass Shelf\n{\n    public function add(Book $book): int\n    {\n        return $book->pages();\n    }\n\n    abstract function sort(): void;\n}\n"
+        self.git("switch", "-qc", "work")
+        self.write("src/Shelf.php", code)
+        self.build()
+        shelf = self.nodes["Shelf"]
+        self.assertEqual([line["text"] for line in shelf["lines"]], code.splitlines())
+        self.assertEqual(shelf["lines"][shelf["top"]]["text"], "class Shelf")
+        self.assertEqual(self.calls("Shelf"), [])
+        self.assertEqual(self.calls("Shelf", inside=True), [("add", ["Shelf::add"]), ("pages", ["Book::pages"]), ("sort", ["Shelf::sort"])])
+
+    def test_an_existing_class_shows_the_first_line_of_each_method(self):
+        self.git("switch", "-qc", "work")
+        text = (self.root / "src/Book.php").read_text()
+        self.write("src/Book.php", text.replace("return 1;", "return 2;"))
+        self.build()
+        book = self.nodes["Book"]
+        rows = [(line["text"].strip(), line.get("edited", False)) for line in book["lines"] if line.get("short")]
+        self.assertEqual(rows, [("public function pages(): int", True), ("public function length(): int", False)])
+        self.assertFalse(any(line.get("gap") for line in book["lines"]))
+        self.assertEqual(self.calls("Book", inside=True), [("pages", ["Book::pages"]), ("length", ["Book::length"])])
+        self.assertFalse(book["changed"])
+        self.assertEqual(self.data["files"][0]["start"], self.data["nodes"].index(self.nodes["Book::pages"]))
 
     def test_changes_are_marked_and_the_project_stays_untouched(self):
         self.git("switch", "-qc", "work")

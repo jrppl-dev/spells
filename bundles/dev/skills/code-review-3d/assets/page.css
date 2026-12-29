@@ -84,6 +84,8 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 .row a:hover { color: var(--gold); }
 .row a.open { text-decoration-color: var(--gold); }
 .row a.unclear { cursor: help; text-decoration: underline dotted; text-decoration-color: var(--dim); }
+.row .more { color: var(--dim); }
+.row .edited { margin-left: 16px; color: var(--green); font-size: 17px; }
 .selected .row[data-line] { cursor: text; }
 .selected .row[data-line]:hover i { color: var(--gold); text-decoration: underline; }
 .row.noted i { color: var(--gold); font-weight: 700; box-shadow: inset 5px 0 var(--gold); }

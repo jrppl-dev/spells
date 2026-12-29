@@ -26,6 +26,8 @@ The pictures below show Symfony's public blog app, with a made-up change.
 
 You see one method. Click a call to open what it calls.
 
+A new class opens with all its code. Any other class shows the first line of each method: click its name to open it.
+
 <p><img src="img/review-3d-code.jpg" alt="Code view: one method, with its changed lines in green and its calls underlined" width="100%"></p>
 
 ## 3. See the whole picture

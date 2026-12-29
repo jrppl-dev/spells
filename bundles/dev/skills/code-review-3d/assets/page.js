@@ -29,8 +29,14 @@ function measureCharacter() {
 const node = id => review.nodes[id];
 const current = () => path[at];
 const isShown = id => withLibrary || !node(id).library;
-const callees = id => [...new Set(node(id).calls.flatMap(call => call.to))];
-const callTo = (from, to) => node(from).calls.find(call => call.to.includes(to));
+/** What the code itself calls. A class also shows its methods and, when it is new, their calls: those are "inside". */
+const callees = id => [...new Set(node(id).calls.flatMap(call => call.inside ? [] : call.to))];
+const doors = id => [...new Set(node(id).calls.flatMap(call => call.to))];
+const callTo = (from, to) => {
+  const found = node(from).calls.filter(call => call.to.includes(to));
+  return found.find(call => !call.inside) || found[0];
+};
+const isMethodOf = (id, owner) => node(owner).methods.includes(id);
 
 function indexCallers() {
   callers = review.nodes.map(() => []);
@@ -65,14 +71,14 @@ function land(id) {
 function open(id) {
   const from = current(), before = path.join(), place = path.indexOf(id);
   if (id != from) {
-    if (callees(from).includes(id) && (place < 0 || place == at + 1)) {
+    if (doors(from).includes(id) && (place < 0 || place == at + 1)) {
       if (path[at + 1] != id) path = [...path.slice(0, at + 1), id];
       at++;
     } else if (place >= 0) at = place;
     else if (!at && callers[from].includes(id)) path = [id, ...path];
     else land(id);
   }
-  if (path.join() != before && view != 'map' || !blocks[current()]) build(); else markSelected();
+  if (path.join() != before && view != 'map' || !blocks[current()] || blocks[current()].cut) build(); else markSelected();
   showInfo();
   showHeader();
   const { rx, ry } = aim;
@@ -180,6 +186,8 @@ function rowHtml(item, line, index, top) {
     done = call.until;
   }
   html += escapeHtml(line.text.slice(done));
+  if (line.more) html += '<span class="more"> …</span>';
+  if (line.edited && !line.changed) html += '<span class="edited">changed</span>';
   const kind = line.removed ? ' gone' : line.changed ? ' new' : '';
   return `<div class="row${kind}"${line.no ? ` data-line="${index}"` : ''} style="top:${top}px"><i>${line.no || (line.removed ? '−' : '')}</i>${html}</div>`;
 }
@@ -287,6 +295,7 @@ function buildMap() {
   const ids = chooseMapNodes(), column = chooseColumns(ids);
   const columns = [];
   ids.forEach(id => (columns[column.get(id)] ||= []).push(id));
+  const isCut = id => !path.includes(id) && node(id).lines.length > MAP_ROWS + 1;
   const middle = new Map();
   let x = 0;
   for (const members of columns.filter(Boolean)) {
@@ -295,18 +304,23 @@ function buildMap() {
       return known.length ? known.reduce((a, b) => a + b) / known.length : 0;
     };
     members.sort((a, b) => nearCallers(a) - nearCallers(b));
-    const heights = members.map(id => heightOf(Math.min(node(id).lines.length, MAP_ROWS + 1)));
+    const heights = members.map(id => heightOf(isCut(id) ? MAP_ROWS + 1 : node(id).lines.length));
     let y = -(heights.reduce((a, b) => a + b, 0) + 50 * (members.length - 1)) / 2;
     members.forEach((id, i) => {
-      const item = node(id), cut = item.lines.length > MAP_ROWS + 1;
+      const item = node(id), cut = isCut(id);
       const more = cut ? `<div class="row" style="top:${TITLE + 4 + MAP_ROWS * ROW}px"><i></i>… ${item.lines.length - MAP_ROWS} more lines</div>` : '';
       addBlock(id, x, y, 0, item.width, heights[i], rowsHtml(item, cut ? MAP_ROWS : undefined) + more, true);
+      blocks[id].cut = cut;
       middle.set(id, y + heights[i] / 2);
       y += heights[i] + 50;
     });
     x += Math.max(...members.map(id => node(id).width)) + 340;
   }
-  for (const id of ids) for (const to of callees(id)) if (blocks[to] && to != id) lines.push([id, to, Math.min(callTo(id, to).line, MAP_ROWS)]);
+  const connect = (from, to) => lines.push([from, to, blocks[from].cut ? Math.min(callTo(from, to).line, MAP_ROWS) : callTo(from, to).line]);
+  for (const id of ids) for (const to of callees(id)) if (blocks[to] && to != id) connect(id, to);
+  path.slice(1).forEach((to, i) => {
+    if (blocks[to] && !callees(path[i]).includes(to) && callTo(path[i], to)) connect(path[i], to);
+  });
 }
 
 function build() {
@@ -323,7 +337,7 @@ function build() {
 }
 
 function markSelected() {
-  const selected = current(), near = new Set([...callers[selected], ...callees(selected), ...path]);
+  const selected = current(), near = new Set([...callers[selected], ...doors(selected), ...path]);
   for (const id in blocks) {
     const { element } = blocks[id], step = path.indexOf(+id);
     element.classList.toggle('selected', id == selected);
@@ -403,13 +417,13 @@ function move() {
 const requestMove = () => { frameRequest ||= requestAnimationFrame(move); };
 const moveNow = () => { Object.assign(camera, aim); requestMove(); };
 
-/** Where the eye stands to read one block. A long block is shown from its top. */
+/** Where the eye stands to read one block. A long block is shown from its top, a long class from its own first line. */
 function frameBlock(id) {
   const block = blocks[id], width = stage.clientWidth, height = stage.clientHeight;
   let s = Math.min(width * .7 / block.width, height * .7 / block.height, 1.25);
   const readable = Math.min(.55, width * .95 / node(id).width);
   let y = block.y + block.height / 2;
-  if (s < readable) { s = readable; y = block.y + height * .46 / s; }
+  if (s < readable) { s = readable; y = block.y + (view != 'tunnel' && !block.cut ? Math.max(0, node(id).top - 1) * ROW : 0) + height * .46 / s; }
   return { x: block.x + Math.min(block.width / 2, width * .48 / s), y, z: block.z, s };
 }
 
@@ -611,8 +625,8 @@ function showInfo() {
   const call = caller != null ? callTo(caller, id) : null;
   const chips = ids => ids.map(other => `<button data-to="${other}">${escapeHtml(node(other).name)}</button>`).join('');
   const describeGroup = (label, ids, none, more = '') => ids.length || none ? `<p><span>${label}</span>${chips(ids) || none}${more}</p>` : '';
-  const shownCallers = callers[id].filter(isShown), mapping = item.calls.filter(c => c.mapped).flatMap(c => c.to);
-  const reached = [...new Set(item.calls.filter(c => !c.mapped && !c.implements).flatMap(c => c.to))].filter(isShown);
+  const shownCallers = callers[id].filter(isShown), own = item.calls.filter(c => !c.inside), mapping = own.filter(c => c.mapped).flatMap(c => c.to);
+  const reached = [...new Set(own.filter(c => !c.mapped && !c.implements).flatMap(c => c.to))].filter(isShown);
   const noCaller = callers[id].length ? 'only Symfony or vendor' : 'no caller found';
   const possible = item.possible ? `<span class="unsure" title="These files use the same name, but they were not read or what they call is not clear.">maybe in ${item.possible} more file${item.possible > 1 ? 's' : ''}</span>` : '';
   const unclear = item.calls.filter(call => call.unclear).length;
@@ -634,14 +648,14 @@ function showInfo() {
   page.steps.hidden = back == null && next == null;
   page.back.hidden = back == null;
   page.forward.hidden = next == null;
-  page.back.innerHTML = back != null ? `<small>← Back to caller</small>${escapeHtml(node(back).name)}` : '';
-  page.forward.innerHTML = next != null ? `<small>Forward to callee →</small>${escapeHtml(node(next).name)}` : '';
+  page.back.innerHTML = back != null ? `<small>← Back to ${isMethodOf(id, back) ? 'class' : 'caller'}</small>${escapeHtml(node(back).name)}` : '';
+  page.forward.innerHTML = next != null ? `<small>Forward to ${isMethodOf(next, id) ? 'method' : 'callee'} →</small>${escapeHtml(node(next).name)}` : '';
 }
 
 /** The parameters, and beside each one what the caller passes. */
 function describeSignature(item, call) {
   if (item.kind == 'class' || item.kind == 'file') return '';
-  const passed = call && call.until ? call.args : null;
+  const passed = call && call.until && !call.inside ? call.args : null;
   const named = new Map((passed || []).map(text => text.match(/^(\w+):\s*(?!:)(.*)$/)).filter(Boolean).map(match => [match[1], match[2]]));
   const spread = passed?.some(text => text.startsWith('...'));
   const params = item.params.map((param, i) => {
