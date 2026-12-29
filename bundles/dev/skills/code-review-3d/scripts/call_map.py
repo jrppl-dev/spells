@@ -30,6 +30,7 @@ class CallMap:
         self.searched = set()
         self.entrances = set()
         self.starts = []
+        self.links, self.callers, self.unclear = defaultdict(list), defaultdict(set), set()
 
     def language_of(self, path):
         if path not in self.owners:

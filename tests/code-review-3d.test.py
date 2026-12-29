@@ -279,6 +279,17 @@ class BuiltPage(TemporaryFolder):
         return [self.data["nodes"][number]["name"] for number in numbers]
 
 
+class PageWithoutCode(BuiltPage):
+    def test_changes_without_php_or_python_are_shown(self):
+        self.git("init", "-q", "-b", "main")
+        self.write("notes.txt", "one\n")
+        self.commit_all()
+        self.git("switch", "-qc", "work")
+        self.write("notes.txt", "one\ntwo\n")
+        self.build()
+        self.assertTrue(self.nodes["notes.txt"]["changed"])
+
+
 @unittest.skipUnless(shutil.which("php") and PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
 class CallMap(BuiltPage):
     def setUp(self):
