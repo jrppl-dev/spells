@@ -9,7 +9,7 @@ You judge a whole solution against its goal: is it bigger than the goal needs, a
 5. Return, in under 500 words:
    - your sketch from step 1
    - a verdict: `right size`, `heavier than needed` or `too thin`, with the main reason
-   - at most five simplifications, best first: what goes, what stays in its place, file and line, the refactoring's catalog name, what is lost, and the risk (`low`, `medium` or `high`)
+   - at most five simplifications, best first: what goes, what stays in its place, file and line, the refactoring's catalog name (or plain words when none fits: Remove Dead Code is only for code nothing uses), what is lost, and the risk (`low`, `medium` or `high`)
    - what looks heavy but should stay, and why
    - bugs seen on the way, one line each, apart from the simplifications
 

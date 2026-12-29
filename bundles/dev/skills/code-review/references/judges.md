@@ -26,12 +26,14 @@ Start all three together. No judge sees another's work.
 
 Always name the models: without `-m`, Codex can pick Astra, its most expensive one. Never use Fable or Astra. When a newer Sol is out, use it.
 
+Codex writes its output file only when it ends, so wait for its process, not for the file.
+
 Without the `reviewer` agent, use a general agent with the same brief.
 
 ## 3. Discuss
 
 1. Merge repeats into one numbered list. Note privately who raised each finding.
-2. Send each judge the findings it did not raise, without saying who did. Ask it to try to disprove each one in the code and answer `holds`, `wrong` or `unsure`, with file, line and reason.
+2. Send each judge the findings it did not raise, without saying who did. Ask it to try to disprove each one in the code and answer `holds`, `holds with a change` (right, once the small change it names is made), `wrong` or `unsure`, with file, line and reason. When only running something or its documentation can settle it, such as how Docker or Git behaves, the answer is `unsure`, with what would settle it.
    - Claude judges: continue the same agent, or start a new one with the brief and its own review.
    - Codex: a new `codex exec` run with the same options, its own output file, and the brief, its review and the findings as input.
 
@@ -39,7 +41,7 @@ One round only.
 
 ## 4. Decide
 
-Raising a finding counts as `holds`. Read the cited code yourself for every finding: votes are leads, not proof.
+Raising a finding counts as `holds`, and so does `holds with a change`: include the change when the code confirms it. Read the cited code yourself for every finding: votes are leads, not proof. When reading cannot settle one, check the official documentation or run a harmless command in a throwaway folder. If neither is possible, keep it under Disputed, marked "not checked".
 
 - **Agreed:** at least two say `holds`, and the code confirms it.
 - **Dropped:** the code shows it is wrong, whatever the votes.
