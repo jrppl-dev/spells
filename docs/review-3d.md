@@ -30,6 +30,8 @@ A new class opens with all its code. Any other class shows the first line of eac
 
 <p><img src="img/review-3d-code.jpg" alt="Code view: one method, with its changed lines in green and its calls underlined" width="100%"></p>
 
+Drag to turn the view. To move it up, down, left or right, hold **Cmd** or **Alt** and drag or scroll. Dragging with the right or middle mouse button does the same.
+
 ## 3. See the whole picture
 
 **Map** shows who calls what.
