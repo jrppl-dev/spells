@@ -16,6 +16,7 @@ LOOKING = {"screen": str, "view": str, "method": str, "file": str, "first": int,
 TAB = 4
 LONGEST = 200_000
 OPEN_SECONDS = 10
+DESKTOP_SESSION = re.compile(r"local_[A-Za-z0-9-]{1,64}")
 
 
 def write_whole(file, text):
@@ -181,9 +182,16 @@ def read_looking(folder):
 
 
 def mark_agent(folder):
-    (folder / "agent").touch()
+    session = os.environ.get("CLAUDE_CODE_HOST_SESSION_ID", "")
+    write_whole(folder / "agent.session", session if DESKTOP_SESSION.fullmatch(session) else "")
+
+
+def read_desktop_session(folder):
+    """The Claude desktop session that used the page last. Empty in a terminal or in another agent."""
+    file = folder / "agent.session"
+    return file.read_text() if file.is_file() else ""
 
 
 def count_quiet_seconds(folder):
-    file = folder / "agent"
+    file = folder / "agent.session"
     return round(time.time() - file.stat().st_mtime) if file.is_file() else None

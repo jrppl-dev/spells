@@ -62,7 +62,7 @@ Talk about the code while you look at it. Claude knows what is on your screen, a
 
 <p><img src="img/review-3d-compare.jpg" alt="The current method on the left with old lines in red, the idea on the right with new lines in green" width="100%"></p>
 
-To speak instead of typing, open the session in the Claude desktop app and click **Talk to Claude**. The glowing hologram on the page reminds you how, and can open a new session. It cannot start the call by itself.
+To speak instead of typing, open the session in the Claude desktop app and click **Talk to Claude**. Click the glowing hologram on the page to jump to the session that opened it. It cannot start the call by itself.
 
 Other agents and scripts can show ideas too: see [the format](../bundles/dev/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
 

@@ -116,12 +116,22 @@ def choose_output(root, opened):
     return Path.home() / "code-maps" / f"{root.name}-{place}" / ("3d-" + re.sub(r"[^\w.-]+", "-", subject))
 
 
+def open_for_agent(options):
+    folder = find_page(options)
+    mark_agent(folder)
+    open_page(folder, not options.no_browser)
+
+
 def show_notes(options):
-    print(json.dumps(list_open_notes(Path(options.folder)), indent=1, ensure_ascii=False))
+    folder = find_page(options)
+    mark_agent(folder)
+    print(json.dumps(list_open_notes(folder), indent=1, ensure_ascii=False))
 
 
 def save_answer(options):
-    answer_note(Path(options.folder), options.id, options.text)
+    folder = find_page(options)
+    mark_agent(folder)
+    answer_note(folder, options.id, options.text)
     print("Saved. It shows on the page.")
 
 
@@ -173,7 +183,7 @@ def main():
     command.add_argument("--out", default="")
     command.set_defaults(run=build)
     commands.add_parser("install-phpstan", help="download PHPStan into this skill's own cache").set_defaults(run=install_phpstan)
-    for name, run, explain in (("open", lambda o: open_page(Path(o.folder), not o.no_browser), "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
+    for name, run, explain in (("open", open_for_agent, "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
                                ("notes", show_notes, "print the open notes"), ("look", look, "print what the reader has on the screen"),
                                ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE"),
                                ("hide", hide, "remove an idea")):

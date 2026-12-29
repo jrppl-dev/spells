@@ -1,6 +1,7 @@
 """Run with: python3 -I tests/code-review-3d.test.py. The call map tests need PHP and `review.py install-phpstan`."""
 import http.client
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -208,6 +209,12 @@ class Server(TemporaryFolder):
         ideas.show_idea(self.root, self.root, {"title": "a"})
         self.assertEqual(json.loads(self.ask("GET", f"/{self.base}notes")[1])["ideas"][0]["title"], "a")
         self.assertEqual(self.ask("PUT", f"/{self.base}looking", "[]")[0], 400)
+
+    def test_the_page_links_only_to_a_claude_desktop_session(self):
+        for given, linked in (("local_0a1b-2c", "local_0a1b-2c"), ("", ""), ("local_a&q=x", ""), ("0a1b-2c", "")):
+            with self.subTest(given), mock.patch.dict(os.environ, {"CLAUDE_CODE_HOST_SESSION_ID": given}):
+                ideas.mark_agent(self.root)
+                self.assertEqual(json.loads(self.ask("GET", f"/{self.base}notes")[1])["session"], linked)
 
     def test_a_page_from_an_older_version_is_not_used(self):
         with mock.patch.object(server, "VERSION", "newer"):
