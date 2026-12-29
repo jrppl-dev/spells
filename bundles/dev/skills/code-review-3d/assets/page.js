@@ -11,6 +11,9 @@ const TUNNEL_PAD = 56;      // empty band above each tunnel title, so the frame 
 const MAP_ROWS = 40, MAP_MOST = 60;
 const TILT = { code: [-9, 24], map: [-8, 14], tunnel: [0, 0], ideas: [-7, 11] };
 const CHAR = measureCharacter();
+/** How each language writes a parameter's name, an argument with a name, a parameter that takes all the rest, and an unpacked list. */
+const PHP = { name: /\$(\w+)/, named: /^(\w+):\s*(?!:)(.*)$/, rest: /\.\.\.\$/, spread: /^\.\.\./ };
+const PYTHON = { name: /^\**(\w+)/, named: /^(\w+)=(?!=)(.*)$/, rest: /^\*(?!\*)/, spread: /^\*/ };
 
 let review;                 // what the skill found: files, folders, nodes
 let callers;                // node -> the nodes that call it
@@ -37,6 +40,7 @@ const callTo = (from, to) => {
   return found.find(call => !call.inside) || found[0];
 };
 const isMethodOf = (id, owner) => node(owner).methods.includes(id);
+const nameHolder = id => node(id).kind == 'module' ? 'file' : 'class';
 
 function indexCallers() {
   callers = review.nodes.map(() => []);
@@ -48,7 +52,7 @@ function measure(item) {
   item.width = Math.max(item.name.length * 14.4 + item.file.length * 9.6 + 70, longest * CHAR + 100);
 }
 
-/** The shortest chain from where Symfony takes the request to this method, or the method alone when none is known. */
+/** The shortest chain from where the framework takes the request to this method, or the method alone when none is known. */
 function routeTo(id) {
   const next = new Map([[id, null]]), queue = [id];
   while (queue.length) {
@@ -162,7 +166,7 @@ function showHeader() {
   page.files.hidden = inScene;
   for (const id of ['scene', 'views', 'library']) page[id].hidden = !inScene;
   if (view == 'ideas') page.library.hidden = true;
-  page.library.textContent = withLibrary ? 'Hide Symfony and vendor' : 'Show Symfony and vendor';
+  page.library.textContent = (withLibrary ? 'Hide ' : 'Show ') + review.libraries;
   page.library.setAttribute('aria-pressed', withLibrary);
 }
 
@@ -642,7 +646,7 @@ function showInfo() {
   const describeGroup = (label, ids, none, more = '') => ids.length || none ? `<p><span>${label}</span>${chips(ids) || none}${more}</p>` : '';
   const shownCallers = callers[id].filter(isShown), own = item.calls.filter(c => !c.inside), mapping = own.filter(c => c.mapped).flatMap(c => c.to);
   const reached = [...new Set(own.filter(c => !c.mapped && !c.implements).flatMap(c => c.to))].filter(isShown);
-  const noCaller = callers[id].length ? 'only Symfony or vendor' : 'no caller found';
+  const noCaller = callers[id].length ? 'only ' + review.libraries : 'no caller found';
   const possible = item.possible ? `<span class="unsure" title="These files use the same name, but they were not read or what they call is not clear.">maybe in ${item.possible} more file${item.possible > 1 ? 's' : ''}</span>` : '';
   const unclear = item.calls.filter(call => call.unclear).length;
 
@@ -650,12 +654,12 @@ function showInfo() {
     <span class="dim">${escapeHtml(item.file)}</span>${at ? '<button id="close-call">Close this call</button>' : ''}${item.lines.some(line => line.no) ? '<button id="add-note">Add note</button>' : ''}
     <div id="signature">${describeSignature(item, call)}</div>
     ${item.startedBy.length ? `<p><span>Started by</span><span class="type">${escapeHtml(item.startedBy.join(', '))}</span></p>` : ''}
-    ${describeGroup('Methods', item.methods)}
-    ${describeGroup(item.kind == 'class' ? 'Used by' : 'Called by', shownCallers, noCaller, possible)}
+    ${describeGroup(item.kind == 'module' ? 'Contains' : 'Methods', item.methods)}
+    ${describeGroup(item.kind == 'class' ? 'Used by' : 'Called by', shownCallers, item.kind == 'module' ? '' : noCaller, possible)}
     ${describeGroup('Mapped to', [...new Set(mapping)].filter(isShown))}
     ${describeGroup('Implemented by', item.implementations)}
     ${describeGroup('Calls', reached)}
-    ${describeGroup('Class', item.class != null ? [item.class] : [])}
+    ${item.holder != null ? describeGroup(node(item.holder).kind == 'module' ? 'File' : 'Class', [item.holder]) : ''}
     ${unclear ? `<p><span>Not sure</span>${unclear} call${unclear > 1 ? 's' : ''}, underlined with dots</p>` : ''}
     ${item.lines.length ? '' : '<p>There is no code to show here: it is built in, generated or too far away. These are its names and types.</p>'}`;
 
@@ -663,19 +667,21 @@ function showInfo() {
   page.steps.hidden = back == null && next == null;
   page.back.hidden = back == null;
   page.forward.hidden = next == null;
-  page.back.innerHTML = back != null ? `<small>← Back to ${isMethodOf(id, back) ? 'class' : 'caller'}</small>${escapeHtml(node(back).name)}` : '';
-  page.forward.innerHTML = next != null ? `<small>Forward to ${isMethodOf(next, id) ? 'method' : 'callee'} →</small>${escapeHtml(node(next).name)}` : '';
+  page.back.innerHTML = back != null ? `<small>← Back to ${isMethodOf(id, back) ? nameHolder(back) : 'caller'}</small>${escapeHtml(node(back).name)}` : '';
+  page.forward.innerHTML = next != null ? `<small>Forward to ${isMethodOf(next, id) ? node(next).kind : 'callee'} →</small>${escapeHtml(node(next).name)}` : '';
 }
 
 /** The parameters, and beside each one what the caller passes. */
 function describeSignature(item, call) {
-  if (item.kind == 'class' || item.kind == 'file') return '';
-  const passed = call && call.until && !call.inside ? call.args : null;
-  const named = new Map((passed || []).map(text => text.match(/^(\w+):\s*(?!:)(.*)$/)).filter(Boolean).map(match => [match[1], match[2]]));
-  const spread = passed?.some(text => text.startsWith('...'));
+  if (['class', 'module', 'file'].includes(item.kind)) return '';
+  const passed = call && call.until && !call.inside && !call.named ? call.args : null;
+  const writes = item.language == 'python' ? PYTHON : PHP;
+  const named = new Map((passed || []).map(text => text.match(writes.named)).filter(Boolean).map(match => [match[1], match[2]]));
+  const inOrder = (passed || []).filter(text => !writes.named.test(text) && !writes.spread.test(text));
+  const spread = passed?.some(text => writes.spread.test(text));
   const params = item.params.map((param, i) => {
-    const name = param.match(/\$(\w+)/)?.[1], text = passed?.[i];
-    const given = named.has(name) ? named.get(name) : text && !/^\w+:\s*(?!:)/.test(text) ? param.includes('...$') ? passed.slice(i).join(', ') : text : spread ? '...' : 'default';
+    const name = param.match(writes.name)?.[1], text = inOrder[i];
+    const given = named.has(name) ? named.get(name) : text ? writes.rest.test(param) ? inOrder.slice(i).join(', ') : text : spread ? '...' : 'default';
     return `<span class="type">${escapeHtml(param)}</span>${passed ? ` <span class="given">← ${escapeHtml(given)}</span>` : ''}`;
   });
   return (params.join(', ') || 'no arguments') + (item.returns ? ` <span class="dim">returns</span> <span class="type">${escapeHtml(item.returns)}</span>` : '');
