@@ -1,8 +1,5 @@
 # The hooks run on the Python that ships with macOS.
 target-version = "py39"
 
-[per-file-target-version]
-"bundles/dev/skills/notify-msteams-pr-ready/**" = "py311" # Its SKILL.md asks for it.
-
 [lint]
 extend-ignore = ["I001"] # Import order is style, not a fault.

@@ -8,6 +8,7 @@
 bundles/
 ├── base/                 spells-base
 │   ├── instructions.md   the shared rules
+│   ├── style.md          the default writing style, which people can replace
 │   ├── skills/           one folder per skill
 │   ├── agents/           Claude Code agents
 │   ├── hooks/            loads the rules, runs the secrets guard
@@ -17,7 +18,6 @@ bundles/
 ├── design/               spells-design
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures
-plugins/                  side panels for Claude Code, not installed
 skills/in-progress/       unfinished skills, never installed
 tests/
 ```

@@ -1,9 +1,11 @@
 """Run with: python3 -I tests/bundles.test.py"""
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -41,6 +43,28 @@ class ProtectSecrets(unittest.TestCase):
         patch = "*** Begin Patch\n*** Update File: {}\n@@\n+Copy it to .env\n*** End Patch"
         self.assertTrue(denied("apply_patch", command=patch.format("app/.env")))
         self.assertFalse(denied("apply_patch", command=patch.format("README.md")))
+
+
+class SharedRules(unittest.TestCase):
+    def load(self, home):
+        run = subprocess.run([sys.executable, "-I", str(ROOT / "bundles/base/hooks/instructions.py"), "SessionStart"],
+                             text=True, capture_output=True, check=True, env={**os.environ, "HOME": home})
+        output = json.loads(run.stdout)
+        return output["hookSpecificOutput"]["additionalContext"], output.get("systemMessage", "")
+
+    def test_own_style_replaces_only_the_default_style(self):
+        rules = (ROOT / "bundles/base/instructions.md").read_text(encoding="utf-8")
+        default = (ROOT / "bundles/base/style.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as home:
+            self.assertEqual(self.load(home), (f"{rules}\n{default}", ""))
+            own = pathlib.Path(home) / ".config/spells/style.md"
+            own.parent.mkdir(parents=True)
+            own.write_text("Rhyme, até ao fim.", encoding="utf-8")
+            self.assertEqual(self.load(home), (f"{rules}\nRhyme, até ao fim.", ""))
+            own.write_bytes(b"\xff")
+            text, warning = self.load(home)
+            self.assertEqual(text, f"{rules}\n{default}")
+            self.assertIn("could not read", warning)
 
 
 class Catalogs(unittest.TestCase):
