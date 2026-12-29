@@ -16,7 +16,9 @@ Labels used in the core files:
 - [PoEAA]: Martin Fowler, Patterns of Enterprise Application Architecture, 2002; pattern summaries at martinfowler.com/eaaCatalog.
 - [PragProg]: Hunt and Thomas, The Pragmatic Programmer, 20th anniversary ed.; DRY excerpt at media.pragprog.com/titles/tpp20/dry.pdf and tips at pragprog.com/tips.
 - [Feathers]: Michael Feathers, Working Effectively with Legacy Code, 2004, ch. 13; characterization testing at michaelfeathers.silvrback.com/characterization-testing.
-- [CleanCode]: Robert C. Martin, Clean Code, 2008, ch. 1 "The Boy Scout Rule" (table of contents); rule text in 97 Things Every Programmer Should Know, item 8.
+- [CleanCode]: Robert C. Martin, Clean Code, 2008, ch. 1 "The Boy Scout Rule" (table of contents); rule text in 97 Things Every Programmer Should Know, item 8. Ch. 4 "Comments" (1st ed.; it is ch. 5 in the 2nd ed., 2025): "Comments are always failures" is on p. 54, read as quoted in [AvC], where Martin answers it; the chapter's opening was read in O'Reilly's preview.
+- [KP78]: Brian W. Kernighan and P. J. Plauger, The Elements of Programming Style, 2nd ed., 1978, p. 144. Quoted as Clean Code ch. 4 prints it, with the page from its footnote; wording also checked in the rule list at miketaylor.org.uk/tmp/eops-rules.html, not in the book.
+- [CodeComplete]: Steve McConnell, Code Complete, 2nd ed., 2004, ch. 32 "Self-Documenting Code", Key Points (O'Reilly preview, oreilly.com/library/view/code-complete-2nd/0735619670/ch32s08.html).
 - [Bloch, partial]: Joshua Bloch, Effective Java, Items 1 (static factory methods) and 2 (builder for many parameters). Read through a Dr. Dobb's article built on the book, not the book.
 
 ## Authors' own articles
