@@ -167,6 +167,25 @@ class Ideas(TemporaryFolder):
                 self.show(**idea)
         self.assertEqual(ideas.read_board(self.root)["ideas"], [])
 
+    def test_points_at_a_line_or_a_range_and_clears_it(self):
+        for given, first, last in (("src/Post.php:3-5", 3, 5), ("src/Post.php:4", 4, 4), ("src/Post.php", 1, 1)):
+            with self.subTest(given):
+                stamp = ideas.go_to(self.root, self.root, given)
+                self.assertEqual(ideas.read_board(self.root)["place"], {"file": "src/Post.php", "line": first, "last": last, "stamp": stamp})
+        for wrong in ("src/Post.php:5-3", "src/Post.php:0-3", "../x.php:1-2"):
+            with self.subTest(wrong), self.assertRaises(ReviewError):
+                ideas.go_to(self.root, self.root, wrong)
+        ideas.clear_place(self.root)
+        self.assertIsNone(ideas.read_board(self.root)["place"])
+
+    def test_tells_what_the_page_did_with_the_place(self):
+        stamp = ideas.go_to(self.root, self.root, "src/Post.php:3-5")
+        with mock.patch.object(ideas, "ANSWER_SECONDS", 0.2):
+            ideas.save_looking(self.root, {"arrived": stamp - 1, "arrival": "shown"})
+            self.assertIsNone(ideas.wait_for_arrival(self.root, stamp))
+            ideas.save_looking(self.root, {"arrived": stamp, "arrival": "waiting"})
+            self.assertEqual(ideas.wait_for_arrival(self.root, stamp), "waiting")
+
     def test_ideas_sent_at_the_same_time_are_all_kept(self):
         threads = [threading.Thread(target=self.show, kwargs={"title": str(number)}) for number in range(12)]
         for thread in threads:

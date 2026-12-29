@@ -350,6 +350,7 @@ function build() {
   if (view != 'map') for (const id in blocks) if (!before[id]) blocks[id].element.classList.add('arriving');
   markSelected();
   markNotes();
+  markHighlight();
 }
 
 function markSelected() {
@@ -650,6 +651,7 @@ function pressKey(key) {
     case 'Backspace': case '[': goBack(); break;
     case ']': goForward(); break;
     case 'n': addNote(); break;
+    case 'Escape': clearHighlight(); break;
     default: return false;
   }
   return true;

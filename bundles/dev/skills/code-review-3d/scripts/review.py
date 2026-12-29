@@ -19,7 +19,7 @@ from changes import (
     list_changes,
     read_text,
 )
-from ideas import go_to, hide_idea, mark_agent, read_board, read_looking, show_idea, write_whole
+from ideas import clear_place, go_to, hide_idea, mark_agent, read_board, read_looking, show_idea, wait_for_arrival, write_whole
 from notes import answer_note, list_open_notes
 from page_data import build_page_data
 from php_code import Php
@@ -151,9 +151,24 @@ def show(options):
 
 def go(options):
     folder = find_page(options)
-    go_to(folder, Path(find_root(options.project)), options.place)
+    stamp = go_to(folder, Path(find_root(options.project)), options.place)
     mark_agent(folder)
-    print("The page moves there if it holds that code.")
+    arrival = wait_for_arrival(folder, stamp)
+    if arrival == "missing":
+        raise ReviewError("The page does not hold that code. It did not move.")
+    if arrival == "waiting":
+        print("The reader is writing a note. The page goes there when they finish.")
+    elif arrival == "shown":
+        print("The page shows those lines, highlighted.")
+    elif read_looking(folder)["page_open"]:
+        print("The page did not answer yet. Its window may be hidden; it goes there when the reader looks at it.")
+    else:
+        raise ReviewError("No open page answered. Run open, then go again.")
+
+
+def clear(options):
+    clear_place(find_page(options))
+    print("Nothing is highlighted now.")
 
 
 def hide(options):
@@ -184,7 +199,8 @@ def main():
         command.set_defaults(run=install, tool=tool)
     for name, run, explain in (("open", open_for_agent, "show the page"), ("serve", lambda o: serve(Path(o.folder)), "keep the page running; open starts this by itself"),
                                ("notes", show_notes, "print the open notes"), ("look", look, "print what the reader has on the screen"),
-                               ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE"),
+                               ("show", show, "show an idea, given as JSON on standard input"), ("go", go, "move the page to FILE:LINE or FILE:FROM-TO and highlight those lines"),
+                               ("clear", clear, "remove the highlight"),
                                ("hide", hide, "remove an idea")):
         command = commands.add_parser(name, help=explain)
         command.add_argument("folder")
@@ -193,7 +209,7 @@ def main():
         if name in ("show", "go"):
             command.add_argument("--project", default=".")
         if name == "go":
-            command.add_argument("place", metavar="FILE:LINE")
+            command.add_argument("place", metavar="FILE:LINE or FILE:FROM-TO")
         if name == "hide":
             command.add_argument("id", type=int)
         command.set_defaults(run=run)

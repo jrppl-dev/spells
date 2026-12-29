@@ -40,7 +40,9 @@ function receiveIdeas(news) {
   page.orb.classList.toggle('here', news.quiet != null && news.quiet < HERE_SECONDS);
   page['orb-label'].textContent = news.quiet != null && news.quiet < HERE_SECONDS ? 'Claude is here' : 'Talk';
   linkSession(news.session);
-  const isNew = latest.stamp > newestIdea && !firstNews, moved = news.place && news.place.stamp > newestPlace && !firstNews;
+  const isNew = latest.stamp > newestIdea && !firstNews, isFirst = firstNews;
+  if (news.place && news.place.stamp > newestPlace && (!firstNews || isRecent(news.place))) waitingPlace = news.place;
+  if (!news.place && (highlight || waitingPlace)) clearHighlight();
   ideas = news.ideas;
   newestIdea = Math.max(newestIdea, latest.stamp);
   newestPlace = Math.max(newestPlace, news.place ? news.place.stamp : 0);
@@ -52,9 +54,13 @@ function receiveIdeas(news) {
     }
     showIdeasButton();
   }
-  if (isNew && editing) page.orb.classList.add('news');
-  else if (isNew) showIdea(latest.id);
-  else if (moved && !editing) goTo(news.place.file, news.place.line);
+  if (isNew && isWriting()) page.orb.classList.add('news');
+  else if (isNew) {
+    if (editing) endEditing();
+    if (waitingPlace && waitingPlace.stamp < latest.stamp) waitingPlace = null;
+    showIdea(latest.id);
+  }
+  if (!isFirst) followPlace();
 }
 
 // ---------- Panes ----------
@@ -196,23 +202,27 @@ function showIdeaInfo() {
 
 // ---------- From an idea to the code, and back ----------
 
-/** Opens the smallest block of code that holds this line. False when the page does not have it. */
-function goTo(file, line) {
-  let best = -1;
+/** The block that holds most of these lines, and the smallest of those. -1 when the page does not have them. */
+function findCode(file, first, last = first) {
+  let best = -1, most = 0;
   review.nodes.forEach((item, id) => {
-    if (item.file == file && item.lines.some(other => other.no == line) && (best < 0 || item.lines.length < node(best).lines.length)) best = id;
+    const held = item.file == file ? item.lines.filter(line => line.no >= first && line.no <= last).length : 0;
+    if (held > most || held && held == most && item.lines.length < node(best).lines.length) { best = id; most = held; }
   });
-  if (best < 0) return false;
-  leaveIdeas(); land(best); screen = 'scene';
+  return best;
+}
+
+function showCode(id) {
+  leaveIdeas(); land(id); screen = 'scene';
   showHeader(); build(); showInfo(); focus(true);
-  return true;
 }
 
 function openPlace(target) {
   const title = target.closest('[data-place]');
   if (!title) return;
   const [, file, line] = title.dataset.place.match(/^(.*):(\d+)$/);
-  goTo(file, +line);
+  const id = findCode(file, +line);
+  if (id >= 0) showCode(id);
 }
 
 /** Tells the agent what is on the screen, so "this method" means something in the talk. */
@@ -224,7 +234,7 @@ function describePlace() {
 }
 
 async function tellPlace() {
-  const place = JSON.stringify(describePlace());
+  const place = JSON.stringify({ ...describePlace(), ...arrival });
   if (place == told || document.hidden) return;
   if ((await fetch('looking', { method: 'PUT', body: place })).ok) told = place;
 }
