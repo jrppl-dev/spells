@@ -158,7 +158,7 @@ function showFiles() {
   page.compared.textContent = review.compared && !review.opened.length ? `Compared: ${review.compared}` : '';
 }
 
-function showHeader() {
+function showHeader(travelling) {
   const inScene = screen == 'scene';
   showIdeasButton();
   const place = inScene ? node(current()).file.split('/').slice(0, -1).join('/') : folder;
@@ -174,6 +174,7 @@ function showHeader() {
   if (view == 'ideas') page.library.hidden = true;
   page.library.textContent = (withLibrary ? 'Hide ' : 'Show ') + review.libraries;
   page.library.setAttribute('aria-pressed', withLibrary);
+  saveVisit(travelling);
 }
 
 function openFile(file) {
@@ -504,7 +505,7 @@ function travel(factor) {
   aim.x += there.x - here.x; aim.y += there.y - here.y; aim.s *= there.s / here.s; aim.z = z;
   const measureDistance = i => Math.abs(blocks[path[i]].z - z);
   const nearest = path.reduce((best, _, i) => measureDistance(i) < measureDistance(best) ? i : best, 0);
-  if (nearest != at) { at = nearest; markSelected(); showInfo(); showHeader(); }
+  if (nearest != at) { at = nearest; markSelected(); showInfo(); showHeader(true); }
   requestMove();
   return true;
 }
@@ -554,7 +555,7 @@ let dragged = 0, pressed = null, lastScale = 1;
 const pointOf = event => { const box = stage.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
 
 stage.addEventListener('pointerdown', event => {
-  if (event.target.closest('#tools, #steps')) return;
+  if (event.target.closest('#tools, #steps') || event.button > 2) return;
   pointers.set(event.pointerId, pointOf(event));
   if (pointers.size == 1) { dragged = 0; pressed = event.target; }
 });
