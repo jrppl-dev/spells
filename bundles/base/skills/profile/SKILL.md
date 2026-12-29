@@ -3,6 +3,7 @@ name: profile
 description: Show, switch, lock or unlock the profile (account) that Claude Code or Codex uses, such as "work". Locking makes a folder always start with one profile.
 argument-hint: "[<name> | lock <name> [folder] | unlock [folder]]"
 disable-model-invocation: true
+allowed-tools: mcp__spells-base__switch_profile
 ---
 
 # Profile
@@ -16,7 +17,7 @@ A profile is one account with its own sign-in, settings, plugins and chat histor
 
 Names use only lowercase letters, digits and `-`. Refuse anything else, because the name goes into shell commands.
 
-An app picks its profile when it starts, so none of this changes the session that is open now.
+An app picks its profile when it starts, so switching opens a new session.
 
 ## No argument: show
 
@@ -24,7 +25,7 @@ List the folder names only. Say which profile this session uses, from `CLAUDE_CO
 
 ## `<name>`: switch
 
-Use the `handoff` skill with `profile <name>`. It saves a note and gives the command that continues the work in the new profile. With nothing to carry on, skip the note and give the same command without `"resume <slug>"`.
+Go straight to the `handoff` skill with `profile <name>`, without checking anything first. It saves a note and continues the work in the new profile. Skip the note, and switch without a slug, only in a session that has neither done nor resumed any work.
 
 ## `lock <name> [folder]`: always start there
 

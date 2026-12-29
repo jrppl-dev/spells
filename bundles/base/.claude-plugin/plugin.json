@@ -15,5 +15,5 @@
     "handoff",
     "statusline"
   ],
-  "hooks": "./statusline/hooks.json"
+  "hooks": "./hooks/modules.json"
 }
