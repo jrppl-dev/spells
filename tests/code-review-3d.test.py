@@ -24,6 +24,7 @@ import review
 import server
 from changes import ReviewError, find_base, is_private, list_changes
 
+PHPSTAN = review.locate_phpstan(SCRIPTS.parents[4])
 NOTE = {"file": "src/A.php", "line": 3, "method": "A::b", "original": "x", "note": "why?", "code": ""}
 
 
@@ -233,19 +234,28 @@ class PagesFolder(TemporaryFolder):
 
     def test_pages_stay_in_the_project_and_out_of_git(self):
         root = self.root.resolve()
-        page = review.choose_output(root, ["src/Book.php"])
+        page = review.create_own_folder(root) / review.name_page(root, ["src/Book.php"])
         self.assertEqual(page, root / ".code-maps/3d-Book")
         self.write(".code-maps/3d-Book/data.json", "{}")
         self.assertEqual(review.git(root, "status", "--short", "--untracked-files=all"), "")
 
-    def test_pages_that_came_with_the_project_are_refused(self):
-        self.write(".code-maps/3d-Book/notes.json", "[]")
-        self.git("add", ".code-maps")
-        with self.assertRaisesRegex(review.ReviewError, "in Git"):
-            review.choose_output(self.root, ["src/Book.php"])
+    def test_a_folder_that_came_with_the_project_is_refused(self):
+        for name in (".code-maps", ".Code-Maps"):
+            with self.subTest(name):
+                self.write(f"{name}/3d-Book/notes.json", "[]")
+                self.git("add", name)
+                with self.assertRaisesRegex(review.ReviewError, "in Git"):
+                    review.create_own_folder(self.root)
+                self.git("rm", "-rqf", name)
+
+    def test_a_changed_phpstan_is_not_used(self):
+        phpstan = review.locate_phpstan(self.root)
+        self.assertFalse(review.is_genuine_phpstan(phpstan))
+        self.write(phpstan.relative_to(self.root), "<?php evil();")
+        self.assertFalse(review.is_genuine_phpstan(phpstan))
 
 
-@unittest.skipUnless(shutil.which("php") and review.PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
+@unittest.skipUnless(shutil.which("php") and PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
 class CallMap(TemporaryFolder):
     def build(self, *files):
         command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root)]
@@ -264,6 +274,8 @@ class CallMap(TemporaryFolder):
     def setUp(self):
         super().setUp()
         self.git("init", "-q", "-b", "main")
+        own_folder = review.create_own_folder(self.root)
+        (own_folder / "phpstan").symlink_to(PHPSTAN.parent)
         self.write("composer.json", '{"require": {"php": ">=8.1"}}')
         self.write("src/Book.php", """<?php
 namespace App;
@@ -349,7 +361,7 @@ class Service
         self.assertEqual(text[call["from"] * 2:call["until"] * 2].decode("utf-16-le"), "pages")
 
     def test_the_file_limit_also_holds_for_the_last_step(self):
-        found = call_map.CallMap(self.root, "php", review.PHPSTAN, self.root / "cache")
+        found = call_map.CallMap(self.root, "php", PHPSTAN, self.root / "cache")
         with mock.patch.object(call_map, "MOST_FILES", 1):
             found.explore(["src/Service.php"], lambda code: code.list_symbols(["src/Service.php"]))
         self.assertEqual(found.read, {"src/Service.php"})
@@ -359,7 +371,7 @@ class Service
         for name in ("A", "B"):     # their own pages() makes a call to that name say nothing
             self.write(f"src/{name}.php", f"<?php\nnamespace App;\nclass {name}\n{{\n    public function pages(): int {{ return 2; }}\n    public function go(): int {{ return $this->pages(); }}\n}}\n")
         self.write("src/Reader.php", "<?php\nnamespace App;\nclass Reader\n{\n    public function go(Service $service): void { $service->find()->length(); }\n}\n")
-        found = call_map.CallMap(self.root, "php", review.PHPSTAN, self.root / "cache")
+        found = call_map.CallMap(self.root, "php", PHPSTAN, self.root / "cache")
         with mock.patch.object(call_map, "MOST_DIRECT_CALLER_FILES", 2), mock.patch.object(call_map, "LEVELS", 1):
             found.explore(["src/Book.php"], lambda code: code.list_symbols(["src/Book.php"]))
         self.assertTrue({"src/Reader.php", "src/Service.php"} <= found.read)

@@ -72,8 +72,8 @@ Other agents and scripts can show ideas too: see [the format](../bundles/dev/ski
 
 - **PHP only**, for now. Other changed files show their changed lines, without calls.
 - **PHP must be on your computer**, not only in Docker.
-- The first time, it asks to download PHPStan, the tool that finds the calls. It goes in its own folder.
+- The first time in each project or worktree, it asks to download PHPStan (32 MB), the tool that finds the calls. That first review is slower.
 - Your code does not change and does not run. It changes only when you ask, in a note or in the talk.
-- The page and your notes stay in your project, in `.code-maps/`, which Git ignores. The page holds your source code, so do not share it.
+- Everything stays in your project, in `.code-maps/`, which Git ignores: the page, your notes and PHPStan. Delete the folder to remove it all. The page holds your source code, so do not share it.
 - A call with a **dotted line** is one it is not sure about.
 - Calls made from Twig templates or configuration files are not found.
