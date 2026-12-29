@@ -6,10 +6,15 @@ const escapeHtml = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&l
 const stage = page.stage, world = page.world;
 
 const TITLE = 44, ROW = 30, GUTTER = 70, PERSPECTIVE = 1400;
+const HINTS = {
+  code: 'Scroll: move through the code. Cmd or Alt and scroll: zoom. Drag: rotate.',
+  other: 'Scroll: zoom. Drag: rotate. Cmd or Alt and drag: move.',
+};
+const READABLE = { code: .7, other: .55 };
 const TUNNEL_STEP = 420;
 const TUNNEL_PAD = 56;      // empty band above each tunnel title, so the frame in front never hides it
 const MAP_ROWS = 40, MAP_MOST = 60;
-const TILT = { code: [-9, 24], map: [-8, 14], tunnel: [0, 0], ideas: [-7, 11] };
+const TILT = { code: [0, 0], map: [-8, 14], tunnel: [0, 0], ideas: [-7, 11] };
 const CHAR = measureCharacter();
 /** How each language writes a parameter's name, an argument with a name, a parameter that takes all the rest, and an unpacked list. */
 const PHP = { name: /\$(\w+)/, named: /^(\w+):\s*(?!:)(.*)$/, rest: /\.\.\.\$/, spread: /^\.\.\./ };
@@ -165,6 +170,7 @@ function showHeader() {
   page.totals.innerHTML = inScene ? '' : describeCounts(filesIn(folder));
   page.files.hidden = inScene;
   for (const id of ['scene', 'views', 'library']) page[id].hidden = !inScene;
+  page.gestures.textContent = HINTS[view] || HINTS.other;
   if (view == 'ideas') page.library.hidden = true;
   page.library.textContent = (withLibrary ? 'Hide ' : 'Show ') + review.libraries;
   page.library.setAttribute('aria-pressed', withLibrary);
@@ -426,13 +432,16 @@ function move() {
 const requestMove = () => { frameRequest ||= requestAnimationFrame(move); };
 const moveNow = () => { Object.assign(camera, aim); requestMove(); };
 
+/** From the middle of the view to where the first line stands. In Code view that is below the buttons for the caller and the callee. */
+const findTopMargin = () => view == 'code' ? stage.clientHeight / 2 - 64 : stage.clientHeight * .46;
+
 /** Where the eye stands to read one block. A long block is shown from its top, a long class from its own first line. */
 function frameBlock(id) {
   const block = blocks[id], width = stage.clientWidth, height = stage.clientHeight;
   let s = Math.min(width * .7 / block.width, height * .7 / block.height, 1.25);
-  const readable = Math.min(.55, width * .95 / node(id).width);
+  const readable = Math.min(READABLE[view] || READABLE.other, width * .95 / node(id).width);
   let y = block.y + block.height / 2;
-  if (s < readable) { s = readable; y = block.y + (view != 'tunnel' && !block.cut ? Math.max(0, node(id).top - 1) * ROW : 0) + height * .46 / s; }
+  if (s < readable) { s = readable; y = block.y + (view != 'tunnel' && !block.cut ? Math.max(0, node(id).top - 1) * ROW : 0) + findTopMargin() / s; }
   return { x: block.x + Math.min(block.width / 2, width * .48 / s), y, z: block.z, s };
 }
 
@@ -443,7 +452,7 @@ function focus(jump) {
     const block = blocks[current()], x0 = Math.min(block.x, caller.x), x1 = Math.max(block.x + block.width, caller.x + caller.width * .8);
     const y0 = block.y, y1 = caller.y + caller.height;
     const s = Math.min(stage.clientWidth * .86 / (x1 - x0), stage.clientHeight * .72 / (y1 - y0), 1.05);
-    if (s > .45) Object.assign(target, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (block.z + caller.z) / 2, s });
+    if (s > .6) Object.assign(target, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (block.z + caller.z) / 2, s });
   }
   Object.assign(aim, target);
   [aim.rx, aim.ry] = TILT[view];
@@ -514,6 +523,22 @@ function moveAim(x, y) {
 }
 const pan = (dx, dy) => { moveAim(-dx / aim.s, -dy / aim.s); moveNow(); };
 
+/** Moves through the code as an editor does, and stops where the code ends. */
+function scrollCode(dx, dy, smooth) {
+  const all = Object.values(blocks);
+  moveAim(dx / aim.s, dy / aim.s);
+  aim.x = Math.max(Math.min(...all.map(block => block.x)), Math.min(Math.max(...all.map(block => block.x + block.width)), aim.x));
+  aim.y = Math.max(Math.min(...all.map(block => block.y)), Math.min(Math.max(...all.map(block => block.y + block.height)), aim.y));
+  smooth ? requestMove() : moveNow();
+}
+
+/** Goes to the first or the last lines of the selected code. */
+function goToEdge(edge) {
+  const block = blocks[current()], half = findTopMargin() / aim.s;
+  aim.y = edge == 'top' ? block.y + half : Math.max(block.y + half, block.y + block.height - half);
+  requestMove();
+}
+
 function turn(dx, dy) {
   aim.ry = Math.max(-85, Math.min(85, aim.ry + dx * .25));
   aim.rx = Math.max(-75, Math.min(75, aim.rx - dy * .25));
@@ -579,8 +604,10 @@ function click(target) {
 stage.addEventListener('contextmenu', event => event.preventDefault());
 stage.addEventListener('wheel', event => {
   event.preventDefault();
-  if (holdsMoveKey(event)) return pan(-event.deltaX, -event.deltaY);
-  const amount = Math.max(-120, Math.min(120, event.deltaY * (event.deltaMode == 1 ? 16 : 1)));
+  const unit = event.deltaMode == 1 ? 16 : 1, dx = event.deltaX * unit, dy = event.deltaY * unit;
+  if (view == 'code' && !holdsMoveKey(event) && !event.ctrlKey) return scrollCode(dx, dy, Math.abs(dy) >= 50);
+  if (view != 'code' && holdsMoveKey(event)) return pan(-dx, -dy);
+  const amount = Math.max(-120, Math.min(120, dy || dx));
   zoom(Math.exp(-amount * (event.ctrlKey ? .01 : .0022)), ...pointOf(event));
 }, { passive: false });
 stage.addEventListener('gesturestart', event => { event.preventDefault(); lastScale = 1; });
@@ -590,8 +617,26 @@ stage.addEventListener('gesturechange', event => {
 });
 
 const zoomMiddle = factor => zoom(factor, stage.clientWidth / 2, stage.clientHeight / 2);
+/** The keys that move through the code, as in an editor. False for any other key. */
+function pressReadingKey(key) {
+  const row = ROW * aim.s, screenful = stage.clientHeight * .85;
+  switch (key) {
+    case 'ArrowUp': scrollCode(0, -row * 2, true); break;
+    case 'ArrowDown': scrollCode(0, row * 2, true); break;
+    case 'ArrowLeft': scrollCode(-row * 3, 0, true); break;
+    case 'ArrowRight': scrollCode(row * 3, 0, true); break;
+    case 'PageUp': scrollCode(0, -screenful, true); break;
+    case 'PageDown': scrollCode(0, screenful, true); break;
+    case 'Home': goToEdge('top'); break;
+    case 'End': goToEdge('bottom'); break;
+    default: return false;
+  }
+  return true;
+}
+
 /** Does what a key stands for. False when it stands for nothing. */
 function pressKey(key) {
+  if (view == 'code' && pressReadingKey(key)) return true;
   switch (key) {
     case 'ArrowLeft': turn(-20, 0); break;
     case 'ArrowRight': turn(20, 0); break;
@@ -610,8 +655,11 @@ function pressKey(key) {
 }
 const showMoveMode = event => stage.classList.toggle('moving', event.type != 'blur' && holdsMoveKey(event));
 for (const type of ['keydown', 'keyup', 'blur', 'pointermove']) addEventListener(type, showMoveMode);
-stage.addEventListener('keydown', event => {
-  if (event.target == stage && !holdsMoveKey(event) && !event.ctrlKey && pressKey(event.key)) event.preventDefault();
+/** Also after a click on a button, which keeps the keyboard. Not while writing a note or reading the panels. */
+const isAtTheCode = target => target == document.body || !!target.closest('header, #stage');
+addEventListener('keydown', event => {
+  const pressesButton = event.key == 'Enter' && event.target.closest('button');
+  if (screen == 'scene' && isAtTheCode(event.target) && !pressesButton && !holdsMoveKey(event) && !event.ctrlKey && pressKey(event.key)) event.preventDefault();
 });
 
 page['zoom-in'].onclick = () => zoomMiddle(1.3);

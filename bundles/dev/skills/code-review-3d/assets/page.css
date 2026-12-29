@@ -62,7 +62,7 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 
 /* scene */
 #scene { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-#stage { flex: 1; position: relative; overflow: hidden; perspective: 1400px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
+#stage { flex: 1; position: relative; overflow: clip; perspective: 1400px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
 #stage.dragging { cursor: grabbing; }
 #stage.moving, #stage.moving * { cursor: move; }
 #world { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
@@ -132,6 +132,7 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 .frame.is-removed { border-color: var(--red); border-style: dashed; }
 .ideas .block .frame { cursor: default; }
 .ideas #hint span { display: none; }
+#gestures { font-weight: normal; }
 .ideas .title { cursor: default; color: #fff; }
 .ideas .title[data-place] { cursor: pointer; text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 6px; }
 .ideas .title[data-place]:hover { color: var(--gold); }

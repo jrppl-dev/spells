@@ -30,11 +30,13 @@ A new class opens with all its code. Any other class shows the first line of eac
 
 <p><img src="img/review-3d-code.jpg" alt="Code view: one method, with its changed lines in green and its calls underlined" width="100%"></p>
 
-Drag to turn the view. To move it up, down, left or right, hold **Cmd** or **Alt** and drag or scroll. Dragging with the right or middle mouse button does the same.
+Scroll to read, as in an editor. The arrow keys, **Page Up**, **Page Down**, **Home** and **End** work too. To zoom, hold **Cmd** or **Alt** and scroll.
+
+Drag to turn the view, and click **Focus** to set it straight again. To move it freely, hold **Cmd** or **Alt** and drag, or drag with the right or middle mouse button.
 
 ## 3. See the whole picture
 
-**Map** shows who calls what.
+**Map** shows who calls what. Here scrolling zooms, and **Cmd** or **Alt** with scrolling moves the view.
 
 <p><img src="img/review-3d-map.jpg" alt="Map view: methods joined by lines that show the calls" width="100%"></p>
 
