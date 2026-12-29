@@ -14,6 +14,7 @@
     <button data-view="code">Code</button><button data-view="map">Map</button><button data-view="tunnel">Tunnel</button>
   </div>
   <button id="library" hidden></button>
+  <button id="show-ideas" hidden></button>
   <button id="show-notes">Notes</button>
   <span id="totals"></span>
 </header>
@@ -33,7 +34,7 @@
   <div id="stage" tabindex="0" aria-label="3D call tree. Plus and minus zoom, arrow keys rotate, square brackets go to the caller and the callee.">
     <svg id="lines" aria-hidden="true"></svg>
     <div id="world"></div>
-    <div id="hint">Scroll: zoom. Drag: rotate. Underlined: open. Click a line: add a note.</div>
+    <div id="hint">Scroll: zoom. Drag: rotate. Underlined: open.<span> Click a line: add a note.</span></div>
     <div id="tools">
       <button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
       <button id="see-all" title="See everything (0)">All</button><button id="refocus" title="Back to the selected method (Enter)">Focus</button>
@@ -54,6 +55,24 @@
   <div id="notes-list"></div>
   <p id="notes-help" class="dim" hidden>To hand them over, tell Claude: "take care of my notes".</p>
 </aside>
+<button id="orb" aria-label="Talk to Claude" aria-expanded="false">
+  <svg viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle class="glow" r="58"/>
+    <g class="ring slow"><circle r="90" stroke-dasharray="4 9"/><circle r="82" stroke-dasharray="120 40 60 34"/></g>
+    <g class="ring back"><circle r="70" stroke-dasharray="70 22 18 22"/><path d="M0-78V-62M0 78V62M-78 0H-62M78 0H62"/></g>
+    <g class="ring fast"><circle r="56" stroke-dasharray="26 8"/></g>
+    <g class="globe"><ellipse rx="40" ry="40"/><ellipse class="spin a" rx="40" ry="40"/><ellipse class="spin b" rx="40" ry="40"/><ellipse class="spin c" rx="40" ry="40"/><ellipse rx="40" ry="13"/></g>
+    <circle class="core" r="9"/>
+  </svg>
+  <span id="orb-label">Talk</span>
+</button>
+<section id="talk" aria-label="Talk to Claude" hidden>
+  <div class="bar"><b>Talk about this code</b><button id="close-talk">Close</button></div>
+  <p>Go to the session that opened this page. In the Claude desktop app, click <b>Talk to Claude</b> to speak, or just write.</p>
+  <p>Say what you want: "why is it done like this?", "show me another way", "draw it". Claude sees which method is on your screen, and its ideas appear here.</p>
+  <p id="talk-link"><a>Or open a new session about this page</a></p>
+</section>
 <script src="page.js"></script>
+<script src="ideas.js"></script>
 </body>
 </html>

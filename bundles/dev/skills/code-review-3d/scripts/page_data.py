@@ -57,16 +57,21 @@ def build_node(call_map, sources, ids, symbol_id):
     change = sources.changes.get(symbol["file"])
     lines = [build_line(raw, starts, change, number) for number in choose_lines(call_map, symbol, raw, change)] if raw else []
     lines = insert_removed(lines, change, symbol)
-    links = call_map.links[symbol_id]
-    calls = place_calls(lines, raw, starts, links, ids)
+    methods = [call_map.symbols[i] for i in call_map.list_methods(symbol_id)] if symbol["kind"] == "class" and lines else []
+    whole = is_new_class(symbol, raw, change)
+    if not whole:
+        lines = name_methods(lines, methods, raw, starts, change)
+    calls = place_calls(lines, raw, starts, call_map.links[symbol_id], ids)
+    calls += place_methods(call_map, lines, raw, starts, methods, whole, ids)
     return {
         "name": name_symbol(symbol), "file": symbol["file"], "kind": symbol["kind"], "library": call_map.is_library(symbol["file"]) or not symbol["file"],
-        "changed": any(line.get("changed") or line.get("removed") for line in lines),
+        "changed": any((line.get("changed") or line.get("removed")) and not line.get("short") for line in lines),
         "params": symbol["params"], "returns": symbol["returns"],
         "startedBy": [text for text in list_start_attributes(symbol) if re.match(r"(Route|As[A-Z]\w+)", text)],
         "lines": [{key: value for key, value in line.items() if value or key == "text"} for line in lines], "calls": calls,
-        "implementations": [ids[to] for link in links if link.get("implements") for to in link["to"] if to in ids],
+        "implementations": [ids[to] for link in call_map.links[symbol_id] if link.get("implements") for to in link["to"] if to in ids],
         "class": ids.get(call_map.classes.get(symbol["class"].lower())) if symbol["kind"] == "method" else None,
+        "top": next((i for i, line in enumerate(lines) if line.get("no") == symbol["first"]), 0) if symbol["kind"] == "class" else 0,
         "methods": [ids[i] for i in call_map.list_methods(symbol_id) if i in ids] if symbol["kind"] == "class" else [],
     }
 
@@ -90,13 +95,13 @@ def name_symbol(symbol):
 
 
 def choose_lines(call_map, symbol, raw, change):
-    """A class shows what stands outside its methods; a file without classes shows only the parts near a change, if it has any."""
+    """A new class shows all its code, another one what stands outside its methods; a file without classes shows only the parts near a change, if it has any."""
     count, changed = len(raw), change.added | set(change.removed) if change else set()
     if symbol["kind"] in ("method", "function"):
         first = symbol["comment"] if any(symbol["comment"] <= n < symbol["first"] for n in changed) else symbol["first"]
         return range(first, min(symbol["last"], count) + 1)
     if symbol["kind"] == "class":
-        inside = {n for i in call_map.list_methods(symbol["id"]) for n in range(call_map.symbols[i]["comment"], call_map.symbols[i]["last"] + 1)}
+        inside = set() if is_new_class(symbol, raw, change) else {n for i in call_map.list_methods(symbol["id"]) for n in range(call_map.symbols[i]["comment"], call_map.symbols[i]["last"] + 1)}
         others = [call_map.symbols[i] for i in call_map.by_file[symbol["file"]] if call_map.symbols[i]["kind"] in ("class", "function")]
         outside = {n for n in changed if not any(other.get("comment", other["first"]) <= n <= other["last"] for other in others)}
         if call_map.by_file[symbol["file"]][0] != symbol["id"]:
@@ -107,6 +112,52 @@ def choose_lines(call_map, symbol, raw, change):
     if not changed or change.status == "New":
         return range(1, count + 1)
     return [n for n in range(1, count + 1) if any(n + step in changed for step in range(-CONTEXT, CONTEXT + 1))]
+
+
+def is_new_class(symbol, raw, change):
+    if symbol["kind"] != "class" or not change or not raw:
+        return False
+    return all(n in change.added for n in range(symbol["first"], min(symbol["last"], len(raw)) + 1))
+
+
+def find_name(raw, starts, method):
+    """The line that names a method, and where the name stands in the file."""
+    for number in range(method["first"], min(method["last"], len(raw)) + 1):
+        found = re.search(rb"\bfunction\s+&?\s*(" + re.escape(method["name"].encode()) + rb")\s*(\(|$)", raw[number - 1], re.IGNORECASE)
+        if found:
+            return number, starts[number - 1] + found.start(1), starts[number - 1] + found.end(1)
+    return None
+
+
+def name_methods(lines, methods, raw, starts, change):
+    """Puts the first line of each hidden method where a gap would be."""
+    names = [(place[0], method) for method in methods if (place := find_name(raw, starts, method))]
+    touched = change.added | set(change.removed) if change else set()
+    result, previous = [], 0
+    for i, line in enumerate(lines):
+        if line.get("gap"):
+            until = next((after["no"] for after in lines[i:] if after.get("no")), len(raw) + 1)
+            hidden = sorted(((n, method) for n, method in names if previous < n < until), key=lambda pair: pair[0])
+            for number, method in hidden:
+                edited = any(method["first"] <= n <= method["last"] for n in touched)
+                result.append({**build_line(raw, starts, change, number), "short": True, "edited": edited, "more": number < method["last"]})
+            if hidden:
+                continue
+        previous = line.get("no") or previous
+        result.append(line)
+    return result
+
+
+def place_methods(call_map, lines, raw, starts, methods, whole, ids):
+    """What opens from inside a class: each method by its name and, in a new class, the calls its code makes."""
+    links = []
+    for method in methods:
+        place = find_name(raw, starts, method)
+        if place and method["id"] in ids:
+            links.append({"to": [method["id"]], "start": place[1], "end": place[2], "args": []})
+        if whole:
+            links += [link for link in call_map.links[method["id"]] if not link.get("implements")]
+    return [{**call, "inside": True} for call in place_calls(lines, raw, starts, links, ids)]
 
 
 def build_line(raw, starts, change, number):
@@ -177,7 +228,7 @@ def find_line(starts, position):
 def describe_file(call_map, ids, nodes, path, change):
     here = [ids[i] for i in call_map.by_file[path] if i in ids]
     changed = [number for number in here if nodes[number]["changed"]]
-    weight = {number: sum(1 for line in nodes[number]["lines"] if line.get("changed") or line.get("removed")) for number in changed}
+    weight = {number: sum(1 for line in nodes[number]["lines"] if (line.get("changed") or line.get("removed")) and not line.get("short")) for number in changed}
     # a new class opens on the class; an edited one opens on the method that changed most
     start = here[0] if not changed or change.status == "New" else max(changed, key=weight.get)
     return {"path": path, "status": change.status if change else "Open", "added": len(change.added) if change else 0,

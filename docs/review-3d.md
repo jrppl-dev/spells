@@ -26,6 +26,8 @@ The pictures below show Symfony's public blog app, with a made-up change.
 
 You see one method. Click a call to open what it calls.
 
+A new class opens with all its code. Any other class shows the first line of each method: click its name to open it.
+
 <p><img src="img/review-3d-code.jpg" alt="Code view: one method, with its changed lines in green and its calls underlined" width="100%"></p>
 
 ## 3. See the whole picture
@@ -48,12 +50,28 @@ Then ask Claude to take care of your notes. The answers show up next to them.
 
 <p><img src="img/review-3d-notes.jpg" alt="The notes panel: a note with a new version of line 127, and an older note marked done with Claude's answer" width="100%"></p>
 
+## 5. Talk it over with Claude
+
+Talk about the code while you look at it. Claude knows what is on your screen, and shows its ideas there. Ask anything: "why is it like this?", "show me another way", "draw the plan".
+
+**A plan** is a diagram. Click a box to open its code.
+
+<p><img src="img/review-3d-plan.jpg" alt="A plan with three steps beside a diagram: a changed command and a controller both ask a new method, and an old method goes away" width="100%"></p>
+
+**A new version** of a method stands beside the current one. Your code does not change until you ask.
+
+<p><img src="img/review-3d-compare.jpg" alt="The current method on the left with old lines in red, the idea on the right with new lines in green" width="100%"></p>
+
+To speak instead of typing, open the session in the Claude desktop app and click **Talk to Claude**. The glowing hologram on the page reminds you how, and can open a new session. It cannot start the call by itself.
+
+Other agents and scripts can show ideas too: see [the format](../bundles/dev/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
+
 ## Good to know
 
 - **PHP only**, for now. Other changed files show their changed lines, without calls.
 - **PHP must be on your computer**, not only in Docker.
 - The first time, it asks to download PHPStan, the tool that finds the calls. It goes in its own folder.
-- Your project does not change and its code does not run. Only your notes can lead to a change.
+- Your project does not change and its code does not run. It changes only when you ask, in a note or in the talk.
 - The page and your notes stay on your computer, in `~/code-maps/`. The page holds your source code, so do not share it.
 - A call with a **dotted line** is one it is not sure about.
 - Calls made from Twig templates or configuration files are not found.
