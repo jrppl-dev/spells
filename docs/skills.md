@@ -25,6 +25,7 @@ For any kind of work.
 | [brainstorming](../bundles/base/skills/brainstorming/SKILL.md) | You call it | Turns a vague idea into a short design you approve, one question at a time. In Claude Code it can use a whiteboard. | `/spells-base:brainstorming a page for my recipes` |
 | [caveman](../bundles/base/skills/caveman/SKILL.md) | By itself | Very short answers with every fact kept. Stays on until you say "normal mode". | "Caveman mode" |
 | [context](../bundles/base/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/spells-base:context` |
+| [ghost](../bundles/base/skills/ghost/SKILL.md) | You call it | Keeps Claude and Codex signatures out of your commits and pull requests. You turn it on or off for each computer. | `/spells-base:ghost on` |
 | [grilling](../bundles/base/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |
 | [handoff](../bundles/base/skills/handoff/SKILL.md) | By itself | Saves a short note so a new session, in either app or on another account, can carry on. | "Save a handoff", then "resume checkout-fix". To switch account: "handoff profile work" |
 | [profile](../bundles/base/skills/profile/SKILL.md) | You call it | Switches to another account, such as work. In a terminal, Claude Code does it in the same tab; elsewhere you get a command to run. It can also lock a folder so it always starts with it. The lock needs [direnv](https://direnv.net). | `/spells-base:profile work`, `/spells-base:profile lock work .` |

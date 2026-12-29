@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ghost"
+  short_description: "No AI signatures in commits and pull requests"
+policy:
+  allow_implicit_invocation: false

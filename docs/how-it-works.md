@@ -37,9 +37,11 @@ They cover what the agent must check and what needs your approval. In short:
 
 ## The style guide
 
-How the agent writes: short answers that start with the answer, one question at a time, and no Claude attribution in commits or pull requests. [Read it in full](../bundles/base/style.md).
+How the agent writes: short answers that start with the answer, and one question at a time. [Read it in full](../bundles/base/style.md).
 
 **Want another style?** Write your own in `~/.config/spells/style.md`. It replaces the default in both apps, from the next session. An empty file means no style guide. The shared rules always load, and they win when the two disagree.
+
+**No AI signatures?** Run `/spells-base:ghost on`. Commits and pull requests made on that computer then carry no Claude or Codex signature. The choice is the file `~/.config/spells/ghost`, so it stays on your computer. It starts off.
 
 ## The secrets guard
 
