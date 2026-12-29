@@ -1,6 +1,5 @@
 // The desktop app has no status line under the prompt, so there the same rows are drawn above it.
 // It takes elements, not color codes, so each colored run of a row becomes a Text.
-export const PLAIN = '#d0d0d0'
 const LEVELS = [0, 95, 135, 175, 215, 255]
 
 // Terminal color 16 to 255 as the hex color it stands for; 232 up are grays.
@@ -28,16 +27,15 @@ export function runs(row) {
   return found
 }
 
-// A dark ground, because the themes are made for one and the app may be in light mode. Text with no color of its own is light
+// No background, and text without a theme color takes the app's own, so it stays readable in light and dark mode
 export function tree({ Box, Text }, text) {
   return Box({
     flexDirection: 'column',
     paddingX: 1,
-    backgroundColor: '#000000',
     children: text.split('\n').map(row => Text({
       mono: true,
       wrap: 'clip',
-      children: runs(row).map(({ text: part, ...style }) => Text({ color: PLAIN, ...style, children: [part] })),
+      children: runs(row).map(({ text: part, ...style }) => Text({ ...style, children: [part] })),
     })),
   })
 }
