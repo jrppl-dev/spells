@@ -106,7 +106,7 @@ function addComparison(change, index, y) {
 /** Each box stands one column after the ones that point to it. */
 function chooseBoxColumns({ boxes, arrows: links }) {
   const column = new Map(boxes.map(box => [box.id, 0]));
-  for (let round = 1; round < boxes.length; round++) {
+  for (let round = 0; round < boxes.length; round++) {
     let moved = false;
     for (const link of links) {
       const wanted = column.get(link.from) + 1;
@@ -234,7 +234,7 @@ function returnToPlace() {
   sessionStorage.removeItem('place');
   if (!place) return;
   if (place.idea && ideas.some(idea => idea.id == place.idea)) return showIdea(place.idea);
-  if (place.view) view = place.view;
+  if (place.view && place.view != 'ideas') view = place.view;
   const id = review.nodes.findIndex(item => item.file == place.file && item.name == place.method);
   if (id < 0) return;
   land(id); screen = 'scene';

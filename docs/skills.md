@@ -42,7 +42,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 |---|---|---|---|
 | [code-design-patterns](../bundles/dev/skills/code-design-patterns/SKILL.md) | By itself | A catalog of design patterns and code smells. Works with `standards`. | "Which pattern fits here?" |
 | [code-explainer](../bundles/dev/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `~/code-maps/`. | "Explain my changes" |
-| [code-review](../bundles/dev/skills/code-review/SKILL.md) | By itself | Checks a change for bugs, missing requirements and broken standards. | "Review this branch" |
+| [code-review](../bundles/dev/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Tests its fix for serious bugs in a throwaway copy. Add `judges` for a deeper review by Claude, Codex and a second Claude: it costs several times more, sends the changes to your Codex account, and starts from Claude Code only. | "Review this branch", `/spells-dev:code-review judges` |
 | [code-review-3d](../bundles/dev/skills/code-review-3d/SKILL.md) | You call it | Shows your PHP changes, or one file, as code you can fly through. Leave notes on lines, or talk it over and see the ideas on the page. [See it](review-3d.md). | `/spells-dev:code-review-3d` |
 | [codebase-design](../bundles/dev/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
 | [diagnosing-bugs](../bundles/dev/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
