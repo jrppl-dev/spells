@@ -18,6 +18,10 @@ class ReviewError(Exception):
     """A problem the reader can fix, with a message written for them."""
 
 
+class BaseNotFound(ReviewError):
+    pass
+
+
 @dataclass
 class FileChange:
     path: str
@@ -64,7 +68,7 @@ def find_base(root, wanted=""):
             base = git(root, "merge-base", "HEAD", name, check=False).strip()
             if base:
                 return base, name
-    raise ReviewError(f"Cannot find where this work started ({', '.join(names)}). Name the branch or commit with --base.")
+    raise BaseNotFound(f"Cannot find where this work started ({', '.join(names)}). Name the branch or commit with --base.")
 
 
 def list_changes(root, base):

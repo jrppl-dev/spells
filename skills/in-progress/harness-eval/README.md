@@ -19,7 +19,7 @@ Requires `bash`, `git`, `jq`, `openssl` and the `claude` CLI (the blind reviewer
 - Every run gets `isolation.json`: auto-memory off and Read deny rules (which also cover Grep and Glob) for the target repo, other sandboxes, Claude Code and Codex session histories, `DENY_PATHS` from `task.env` and `EVAL_DENY` (space-separated absolute paths). Add private folders there, such as other projects or personal notes.
 - `audit-paths.txt` lists every absolute path under your home directory the Claude session touched outside the sandbox. It should be empty; `EVAL_AUDIT_ALLOW` is a regex for paths you accept.
 - Dependency folders in `COPY_DIRS` are copied into the sandbox, never symlinked, because tooling that resolves the project root from the real path would load the target repo's code.
-- A Claude session that ends in an error (spend or rate limit, crash) gets an `INVALID` file and `run.sh` exits 3; the scorers refuse it.
+- A session that ends in an error (spend or rate limit, crash), or a Codex session without a final answer, gets an `INVALID` file and `run.sh` exits 3; the scorers refuse it.
 - `TEST_CMD` runs after the agent, serialized with `flock` or `lockf` when one exists, and writes `acceptance.log`. `acceptance_status` reads it: pass on exit 0; fail only on a non-zero exit with a test summary in the log (`EVAL_TEST_SUMMARY` sets the regex); otherwise unknown, so a broken environment never counts as a failing implementation.
 - `run.sh` adds `.scratch/` to the target repo's `.git/info/exclude`: results hold project code and specs and stay out of git.
 

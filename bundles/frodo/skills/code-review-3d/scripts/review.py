@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from call_map import CallMap
 from changes import (
+    BaseNotFound,
     FileChange,
     ReviewError,
     find_base,
@@ -41,7 +42,7 @@ def build(options):
         base, name = find_base(root, options.base)
         changes = list_changes(root, base)
         compared = f"{git(root, 'branch', '--show-current').strip() or 'this worktree'} against {name} ({base[:9]})"
-    except ReviewError:
+    except BaseNotFound:
         if not opened or options.base:
             raise
         changes, compared = [], ""

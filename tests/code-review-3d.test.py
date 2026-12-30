@@ -241,6 +241,12 @@ class Server(TemporaryFolder):
                 ideas.mark_agent(self.root)
                 self.assertEqual(json.loads(self.ask("GET", f"/{self.base}notes")[1])["session"], linked)
 
+    def test_looking_for_the_server_does_not_make_a_closed_page_look_open(self):
+        ideas.save_looking(self.root, {"method": "Post::isOpen"})
+        os.utime(self.root / "looking.json", (0, 0))
+        self.assertIsNotNone(server.find_running(self.root))
+        self.assertFalse(ideas.read_looking(self.root)["page_open"])
+
     def test_a_page_from_an_older_version_is_not_used(self):
         with mock.patch.object(server, "VERSION", "newer"):
             self.assertIsNone(server.find_running(self.root))
@@ -279,9 +285,12 @@ class PagesFolder(TemporaryFolder):
 
 
 class BuiltPage(TemporaryFolder):
-    def build(self, *files):
+    def run_build(self, *files):
         command = [sys.executable, "-I", str(SCRIPTS / "review.py"), "build", "--project", str(self.root)]
-        run = subprocess.run([*command, *(part for file in files for part in ("--file", file))], check=False, capture_output=True, text=True)
+        return subprocess.run([*command, *(part for file in files for part in ("--file", file))], check=False, capture_output=True, text=True)
+
+    def build(self, *files):
+        run = self.run_build(*files)
         self.assertEqual(run.returncode, 0, run.stderr)
         out = pathlib.Path(re.search(r"^Folder: (.+)$", run.stdout, re.MULTILINE)[1])
         self.assertEqual(out.parent, self.root.resolve() / ".code-maps")
@@ -307,6 +316,18 @@ class PageWithoutCode(BuiltPage):
         self.write("notes.txt", "one\ntwo\n")
         self.build()
         self.assertTrue(self.nodes["notes.txt"]["changed"])
+
+    def test_a_file_is_shown_without_a_branch_to_compare_with_but_not_after_a_git_error(self):
+        self.git("init", "-q", "-b", "trunk")
+        self.write("notes.txt", "one\n")
+        self.commit_all()
+        self.build("notes.txt")
+        self.assertFalse(self.nodes["notes.txt"]["changed"])
+        self.git("branch", "main")
+        (self.root / ".git/index").write_text("broken")
+        run = self.run_build("notes.txt")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("git diff failed", run.stderr)
 
     def test_a_link_to_a_private_file_is_left_out(self):
         self.git("init", "-q", "-b", "main")
