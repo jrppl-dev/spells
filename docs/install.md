@@ -73,12 +73,21 @@ Until December 30, 2026, the bundles had other names. The old ones no longer exi
 
 Commands change with them: `/spells-base:recap` is now `/gandalf:recap`. Close your open sessions first.
 
-**Claude Code** moves your on and off choices by itself. Install the new names right after the update, or the first session starts **without** the shared rules and the secrets guard:
+**Several account profiles?** Do this in each one.
+
+**Claude Code** keeps what is on, and what is off on the whole computer. Install the new names right after the update, or the first session starts **without** the shared rules and the secrets guard:
 
 ```sh
 claude plugin marketplace update spells
 claude plugin install gandalf@spells
-claude plugin install frodo@spells --scope local   # inside each project that had spells-dev, same for galadriel
+claude plugin install frodo@spells                 # if spells-dev was on everywhere
+claude plugin install frodo@spells --scope local   # or inside each project that had it
+```
+
+`galadriel` works like `frodo`. A bundle you turned off in only one project comes back on there. Turn it off again inside that project:
+
+```sh
+claude plugin disable frodo@spells --scope local
 ```
 
 Pick your status line theme again with `/statusline-theme`. If your own files name the old commands, change those too.
