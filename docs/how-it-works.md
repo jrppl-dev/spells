@@ -37,7 +37,7 @@ They cover what the agent must check and what needs your approval. In short:
 
 ## The style guide
 
-How the agent writes: short answers that start with the answer, and one question at a time. [Read it in full](../bundles/base/style.md).
+How the agent writes: short answers that start with the answer, and one question at a time. In a voice call it says one idea, then waits for you. [Read it in full](../bundles/base/style.md).
 
 **Want another style?** Write your own in `~/.config/spells/style.md`. It replaces the default in both apps, from the next session. An empty file means no style guide. The shared rules always load, and they win when the two disagree.
 
@@ -54,6 +54,8 @@ How the agent writes: short answers that start with the answer, and one question
 > It reads the name in the call, not what the command does. A search across a whole folder, or a file name built while a script runs, still gets through. For real protection, add deny rules or a sandbox on the computer.
 
 It can also stop harmless commands that only mention `.env`.
+
+<p align="center"><img src="img/meme-pigeon.jpg" alt="The butterfly meme. The secrets guard, in a wizard hat, looks at a harmless command and asks: is this a leak?" width="480"></p>
 
 ## The agents
 

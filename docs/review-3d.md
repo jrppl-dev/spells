@@ -18,6 +18,8 @@ In Codex, type `$` instead of `/`. It needs [`spells-dev` turned on](install.md#
 
 The pictures below show Symfony's public blog app, with a made-up change.
 
+<p align="center"><img src="img/meme-brain.jpg" alt="The expanding brain meme: read the diff, see who calls it, walk through the tunnel, talk to Claude about it" width="480"></p>
+
 ## 1. Pick a change
 
 <p><img src="img/review-3d-changes.jpg" alt="Folders with changes are green, with the number of changed files. Below, the list of changed files." width="100%"></p>
@@ -43,8 +45,6 @@ Press **Shift** twice to search, as in PhpStorm. It finds classes, methods, file
 **Map** shows who calls what. Here scrolling zooms, and **Cmd** or **Alt** with scrolling moves the view.
 
 <p><img src="img/review-3d-map.jpg" alt="Map view: methods joined by lines that show the calls" width="100%"></p>
-
-<p><img src="img/review-3d-portal.jpg" alt="Gandalf walks into a tunnel of glowing frames, with JARVIS at his shoulder" width="100%"></p>
 
 **Tunnel** puts each called method inside the one that calls it. Scroll to go deeper.
 

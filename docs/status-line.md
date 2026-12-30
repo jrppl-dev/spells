@@ -45,6 +45,8 @@ Other open sessions change within a few seconds.
 
 ## When the context gets big
 
+<p align="center"><img src="img/meme-fine.jpg" alt="The dog in the burning room, in a wizard hat. Context: 300,000 tokens. This is fine." width="400"></p>
+
 <p><img src="img/statusline-handoff.svg" alt="The fallout theme past the limit: a full red context gauge and the handoff command" width="100%"></p>
 
 The context turns yellow at 200,000 tokens and red at 300,000. Copy the command, save the handoff and carry on in a new session.

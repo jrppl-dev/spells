@@ -44,7 +44,7 @@ claude --plugin-dir bundles/base
 
 ```sh
 python3 -I tests/bundles.test.py         # guard, catalogs and docs
-python3 -I tests/code-review-3d.test.py  # the call map part needs PHP and PHPStan
+python3 -I tests/code-review-3d.test.py  # the call maps need PHP, PHPStan and ty
 python3 -I tests/code-explainer.test.py  # the page builder
 claude plugin validate bundles/base      # and bundles/dev, bundles/design
 claude plugin test bundles/base          # status line
@@ -52,8 +52,10 @@ claude plugin test bundles/base          # status line
 
 ## Release a change
 
+<p align="center"><img src="docs/img/meme-buttons.jpg" alt="The two buttons meme. A sweating wizard has to choose: raise the version, or wonder why nobody got it." width="300"></p>
+
 1. Raise the version in **both** `plugin.json` files of the bundle: `.claude-plugin/` and `.codex-plugin/`. Claude Code skips an update with the same version.
-2. Open a pull request and wait for [the checks](#checks-on-every-pull-request).
+2. Open a pull request and wait for [the checks](#checks-on-every-pull-request). Nobody can push to `main` directly. If you are not the maintainer, the maintainer also has to approve it.
 3. After the merge, [update each computer](docs/install.md#update).
 
 A change to the rules or the guard makes Codex ask for the hooks' approval again.
