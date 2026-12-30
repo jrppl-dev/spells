@@ -1,0 +1,5 @@
+interface:
+  display_name: "Architecture Review"
+  short_description: "Three judges check a solution's architecture, then its principles, then its size"
+policy:
+  allow_implicit_invocation: false
