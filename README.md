@@ -2,17 +2,21 @@
 
 **Spells teaches Claude Code and Codex to work your way.** Install it once and both follow the same rules, know the same skills and keep away from your secrets.
 
-[Install](#install) · [What to say](#what-to-say) · [All skills](docs/skills.md) · [How it works](docs/how-it-works.md) · [Status line](docs/status-line.md) · [3D review](docs/review-3d.md) · [Change it](CONTRIBUTING.md)
+[The team](#meet-the-team) · [Install](#install) · [What to say](#what-to-say) · [All skills](docs/skills.md) · [How it works](docs/how-it-works.md) · [Status line](docs/status-line.md) · [3D review](docs/review-3d.md) · [Change it](CONTRIBUTING.md)
 
-## What you get
+## Meet the team
 
-<p align="center"><img src="docs/img/meme-handshake.jpg" alt="The epic handshake meme in wizard robes. Claude Code and Codex agree on: same rules, same skills." width="480"></p>
+<p align="center"><img src="docs/img/team.jpg" alt="Frodo, Gandalf and Galadriel walk into a bar. Frodo goes where the code is, Gandalf goes with you everywhere and Galadriel makes the web beautiful. Gandalf frowns at a very long bill. Bartender: so, who pays for the tokens?" width="100%"></p>
+
+Spells comes in three bundles. Click a name to meet them.
 
 | Bundle | What is inside | Where to turn it on |
 |---|---|---|
-| **`gandalf`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also a status line. | Everywhere |
-| **`frodo`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
-| **`galadriel`** | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
+| [**`gandalf`**](bundles/gandalf/README.md) | Shared rules, everyday skills, a guard for secret files. In Claude Code also a status line. | Everywhere |
+| [**`frodo`**](bundles/frodo/README.md) | Coding standards, reviews, debugging, tests, code maps. In Claude Code also three agents. | Projects with code |
+| [**`galadriel`**](bundles/galadriel/README.md) | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
+
+<p align="center"><img src="docs/img/meme-handshake.jpg" alt="The epic handshake meme in wizard robes. Claude Code and Codex agree on: same rules, same skills." width="480"></p>
 
 ## Install
 
