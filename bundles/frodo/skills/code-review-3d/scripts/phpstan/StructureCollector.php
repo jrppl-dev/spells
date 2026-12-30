@@ -73,7 +73,6 @@ final class StructureCollector implements Collector
             'methods' => array_map(
                 fn (Stmt\ClassMethod $method): array => [
                     'abstract' => $method->stmts === null,
-                    'public' => $method->isPublic(),
                     'attributes' => $this->describeAttributes($method->attrGroups),
                 ] + $this->describeFunction($method, $method->name->toString()),
                 $class->getMethods(),

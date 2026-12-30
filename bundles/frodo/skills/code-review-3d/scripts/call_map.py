@@ -28,7 +28,6 @@ class CallMap:
         self.unread = set()     # files left out, to keep it quick
         self.names = {}         # file -> the names it calls and the methods it declares
         self.searched = set()
-        self.entrances = set()
         self.starts = []
         self.links, self.callers, self.unclear = defaultdict(list), defaultdict(set), set()
 
@@ -122,8 +121,6 @@ class CallMap:
                 if used != class_id:
                     self.links[class_id].append({"start": use["start"], "end": use["end"], "args": [], "to": [used], "mapped": True})
         self.link_implementations()
-        for language in self.languages:
-            language.link_start(self)
         self.callers = defaultdict(set)
         for owner, links in self.links.items():
             for link in links:
@@ -276,7 +273,7 @@ class CallMap:
         return [path for language, classes in names.items() for path in language.find_words(classes) if not self.is_library(path)]
 
     def read_edges(self):
-        """The code one call further than what was followed: the project's, the library's, and the way in from Symfony."""
+        """The code one call further than what was followed: the project's and the library's."""
         near = self.list_near()
         called = list(dict.fromkeys(file for i in near for file in self.list_called_files(i)))
         library = [file for file in called if self.is_library(file)][:MOST_LIBRARY_FILES]
@@ -284,21 +281,12 @@ class CallMap:
         room = max(MOST_FILES - len(self.read), 0)
         self.unread.update(new[room:])
         library += new[:room]
-        starts = [file for language in self.languages for file in language.list_start_files([self.symbols[i] for i in near])]
-        self.read_files(library + starts)
+        self.read_files(library)
         self.link()
 
     def list_reached(self, also):
-        """What the page shows: the project code near the start, the library code it calls, and the framework's way in."""
+        """What the page shows: the project code near the start and the library code it calls."""
         near = self.list_near() | also
         reached = near | {to for i in near for link in self.links[i] for to in link["to"]}
         library = [i for i in reached if self.is_library(self.symbols[i]["file"])]
-        reached |= {to for i in library for link in self.links[i] for to in link["to"]}
-        queue = [i for i in near if self.symbols[i]["language"].is_controller(self.symbols[i])]
-        while queue:
-            for caller in self.callers[queue.pop()]:
-                hidden = caller not in reached or caller in library
-                if hidden and self.symbols[caller]["language"].is_framework(self.symbols[caller]["file"]) and caller not in self.entrances:
-                    self.entrances.add(caller)
-                    queue.append(caller)
-        return reached | self.entrances
+        return reached | {to for i in library for link in self.links[i] for to in link["to"]}

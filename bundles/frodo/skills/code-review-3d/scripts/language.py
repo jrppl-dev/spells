@@ -70,18 +70,6 @@ class Language:
         """What starts this code from outside, such as a route."""
         return []
 
-    def link_start(self, call_map):
-        """Adds the calls that a framework makes and that reading alone cannot follow."""
-
-    def list_start_files(self, symbols):
-        return []
-
-    def is_controller(self, symbol):
-        return False
-
-    def is_framework(self, path):
-        return False
-
 
 class PlainFile(Language):
     """A file whose calls are not searched, such as a template."""
