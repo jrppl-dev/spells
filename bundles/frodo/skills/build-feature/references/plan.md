@@ -7,6 +7,8 @@ Size: <small | normal | risky>, because <reason>. Review level: <low | none | hi
 
 Out of scope: <what this does not do>
 
+Design system: <only for screens: where it is, or which existing screens to follow>
+
 ## Acceptance criteria
 | # | It is done when | Shown by |
 |---|---|---|
