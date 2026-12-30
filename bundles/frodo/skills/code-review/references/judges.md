@@ -20,8 +20,8 @@ Start all three together. No judge sees another's work.
 
 | Judge | How |
 |---|---|
-| Claude 1 | `gandalf:reviewer` agent, `model: "opus"`, `effort: "high"` |
-| Claude 2 | `gandalf:reviewer` agent, `model: "sonnet"`, `effort: "high"` |
+| Claude 1 | `frodo:reviewer` agent, `model: "opus"`, `effort: "high"` |
+| Claude 2 | `frodo:reviewer` agent, `model: "sonnet"`, `effort: "high"` |
 | Codex | `codex exec --ephemeral -s read-only -m gpt-6.2-sol --effort high -C <repository> -o <folder>/codex-review.md - < <folder>/brief.md`, in the background |
 
 Always name the models: without `-m`, Codex can pick Astra, its most expensive one. Never use Fable or Astra. When a newer Sol is out, use it.

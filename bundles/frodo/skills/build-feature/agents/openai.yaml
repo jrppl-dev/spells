@@ -1,0 +1,5 @@
+interface:
+  display_name: "Build Feature"
+  short_description: "Plan, build, check and prepare one feature, with three stops where you decide"
+policy:
+  allow_implicit_invocation: false

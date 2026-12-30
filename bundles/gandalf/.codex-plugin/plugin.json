@@ -1,7 +1,7 @@
 {
   "name": "gandalf",
-  "version": "0.24.0",
-  "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also agents and a status line",
+  "version": "0.25.0",
+  "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also a status line",
   "author": {
     "name": "jrppl-dev",
     "url": "https://github.com/jrppl-dev"
