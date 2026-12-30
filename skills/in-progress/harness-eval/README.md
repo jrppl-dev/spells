@@ -6,8 +6,7 @@ Requires `bash`, `git`, `jq`, `openssl` and the `claude` CLI (the blind reviewer
 
 ## Scripts (in `scripts/`)
 - `run.sh <task-dir> <claude|codex>`: creates a standalone repo holding only the history up to the task's base commit, outside the target repo in `eval-sandbox/` next to it; adds the acceptance files; records the configuration under test; runs the agent headless; saves the diff and, if `TEST_CMD` is set, the acceptance result.
-- `pairwise.sh <run-a> <run-b> [judgments=3]`: the preferred comparison. One reviewer sees both code changes in an alternating order and picks the better one per rubric category and overall. A run whose acceptance tests fail loses D and overall to one whose tests pass. Appends to `runs/pairwise.tsv`.
-- `blind-score.sh <run-dir>`: scores one run's code change with `references/quality-rubric.md`. Absolute scores vary by up to 3 points between two reviews of the same run, so use it for a quick look, not for deciding.
+- `pairwise.sh <run-a> <run-b> [judgments=3]`: the comparison. One reviewer sees both code changes in an alternating order and picks the better one per rubric category and overall. A run whose acceptance tests fail loses D and overall to one whose tests pass. Appends to `runs/pairwise.tsv`.
 - `blind-lib.sh`: shared helpers.
 
 ## Variants
@@ -19,7 +18,7 @@ Requires `bash`, `git`, `jq`, `openssl` and the `claude` CLI (the blind reviewer
 - Every run gets `isolation.json`: auto-memory off and Read deny rules (which also cover Grep and Glob) for the target repo, other sandboxes, Claude Code and Codex session histories, `DENY_PATHS` from `task.env` and `EVAL_DENY` (space-separated absolute paths). Add private folders there, such as other projects or personal notes.
 - `audit-paths.txt` lists every absolute path under your home directory the Claude session touched outside the sandbox. It should be empty; `EVAL_AUDIT_ALLOW` is a regex for paths you accept.
 - Dependency folders in `COPY_DIRS` are copied into the sandbox, never symlinked, because tooling that resolves the project root from the real path would load the target repo's code.
-- A session that ends in an error (spend or rate limit, crash), or a Codex session without a final answer, gets an `INVALID` file and `run.sh` exits 3; the scorers refuse it.
+- A session that ends in an error (spend or rate limit, crash), or a Codex session without a final answer, gets an `INVALID` file and `run.sh` exits 3; `pairwise.sh` refuses it.
 - `TEST_CMD` runs after the agent, serialized with `flock` or `lockf` when one exists, and writes `acceptance.log`. `acceptance_status` reads it: pass on exit 0; fail only on a non-zero exit with a test summary in the log (`EVAL_TEST_SUMMARY` sets the regex); otherwise unknown, so a broken environment never counts as a failing implementation.
 - `run.sh` adds `.scratch/` to the target repo's `.git/info/exclude`: results hold project code and specs and stay out of git.
 
@@ -40,7 +39,7 @@ Requires `bash`, `git`, `jq`, `openssl` and the `claude` CLI (the blind reviewer
   - `CLAUDE_CONFIG_DIR`, `CODEX_HOME`: the account to run under. Unset, each falls back to the value in the calling shell, then to `~/.claude` or `~/.codex`. A Claude Code session exports its own `CLAUDE_CONFIG_DIR` but not `CODEX_HOME`, so pin both to run every tool on one account.
 
 ## Run directory
-`<repo>/.scratch/eval/runs/<timestamp>-<pid>-<tool>-<variant>/`: `wt` (link to the sandbox repo), `config/` (copy of the configuration files plus `version.txt`), `isolation.json`, `transcript.*`, `metrics.json`, `audit-paths.txt`, `standards.txt` (`standards_invoked=yes|no`: whether the agent loaded the `standards` skill), `diff.patch`, `start.txt`, `acceptance.log`, `blind-score.md`.
+`<repo>/.scratch/eval/runs/<timestamp>-<pid>-<tool>-<variant>/`: `wt` (link to the sandbox repo), `config/` (copy of the configuration files plus `version.txt`), `isolation.json`, `transcript.*`, `metrics.json`, `audit-paths.txt`, `standards.txt` (`standards_invoked=yes|no`: whether the agent loaded the `standards` skill), `diff.patch`, `start.txt`, `acceptance.log`.
 
 ## Rules
 - A run with `standards_invoked=no` never saw the standards: void it, or score it as its own group, when testing a change to those rules.

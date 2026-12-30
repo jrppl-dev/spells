@@ -1,4 +1,4 @@
-# Shared by blind-score.sh and pairwise.sh. Source it; needs bash, git, jq and the claude CLI.
+# Helpers for pairwise.sh. Source it; needs bash, git, jq and the claude CLI.
 
 blind_root_of() { # run-dir -> the eval-blind folder next to the sandboxes
   local wt; wt=$(cd "$1/wt" && pwd -P)
