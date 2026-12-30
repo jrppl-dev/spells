@@ -34,7 +34,6 @@ In the project's `.claude/settings.json`. An `ask` rule asks the user in every p
       "Bash(npm publish *)"
     ],
     "deny": [
-      "Bash(git push --force *)",
       "Read(./secrets/**)"
     ]
   }
