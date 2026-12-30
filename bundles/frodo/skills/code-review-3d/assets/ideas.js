@@ -16,7 +16,7 @@ function showIdea(id) {
   if (view != 'ideas') viewBefore = view;
   view = 'ideas'; screen = 'scene'; ideaId = id;
   page.orb.classList.remove('news');
-  showHeader(); build(); showInfo(); focus(true);
+  showScene(true);
 }
 
 function stepIdea(by) { const next = stepsFrom(by); if (next) showIdea(next.id); }
@@ -30,7 +30,7 @@ function showIdeasButton() {
 }
 page['show-ideas'].onclick = () => {
   if (view != 'ideas' || screen != 'scene') return showIdea(ideaNow() ? ideaId : ideas[ideas.length - 1].id);
-  leaveIdeas(); showHeader(); build(); showInfo(); focus(true);
+  leaveIdeas(); showScene(true);
 };
 
 /** New ideas open by themselves, unless you are writing a note. */
@@ -50,7 +50,7 @@ function receiveIdeas(news) {
   if (changed) {
     if (view == 'ideas' && !ideaNow()) {
       if (ideas.length) showIdea(ideas[ideas.length - 1].id);
-      else { leaveIdeas(); if (screen == 'scene') { showHeader(); build(); showInfo(); focus(true); } }
+      else { leaveIdeas(); if (screen == 'scene') showScene(true); }
     }
     showIdeasButton();
   }
@@ -214,7 +214,7 @@ function findCode(file, first, last = first) {
 
 function showCode(id) {
   leaveIdeas(); land(id); screen = 'scene';
-  showHeader(); build(); showInfo(); focus(true);
+  showScene(true);
 }
 
 function openPlace(target) {
@@ -249,7 +249,7 @@ function returnToPlace() {
   const id = review.nodes.findIndex(item => item.file == place.file && item.name == place.method);
   if (id < 0) return;
   land(id); screen = 'scene';
-  showHeader(); build(); showInfo(); focus(true);
+  showScene(true);
 }
 
 // ---------- The hologram ----------

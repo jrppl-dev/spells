@@ -123,7 +123,7 @@ def find_running(folder):
         url = known["url"]
         if known.get("version") != VERSION:
             return None
-        with open_local(url + "notes") as answer:
+        with open_local(url) as answer:
             return url if answer.status == 200 else None
     except (OSError, ValueError, KeyError):
         return None

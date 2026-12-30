@@ -7,7 +7,7 @@ Loaded by the design gate in the standards skill's senior-engineering.md for non
 2. Apply a pattern only for a named force. "A design pattern should only be applied when the flexibility it affords is actually needed"; patterns add indirection, "and that can complicate a design" [GoF ch. 1]. With no force named, the plain version is the answer.
 3. Rule of three: extract duplication at the third occurrence (Don Roberts, in [R2], unverified at page level). Exception: a closed set of values or an invariant gets one owner at the first copy, because DRY is about knowledge, not repetition count [PragProg].
 4. The codebase's current direction wins (see "Legacy versus current patterns").
-5. A pattern that costs more code than the problem it solves is the wrong choice; say so and use the plain version [GoF ch. 1].
+5. A pattern that is harder to understand than the problem it solves is the wrong choice; say so and use the plain version [GoF ch. 1].
 
 ## Principles
 - Single Responsibility: "each software module should have one and only one reason to change"; "gather together the things that change for the same reasons" [Martin:SRP]. Heuristic with no traced source: try to describe the module without "and".
@@ -17,7 +17,7 @@ Loaded by the design gate in the standards skill's senior-engineering.md for non
 - Dependency Inversion: "High level modules should not depend upon low level details" [Martin:SOLID]. Declaring the interface in the client's package, apart from its implementation, is Separated Interface [PoEAA].
 - DRY: "Every piece of knowledge must have a single, unambiguous, authoritative representation within a system." Not all code duplication is knowledge duplication: identical code with different intent stays separate [PragProg].
 - YAGNI: a capability presumed for the future "should not be built now"; it "does not apply to effort to make the software easier to modify" [Fowler:Yagni]. Giving a real invariant an owner today is modifiability work, not a presumed feature (house inference).
-- KISS: the least machinery that solves the stated problem. An aphorism of aerospace origin with no software source.
+- KISS: the least machinery that solves the stated problem: fewer things to understand, not fewer lines (the standards skill's senior-engineering.md, "Readable code"). An aphorism of aerospace origin with no software source.
 - Convention over Configuration: follow the codebase's convention, else the framework's default, for file locations, settings and the names the framework looks up; "by giving up vain individuality, you can leapfrog the toils of mundane decisions" [Rails]. Add an option, setting or override only for a need that exists today (house).
 - Tell, Don't Ask: "Don't get values from an object, transform them, and then stick them back. Make the object do the work" [PragProg]. Fowler notes it can remove useful query methods and does not apply it rigidly [Fowler:TellDontAsk].
 - Law of Demeter: "Only talk to your friends" [LoD].
