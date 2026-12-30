@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a diff against a fixed point for defects, spec gaps and standards breaches, using the bundled references/code-review.md. Use it when asked to review a branch, PR or work in progress, including as the review step of an implementation flow. Takes an optional level, "low" for tiny changes, "high" for risky ones or "judges" for a debate between Claude, Codex and a second Claude.
+description: Review a diff against a fixed point for defects, spec gaps and standards breaches, using the bundled references/code-review.md. Use it when asked to review a branch, PR or work in progress, including as the review step of an implementation flow. Takes an optional level, passed only when the user names one, "low" (one reviewer), "high" (stronger reviewers) or "judges" (a debate between Claude, Codex and a second Claude).
 argument-hint: "[low | high | judges] [what to review]"
 ---
 
@@ -10,7 +10,7 @@ argument-hint: "[low | high | judges] [what to review]"
 
 ## Level
 
-The first argument, or the user's words ("a high review"), sets the level. Any other argument says what to review.
+The level is `low`, `high` or `judges`, given as the first argument or in the user's words ("a high review"). Everything else says what to review.
 
 | Level | Reviewers in step 2 | For |
 |---|---|---|
@@ -20,9 +20,10 @@ The first argument, or the user's words ("a high review"), sets the level. Any o
 | `judges` | Do step 1, then follow `references/judges.md` instead of steps 2 to 7 | When the user wants a debate |
 
 - Never use Fable. The level changes who reviews, never what is checked or the steps after.
-- Never start `high` or `judges` on your own: they cost more. When no level was given and the diff is large or risky (authorization, tenant scoping, migrations, money, concurrency), suggest `high` in one line and wait for the answer. When the review is a step of other work, run it without a level and put the suggestion in the report.
+- Only the user picks a level. Never start `high` or `judges` on your own: they cost more.
+- When no level was given and the diff is large or risky (security, authorization, tenant scoping, money, migrations or other data changes, concurrency), suggest `high` in one line and wait for the answer. Don't wait when the review is a step of other work or another agent started you: do the review you were asked for, and put the suggestion in the report.
 - If the agent tool has no `effort` option, `high` can't run as described. Say so, name the fix (Claude Code 2.1.292 or later), and ask how to go on.
-- Codex has no reviewer agents, so the model and effort are the session's own. For `high`, say so, and that the user can raise them in the session, then review.
+- Codex has no reviewer agents, so `low`, `high` and no level run the same there, on the session's own model and effort. When the user asks for `high`, or you would suggest it, say that in one line, add that they can raise both in the session, and review without waiting.
 
 ## Steps
 
@@ -31,7 +32,7 @@ The first argument, or the user's words ("a high review"), sets the level. Any o
    - Defect: the contract's defect checks, silent failures included.
    - Spec: the spec text, read-only; read tickets only through a read-only route the user has approved. Skip when there is no spec.
    - Standards: design review of the diff against every principle, gate and example in the loaded standards and design files, and the repository standards found. The smell baseline is the floor, not the scope.
-   Except at `low`, for a large or risky diff, split Defect into parallel specialists: `security-reviewer`, `silent-failure-hunter`, and a general reviewer.
+   Only when no level was given, for a large or risky diff, split Defect into parallel specialists: `security-reviewer`, `silent-failure-hunter`, and a general reviewer.
    Without subagents (Codex), run the axes one after another, finishing and writing down each before the next; the fresh-context guarantee does not hold there, so say so in the report.
 3. Give every reviewer the same brief: the path of the saved diff, the commit list, the paths of new untracked files, its axis, the instruction to read `references/code-review.md` and the four standards and design files from step 1 (give every absolute path) and follow its gate, tiers and evidence rules, and these overrides, which win over any agent's own prompt: read-only; no tests, linters, static analysis or dependency audits; no APPROVE or BLOCK verdicts; no posting anywhere; return `Axis | Tier | File : Line | Issue` rows with their evidence, or "none", in under about 400 words, not counting the lists of unclear names and useless comments.
 4. Merge: dedup the same issue across reviewers into one finding with the strongest evidence. Keep the axes separate and never rerank across them.

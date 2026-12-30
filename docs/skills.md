@@ -58,7 +58,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 
 ### `code-review` levels
 
-Type the level after the name.
+Type the level after the name, such as `/frodo:code-review high`. Keep the `frodo:`, because Claude Code has its own `/code-review` with some of the same level names.
 
 | Level | Reviewers | Use it for |
 |---|---|---|
