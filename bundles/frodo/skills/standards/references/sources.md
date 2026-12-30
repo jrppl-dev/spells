@@ -55,6 +55,7 @@ Labels used in the core files:
 - [Shore] Jim Shore, Fail Fast, IEEE Software 2004 (martinfowler.com/ieeeSoftware/failFast.pdf)
 - [King] Alexis King, Parse, don't validate, 2019 (lexi-lambda.github.io)
 - [Minsky] Yaron Minsky, Effective ML (blog.janestreet.com/effective-ml-revisited/): "make illegal states unrepresentable"
+- [Rails] David Heinemeier Hansson, The Rails Doctrine, "Convention over Configuration" (rubyonrails.org/doctrine)
 - [LoD] Lieberherr and Holland, Law of Demeter (ccs.neu.edu/home/lieber/LoD.html)
 - [AvC] Ousterhout and Martin, A Philosophy of Software Design vs Clean Code (github.com/johnousterhout/aposd-vs-clean-code)
 

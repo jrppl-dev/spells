@@ -18,6 +18,7 @@ Loaded by the design gate in the standards skill's senior-engineering.md for non
 - DRY: "Every piece of knowledge must have a single, unambiguous, authoritative representation within a system." Not all code duplication is knowledge duplication: identical code with different intent stays separate [PragProg].
 - YAGNI: a capability presumed for the future "should not be built now"; it "does not apply to effort to make the software easier to modify" [Fowler:Yagni]. Giving a real invariant an owner today is modifiability work, not a presumed feature (house inference).
 - KISS: the least machinery that solves the stated problem: fewer things to understand, not fewer lines (the standards skill's senior-engineering.md, "Readable code"). An aphorism of aerospace origin with no software source.
+- Convention over Configuration: follow the codebase's convention, else the framework's default, for file locations, settings and the names the framework looks up; "by giving up vain individuality, you can leapfrog the toils of mundane decisions" [Rails]. Add an option, setting or override only for a need that exists today (house).
 - Tell, Don't Ask: "Don't get values from an object, transform them, and then stick them back. Make the object do the work" [PragProg]. Fowler notes it can remove useful query methods and does not apply it rigidly [Fowler:TellDontAsk].
 - Law of Demeter: "Only talk to your friends" [LoD].
 - "Favor object composition over class inheritance" [GoF ch. 1].

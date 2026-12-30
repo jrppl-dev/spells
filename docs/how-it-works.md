@@ -31,7 +31,7 @@ They cover what the agent must check and what needs your approval. In short:
 - Facts get checked before they are stated.
 - Nothing is changed, sent or deleted without your approval.
 - Secrets stay out of code, commits and replies.
-- Coding standards load before any code work.
+- Coding standards load before any code work. SOLID, KISS and the other design principles are checked on every code change, even where `frodo` is off.
 
 [Read them in full](../bundles/gandalf/instructions.md). To change them, see [Contributing](../CONTRIBUTING.md).
 
