@@ -43,8 +43,15 @@ The rules are the repository's CODING_STANDARDS.md and CONTRIBUTING.md when pres
 
 Judge the diff as a design reviewer against every principle, gate and Bad example in those files, not against a list in this contract. For each changed or added module, ask what the files ask of new code: where each rule should live, which way dependencies point, how many reasons the module has to change, whether each abstraction fits its callers, whether a simpler way meets the requirement with what the codebase already has, and what the change makes harder to change, run or undo. Then report every place the diff departs from that. The smell baseline below is a floor, not the scope. A departure from a rule the files state as a rule is Must-fix; one that rests on a heuristic is Consider.
 
-Smell baseline [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `code-design-patterns` skill's references/refactoring.md ("Smell to refactoring"):
-- Mysterious Name: a name that does not say what the thing is or does. Rename.
+### Names and comments
+Always Must-fix, in every review and whoever wrote the code, tests included. The change is not ready to merge while one is open. Check every name and comment the diff adds or changes, and the comments it left in code it edited:
+- Unclear name (Mysterious Name [R2 ch. 3]): it does not say what the thing is or does, says something else, breaks "Names" or "Method names" in senior-engineering.md, reuses a codebase term for another concept, or says where data came from instead of what it is. Give the better name and what the present one hides or gets wrong. A name that is already clear passes, even when you would choose another.
+- Useless comment (Comments [R2 ch. 3]): any comment outside the single exception in senior-engineering.md, "Zero comments", and any commented-out code. Say what replaces it: nothing, a rename, an extracted function or a test. When a comment holds a reason you cannot confirm, ask about it instead of asking to delete it.
+
+Group them in one finding for names and one for comments, and list every place with file and line. These lists do not count towards the word limit. A comment or name that a written repository standard requires passes.
+
+### Smell baseline
+From [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `code-design-patterns` skill's references/refactoring.md ("Smell to refactoring"):
 - Duplicated Code: the same code structure in more than one place. Extract the shared shape.
 - Feature Envy: a function that talks more to another module's data than to its own. Move Function onto that data.
 - Data Clumps: the same few data items together in several places. Extract Class or Introduce Parameter Object.
@@ -56,14 +63,14 @@ Smell baseline [R2 ch. 3], applied even when the repository documents nothing. S
 - Message Chains: long navigation through intermediate objects. Hide Delegate, or move the use down the chain.
 - Middle Man: half a class's methods delegate elsewhere. Remove Middle Man.
 - Refused Bequest: a subclass refuses the superclass interface; replace the inheritance with delegation. A subclass that ignores only some inherited behaviour is rarely worth a finding.
-- Comments: any comment outside the single exception in the `standards` skill's senior-engineering.md, "Zero comments", and any commented-out code. Extract Function or rename, then delete it. Report only added or changed comments, and those the change left in code it edited.
 
-When the review is of the agent's own change ("Independent review" in the `standards` skill), these are also Must-fix: an added or changed comment, or commented-out code, that "Zero comments" does not allow; a new name that reuses an existing codebase term for another concept or says where data came from instead of what it is; a new method name that does not show whether the call reads or changes state (`standards` skill, Code rules, Method names); a partial-update merge outside the owner of the data; a DTO method that decides domain meaning; any code matching an example marked Bad in the `standards` skill's references/examples.md.
+### Own changes and regressions
+When the review is of the agent's own change ("Independent review" in the `standards` skill), these are also Must-fix: a partial-update merge outside the owner of the data; a DTO method that decides domain meaning; any code matching an example marked Bad in the `standards` skill's references/examples.md.
 
 Regressions are Must-fix: the diff violates the regression guard in the `standards` skill's senior-engineering.md ("Refactoring rules"), or changes behaviour while claiming a refactor, or deletes tests that covered the moved behaviour, or edits a test's expected result in a refactoring without the user's confirmation. Updating a test tied only to the old structure is not a regression when it still checks the same behaviour. A method, parameter or signature kept only because tests call it is also Must-fix ("Refactor even when tests break"). Cite the guard.
 
 ## Tiers and output
-- Must-fix: security, correctness or data integrity, including a spec gap that makes behaviour wrong, a clear breach of a written standard, or a regression. Consider: a real but non-blocking reliability, test or performance issue, scope creep, a debatable standards call, or a smell. Drop nits. Separate required changes from suggestions [Google:Review].
+- Must-fix: security, correctness or data integrity, including a spec gap that makes behaviour wrong, a clear breach of a written standard, an unclear name or useless comment ("Names and comments"), or a regression. Consider: a real but non-blocking reliability, test or performance issue, scope creep, a debatable standards call, or a smell. Drop nits. Separate required changes from suggestions [Google:Review].
 - A defect finding needs a failure walkthrough, file and line, impact and fix direction; drop unverified defect theories. A standards or smell finding needs the rule or smell with its key, the quoted hunk, file and line, and the fix.
 - Output a compact table `# | Axis | Tier | File : Line | Issue`, then short sections per finding, Must-fix first. Keep the axes separate; do not merge or rerank across them. Put supporting call sites in rows tagged `context`. Give each Must-fix about behaviour its proof mark from `prove.md`, when that step ran. After the findings, list the refactors to do, in order, each by its catalog name, with the file and the finding it fixes; leave the list out when there are none. Keep each axis under about 400 words. End with one line per axis (finding count and its worst issue) and a one-line Clean note for checked dimensions with no findings.
 - Never post findings to a PR or issue (global instructions); drafted text for the user to post is plain text, no backticks or double-asterisk bold.
