@@ -15,7 +15,7 @@ expectations=$(task_expectations "$a")
 runs=${a%%/runs/*}/runs
 root=$(blind_root_of "$a")
 mkdir -p "$root" "$runs/pairwise"
-categories=$(sed -n '/^## Categories/,/^## Output/p' "$here/../references/quality-rubric.md" | sed '$d')
+categories=$(sed -n '/^## Categories/,$p' "$here/../references/quality-rubric.md")
 tools="Read Grep Glob Bash(git -C one diff *) Bash(git -C two diff *) Bash(git -C one log *) Bash(git -C two log *) Bash(git -C one show *) Bash(git -C two show *)"
 prompt="You are a senior reviewer comparing two independent implementations of the same task. ./one and ./two are repositories at the same base commit; each holds one implementation as a staged, uncommitted change (\`git -C one diff --cached\`, \`git -C two diff --cached\`). Read the surrounding code, callers and closest existing implementations as needed. Do not run anything and do not edit any file. Which implementation is in which folder is random.
 
