@@ -17,7 +17,7 @@ const COLUMNS = 104
 const BASE = {
   email: 'gandalf@example.com', model: 'Opus 5.6', path: '~/projects/moria', branch: 'main', warnAt: limit('WARN_AT'), handoffAt: limit('HANDOFF_AT'),
   fiveHour: { used: 28, resetsAt: '18:40' }, week: { used: 41, resetsAt: 'Thu' },
-  used: { SKILL: ['frodo:tdd'], AGENT: ['gandalf:reviewer'], MCP: [] },
+  used: { SKILL: ['frodo:tdd'], AGENT: ['frodo:reviewer'], MCP: [] },
 }
 const SCENES = [
   { file: 'statusline-default', theme: 'default', columns: 120, data: { tokens: 42000 } },

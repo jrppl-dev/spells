@@ -1,7 +1,7 @@
 {
   "name": "gandalf",
-  "version": "0.23.0",
-  "description": "Gandalf: global instructions, handoff, recap, context, agents and everyday skills",
+  "version": "0.24.0",
+  "description": "Gandalf: global instructions, handoff, recap, context and everyday skills",
   "author": {
     "name": "jrppl-dev",
     "url": "https://github.com/jrppl-dev"

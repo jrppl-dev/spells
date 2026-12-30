@@ -10,11 +10,10 @@ bundles/
 │   ├── instructions.md   the shared rules
 │   ├── style.md          the default writing style, which people can replace
 │   ├── skills/           one folder per skill
-│   ├── agents/           Claude Code agents
 │   ├── hooks/            loads the rules, runs the secrets guard
 │   ├── statusline/       the status line and its themes
 │   └── profile-switch/   opens another account in the same tab
-├── frodo/                coding skills
+├── frodo/                coding skills, and agents for Claude Code
 ├── galadriel/            web design skills
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures

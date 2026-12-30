@@ -10,7 +10,7 @@
 
 | Bundle | What is inside | Where to turn it on |
 |---|---|---|
-| **`gandalf`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
+| **`gandalf`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also a status line. | Everywhere |
 | **`frodo`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
 | **`galadriel`** | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
 

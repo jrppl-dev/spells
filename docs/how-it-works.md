@@ -59,12 +59,13 @@ It can also stop harmless commands that only mention `.env`.
 
 ## The agents
 
-Helpers that Claude Code can hand work to. Codex does not get them.
+Helpers that Claude Code can hand work to. They come with `frodo`, and its skills start them. Codex does not get them.
 
 | Agent | Does |
 |---|---|
-| [`developer`](../bundles/gandalf/agents/developer.md) | Makes one small, clear code change, with tests |
-| [`reviewer`](../bundles/gandalf/agents/reviewer.md) | Senior engineer and architect. Reviews a change without editing it. Uses the `code-review` rules where `frodo` is on |
+| [`developer`](../bundles/frodo/agents/developer.md) | Makes one small, clear code change, with tests |
+| [`judge`](../bundles/frodo/agents/judge.md) | Runs the checks on a finished change and says pass, fail or not checked for each thing that was agreed. Never sees how the code was made |
+| [`reviewer`](../bundles/frodo/agents/reviewer.md) | Senior engineer and architect. Reviews a change without editing it. Uses the `code-review` rules |
 
 ## Claude Code and Codex side by side
 
@@ -73,7 +74,7 @@ Helpers that Claude Code can hand work to. Codex does not get them.
 | Shared rules and guard | Yes | Yes, after you approve the hooks |
 | Skills | Yes | Yes |
 | Call a skill | `/gandalf:recap` | `$gandalf:recap` |
-| `developer` and `reviewer` agents | Yes | No |
+| `developer`, `judge` and `reviewer` agents | Yes | No |
 | Status line and themes | Yes | No |
 | Switch account in the same tab | Yes, in a terminal | No, it gives a command |
 | Whiteboard in `brainstorming` | Yes, signed in with claude.ai | No, it uses text |
