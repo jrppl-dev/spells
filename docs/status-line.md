@@ -23,7 +23,7 @@ It shows how much room and quota you have left, so nothing runs out by surprise.
 
 <p><img src="img/statusline-fallout.svg" alt="The fallout theme: amber text, block gauges" width="100%"></p>
 
-If you picked a theme before, you keep it. Run `/statusline-theme default` to go back to the default.
+Updates keep your theme, except the [move from the old names](install.md#move-from-the-old-names). Run `/statusline-theme default` to go back to the default.
 
 Other open sessions change within a few seconds.
 
