@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "spells-base",
+      "name": "gandalf",
       "source": {
         "source": "local",
-        "path": "./bundles/base"
+        "path": "./bundles/gandalf"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -17,10 +17,10 @@
       "category": "Productivity"
     },
     {
-      "name": "spells-dev",
+      "name": "frodo",
       "source": {
         "source": "local",
-        "path": "./bundles/dev"
+        "path": "./bundles/frodo"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -29,10 +29,10 @@
       "category": "Productivity"
     },
     {
-      "name": "spells-design",
+      "name": "galadriel",
       "source": {
         "source": "local",
-        "path": "./bundles/design"
+        "path": "./bundles/galadriel"
       },
       "policy": {
         "installation": "AVAILABLE",

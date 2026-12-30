@@ -11,12 +11,14 @@ You start at the folders and fly into the code. Green is changed, grey is not.
 
 | You want to see | Type in Claude Code |
 |---|---|
-| Your changes | `/spells-dev:code-review-3d` |
-| One PHP or Python file, with who calls it and what it calls | `/spells-dev:code-review-3d src/Entity/Post.php` |
+| Your changes | `/frodo:code-review-3d` |
+| One PHP or Python file, with who calls it and what it calls | `/frodo:code-review-3d src/Entity/Post.php` |
 
-In Codex, type `$` instead of `/`. It needs [`spells-dev` turned on](install.md#turn-on-spells-dev-in-one-project) in the project.
+In Codex, type `$` instead of `/`. It needs [`frodo` turned on](install.md#turn-on-frodo-in-one-project) in the project.
 
 The pictures below show Symfony's public blog app, with a made-up change.
+
+<p align="center"><img src="img/meme-brain.jpg" alt="The expanding brain meme: read the diff, see who calls it, walk through the tunnel, talk to Claude about it" width="480"></p>
 
 ## 1. Pick a change
 
@@ -43,8 +45,6 @@ Press **Shift** twice to search, as in PhpStorm. It finds classes, methods, file
 **Map** shows who calls what. Here scrolling zooms, and **Cmd** or **Alt** with scrolling moves the view.
 
 <p><img src="img/review-3d-map.jpg" alt="Map view: methods joined by lines that show the calls" width="100%"></p>
-
-<p><img src="img/review-3d-portal.jpg" alt="Gandalf walks into a tunnel of glowing frames, with JARVIS at his shoulder" width="100%"></p>
 
 **Tunnel** puts each called method inside the one that calls it. Scroll to go deeper.
 
@@ -74,7 +74,7 @@ Talk about the code while you look at it. Claude knows what is on your screen, a
 
 To speak instead of typing, open the session in the Claude desktop app and click **Talk to Claude**. Click the glowing hologram on the page to jump to the session that opened it. It cannot start the call by itself.
 
-Other agents and scripts can show ideas too: see [the format](../bundles/dev/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
+Other agents and scripts can show ideas too: see [the format](../bundles/frodo/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
 
 ## Good to know
 

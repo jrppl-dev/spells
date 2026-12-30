@@ -23,7 +23,7 @@ It shows how much room and quota you have left, so nothing runs out by surprise.
 
 <p><img src="img/statusline-fallout.svg" alt="The fallout theme: amber text, block gauges" width="100%"></p>
 
-If you picked a theme before, you keep it. Run `/statusline-theme default` to go back to the default.
+Updates keep your theme, except the [move from the old names](install.md#move-from-the-old-names). Run `/statusline-theme default` to go back to the default.
 
 Other open sessions change within a few seconds.
 
@@ -44,6 +44,8 @@ Other open sessions change within a few seconds.
 > It shows your email and folder names. Hide them before you share a screenshot.
 
 ## When the context gets big
+
+<p align="center"><img src="img/meme-fine.jpg" alt="The dog in the burning room, in a wizard hat. Context: 300,000 tokens. This is fine." width="400"></p>
 
 <p><img src="img/statusline-handoff.svg" alt="The fallout theme past the limit: a full red context gauge and the handoff command" width="100%"></p>
 
@@ -67,8 +69,8 @@ It needs Claude Code 2.1.358 or later. In the terminal, a `statusLine` in your o
 
 ## Add a theme
 
-1. Copy a theme in [`themes.js`](../bundles/base/statusline/themes.js) and add its name to `themes`. Use colors 16 to 255.
-2. Run `claude plugin test bundles/base`.
+1. Copy a theme in [`themes.js`](../bundles/gandalf/statusline/themes.js) and add its name to `themes`. Use colors 16 to 255.
+2. Run `claude plugin test bundles/gandalf`.
 3. Follow [Release a change](../CONTRIBUTING.md#release-a-change).
 
 The pictures here come from the real code. Redraw them with `node docs/img/statusline.mjs`.

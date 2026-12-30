@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-BUILD = Path(__file__).resolve().parent.parent / "bundles/dev/skills/code-explainer/scripts/build.py"
+BUILD = Path(__file__).resolve().parent.parent / "bundles/frodo/skills/code-explainer/scripts/build.py"
 
 
 class BuildPage(unittest.TestCase):

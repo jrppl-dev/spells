@@ -6,7 +6,7 @@ Please do not open a public issue for security problems.
 
 Report privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**. Only the maintainer can see the report.
 
-No such button? GitHub does not offer it on private repositories. Message the maintainer directly instead.
+No such button? Then private reports are switched off. Message the maintainer directly, and keep the details out of public issues.
 
 Include what you found, how to reproduce it, and the impact you expect.
 

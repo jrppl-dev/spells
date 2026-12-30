@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 sys.dont_write_bytecode = True
-SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "bundles/dev/skills/code-review-3d/scripts"
+SCRIPTS = pathlib.Path(__file__).resolve().parent.parent / "bundles/frodo/skills/code-review-3d/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import call_map
