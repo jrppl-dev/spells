@@ -13,7 +13,7 @@ bundles/                  each bundle has its own README.md
 │   ├── hooks/            loads the rules, runs the secrets guard
 │   ├── statusline/       the status line and its themes
 │   └── profile-switch/   opens another account in the same tab
-├── frodo/                coding skills, and agents for Claude Code
+├── frodo/                coding skills and agents
 ├── galadriel/            web design skills
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures

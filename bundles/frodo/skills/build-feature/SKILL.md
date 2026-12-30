@@ -108,8 +108,8 @@ Ask: accept, change something, or drop it. On a yes, commit and open the pull re
 
 Prepare it, don't do it: what goes live, how to see that it works, what tells you it is broken, how to go back, and whether data changes survive going back. The user releases, or approves the pipeline's own approval step. Never merge to a protected branch, deploy, publish or run a production migration without a yes to that exact action.
 
-## Without agents
+## In Codex
 
-In Codex, and wherever these agents are missing, do each step yourself, one after another, writing each result down before the next. Say in the Gate 2 report that nobody independent judged the work, and suggest a new session that gets only the plan and the diff.
+Read [codex-agents.md](../code-review/references/codex-agents.md) before the first step that starts an agent. It says how the architects, `developer`, `reviewer` and `judge` run as Codex subagents, and what to do when there are none.
 
 First use in a project: suggest [project-setup.md](references/project-setup.md), which puts the gates where an agent cannot skip them.

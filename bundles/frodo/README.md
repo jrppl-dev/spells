@@ -22,7 +22,7 @@
 
 His [coding standards](skills/standards/SKILL.md) load before any code work. You don't have to ask.
 
-In Claude Code his skills can also start three [agents](agents): `developer` writes one change with tests, `reviewer` checks a change without editing it, and `judge` runs the checks and says pass or fail.
+His skills can also start three [agents](agents): `developer` writes one change with tests, `reviewer` checks a change without editing it, and `judge` runs the checks and says pass or fail.
 
 In Codex, type `$` instead of `/`. The architecture review starts from Claude Code only. [See all his skills](../../docs/skills.md#frodo).
 

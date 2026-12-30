@@ -13,7 +13,7 @@
     {
       "name": "frodo",
       "source": "./bundles/frodo",
-      "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills; in Claude Code also agents"
+      "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills, with agents"
     },
     {
       "name": "galadriel",

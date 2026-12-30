@@ -1,7 +1,7 @@
 {
   "name": "frodo",
   "version": "0.31.0",
-  "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills; in Claude Code also agents",
+  "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills, with agents",
   "author": {
     "name": "jrppl-dev",
     "url": "https://github.com/jrppl-dev"

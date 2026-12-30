@@ -59,7 +59,9 @@ It can also stop harmless commands that only mention `.env`.
 
 ## The agents
 
-Helpers that Claude Code can hand work to. They come with `frodo`, and its skills start them. Codex does not get them.
+Helpers that Claude Code and Codex can hand work to. They come with `frodo`, and its skills start them.
+
+A Codex plugin can't install agents. There, the skill starts Codex's own subagents and each one reads the same agent file, so there is nothing extra to set up. One difference: in Codex, `judge` and `reviewer` are told not to edit, but nothing locks them. The skill checks afterwards that no file changed.
 
 | Agent | Does |
 |---|---|
@@ -74,7 +76,7 @@ Helpers that Claude Code can hand work to. They come with `frodo`, and its skill
 | Shared rules and guard | Yes | Yes, after you approve the hooks |
 | Skills | Yes | Yes |
 | Call a skill | `/gandalf:recap` | `$gandalf:recap` |
-| `developer`, `judge` and `reviewer` agents | Yes | No |
+| `developer`, `judge` and `reviewer` agents | Yes | Yes, when a skill starts them |
 | Status line and themes | Yes | No |
 | Switch account in the same tab | Yes, in a terminal | No, it gives a command |
 | Whiteboard in `brainstorming` | Yes, signed in with claude.ai | No, it uses text |
