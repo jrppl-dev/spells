@@ -60,9 +60,8 @@ start=$(git -C "$wt" rev-parse HEAD)
 cfg=${EVAL_CONFIG_FILES:-}
 if [ -z "$cfg" ]; then
   for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" "${CODEX_HOME:-$HOME/.codex}/AGENTS.md"; do [ -e "$f" ] && cfg="$cfg $f"; done
-  # The standards and code-design-patterns skills are part of the configuration: record them too (plugin copies, resolved from this script's location).
+  # The standards skill is part of the configuration: record it too (plugin copy, resolved from this script's location).
   std=$(cd "$(dirname "$0")/../../../../bundles/frodo/skills/standards" 2>/dev/null && pwd) && cfg="$cfg $std"
-  cdp=$(cd "$(dirname "$0")/../../../../bundles/frodo/skills/code-design-patterns" 2>/dev/null && pwd) && cfg="$cfg $cdp"
 fi
 {
   i=0

@@ -1,6 +1,6 @@
 # Design Principles and Patterns
 
-Loaded by the design gate in the standards skill's senior-engineering.md for non-trivial code changes. It is a decision aid and a shared vocabulary, independent of language and framework. Keys in brackets resolve in the standards skill's references/sources.md; a rule with no key is local policy and states its basis where it has one; `(unverified)` marks a source whose text was not checked. When a change applies an entry, name it and its key in the reply.
+Loaded by the design gate in senior-engineering.md for non-trivial code changes. It is a decision aid and a shared vocabulary, independent of language and framework. Keys in brackets resolve in sources.md; a rule with no key is local policy and states its basis where it has one; `(unverified)` marks a source whose text was not checked. When a change applies an entry, name it and its key in the reply.
 
 ## How to use it
 1. Name the forces first. "Consider what should be variable in your design" [GoF ch. 1]. Also name what must stay consistent and what can fail.
@@ -17,7 +17,7 @@ Loaded by the design gate in the standards skill's senior-engineering.md for non
 - Dependency Inversion: "High level modules should not depend upon low level details" [Martin:SOLID]. Declaring the interface in the client's package, apart from its implementation, is Separated Interface [PoEAA].
 - DRY: "Every piece of knowledge must have a single, unambiguous, authoritative representation within a system." Not all code duplication is knowledge duplication: identical code with different intent stays separate [PragProg].
 - YAGNI: a capability presumed for the future "should not be built now"; it "does not apply to effort to make the software easier to modify" [Fowler:Yagni]. Giving a real invariant an owner today is modifiability work, not a presumed feature (house inference).
-- KISS: the least machinery that solves the stated problem: fewer things to understand, not fewer lines (the standards skill's senior-engineering.md, "Readable code"). An aphorism of aerospace origin with no software source.
+- KISS: the least machinery that solves the stated problem: fewer things to understand, not fewer lines (senior-engineering.md, "Readable code"). An aphorism of aerospace origin with no software source.
 - Convention over Configuration: follow the codebase's convention, else the framework's default, for file locations, settings and the names the framework looks up; "by giving up vain individuality, you can leapfrog the toils of mundane decisions" [Rails]. Add an option, setting or override only for a need that exists today (house).
 - Tell, Don't Ask: "Don't get values from an object, transform them, and then stick them back. Make the object do the work" [PragProg]. Fowler notes it can remove useful query methods and does not apply it rigidly [Fowler:TellDontAsk].
 - Law of Demeter: "Only talk to your friends" [LoD].
@@ -85,14 +85,14 @@ Loaded by the design gate in the standards skill's senior-engineering.md for non
 ## Legacy versus current patterns
 A codebase can hold more than one way of doing the same job; the most common one is not necessarily the one to copy.
 - Check direction, not only count: when each pattern's files were added, and which pattern the newest commits use. A pattern added in one batch and not since is legacy.
-- Extend the current pattern. When the change lives inside legacy code, refactor the edited code toward the current pattern first (see the standards skill's senior-engineering.md, "Refactoring rules").
+- Extend the current pattern. When the change lives inside legacy code, refactor the edited code toward the current pattern first (see senior-engineering.md, "Refactoring rules").
 - Outside the edited code, name the inconsistency in the design note or PR description. Fowler is looser and fixes small things on sight, "but another day often doesn't come" [Fowler:Opportunistic]; the house rule is stricter to keep changes reviewable [Google:SmallCL].
 - Strangler approach: new behaviour goes through the new pattern while the legacy path is left in place until a planned migration. Fowler describes it for systems: "small additions, often new features, that are built on top of, yet separate to the legacy code base" [Fowler:Strangler]; using it inside one codebase is an analogy.
 - Signals of legacy: raw strings or arrays crossing layers, domain rules in controllers or static helpers, no types for domain concepts, an older naming convention.
 - If the signals conflict, say so and ask.
 
 ## Refactoring
-Definitions and the smell-to-refactoring catalog are in this skill's references/refactoring.md; load it as this skill's SKILL.md says. The house rules for refactoring (scope, own commit, catalog names, regression guard, behaviour guard) are gates in the standards skill's senior-engineering.md, "Refactoring rules".
+Definitions and the smell-to-refactoring catalog are in this skill's references/refactoring.md; load it as this skill's SKILL.md says. The house rules for refactoring (scope, own commit, catalog names, regression guard, behaviour guard) are gates in senior-engineering.md, "Refactoring rules".
 
 ## Smell to pattern
 - The same conditional selecting behaviour by kind in several places: Replace Conditional with Polymorphism [R2 ch. 3]; Strategy when the conditional selects an algorithm, State when it depends on the object's state [GoF].
