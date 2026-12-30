@@ -60,6 +60,8 @@ Then ask Claude to take care of your notes. The answers show up next to them.
 
 Talk about the code while you look at it. Claude knows what is on your screen, and shows its ideas there. Ask anything: "why is it like this?", "show me another way", "draw the plan".
 
+**While Claude explains**, the lines it talks about are highlighted and the rest is dimmed. Press Escape or **Clear highlight** to see everything again.
+
 **A plan** is a diagram. Click a box to open its code.
 
 <p><img src="img/review-3d-plan.jpg" alt="A plan with three steps beside a diagram: a changed command and a controller both ask a new method, and an old method goes away" width="100%"></p>

@@ -350,6 +350,7 @@ function build() {
   if (view != 'map') for (const id in blocks) if (!before[id]) blocks[id].element.classList.add('arriving');
   markSelected();
   markNotes();
+  markHighlight();
 }
 
 function markSelected() {
@@ -650,6 +651,7 @@ function pressKey(key) {
     case 'Backspace': case '[': goBack(); break;
     case ']': goForward(); break;
     case 'n': addNote(); break;
+    case 'Escape': clearHighlight(); break;
     default: return false;
   }
   return true;
@@ -817,12 +819,17 @@ function send(noteId) {
   saving.set(noteId, job);
 }
 
+function readEditor() {
+  const { id, index } = editing, item = node(id), line = item.lines[index], known = noteAt(id, index);
+  const note = page['editor-note'].value.trim(), typed = page['editor-code'].value.trimEnd(), code = typed == line.text.trimEnd() ? '' : typed;
+  return { item, line, known, note, code, isChanged: note != (known?.[1].note || '') || code != (known?.[1].code || '') };
+}
+
 /** Saves what is typed, if it changed. */
 function keepNote() {
   if (!editing) return;
-  const { id, index } = editing, item = node(id), line = item.lines[index], known = noteAt(id, index);
-  const note = page['editor-note'].value.trim(), typed = page['editor-code'].value.trimEnd(), code = typed == line.text.trimEnd() ? '' : typed;
-  if (note == (known?.[1].note || '') && code == (known?.[1].code || '')) return;
+  const { item, line, known, note, code, isChanged } = readEditor();
+  if (!isChanged) return;
   const noteId = known?.[0] || Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => byte.toString(16).padStart(2, '0')).join('');
   if (note || code) notes[noteId] = { file: item.file, line: line.no, method: item.name, original: line.text, note, code, status: 'open', answer: '' };
   else delete notes[noteId];

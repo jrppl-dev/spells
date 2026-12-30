@@ -16,7 +16,8 @@ from programs import DEVNULL, start_program
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 PAGE_FILES = {"": ("page.html", "text/html"), "page.css": ("page.css", "text/css"), "page.js": ("page.js", "text/javascript"),
-              "ideas.js": ("ideas.js", "text/javascript"), "visits.js": ("visits.js", "text/javascript")}
+              "ideas.js": ("ideas.js", "text/javascript"), "visits.js": ("visits.js", "text/javascript"),
+              "highlight.js": ("highlight.js", "text/javascript")}
 IDLE_SECONDS = 1800
 # a page started before an update of the skill must not be used after it
 VERSION = hashlib.sha256(b"".join(file.read_bytes() for file in sorted(Path(__file__).parent.glob("*.py")))).hexdigest()[:16]

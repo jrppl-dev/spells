@@ -57,11 +57,14 @@ Words alone are hard to follow, so show what you mean:
 | Command | Use |
 |---|---|
 | `look OUT` | What is on their screen: method, file, lines or idea. Run it when they say "this" or "here", and before you talk about code. |
-| `go OUT FILE:LINE` | Moves the page to the code you talk about. It must be code the page already holds. |
+| `go OUT FILE:FROM-TO` | Opens the code you talk about, highlights those lines and dims the rest. `FILE:LINE` for one line. It must be code the page already holds. It prints what the page did. |
+| `clear OUT` | Removes the highlight. |
 | `show OUT` | Shows an idea, given as JSON on standard input. It opens by itself. |
 | `hide OUT ID` | Removes an idea. |
 
 Run them inside the project, or add `--project FOLDER` to `show` and `go`. Any other agent can use them too.
+
+**When you explain code, highlight it.** Before each point, run `go` with only the lines that point is about, then explain them. Move the highlight as you move on, and run `clear` when you finish. If `go` says the page did not show the lines, tell the user which file and lines you mean instead of assuming they see them.
 
 An idea has a `title` and any of these parts:
 
