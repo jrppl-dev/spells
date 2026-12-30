@@ -41,6 +41,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-spells-dev-i
 
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
+| [code-analysis](../bundles/dev/skills/code-analysis/SKILL.md) | You call it | Two Claude judges and one Codex judge say whether a solution is too big for its goal, and how to make it simpler. Nothing changes until you pick. It costs several times more than a review, sends the code to your Codex account, and starts from Claude Code only. | `/spells-dev:code-analysis src/Checkout` |
 | [code-design-patterns](../bundles/dev/skills/code-design-patterns/SKILL.md) | By itself | A catalog of design patterns and code smells. Works with `standards`. | "Which pattern fits here?" |
 | [code-explainer](../bundles/dev/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `.code-maps/` in your project. | "Explain my changes" |
 | [code-review](../bundles/dev/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Tests its fix for serious bugs in a throwaway copy. Add `judges` for a deeper review by Claude, Codex and a second Claude: it costs several times more, sends the changes to your Codex account, and starts from Claude Code only. | "Review this branch", `/spells-dev:code-review judges` |
