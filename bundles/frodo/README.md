@@ -18,6 +18,7 @@
 | find a stubborn bug | "Diagnose this" |
 | write the test first | "Build this test-first" |
 | build a feature from idea to release, deciding at three stops | `/frodo:build-feature` |
+| refactor code by your own guidelines, with the same behaviour | `/frodo:refactor` |
 | check a whole solution | `/frodo:architecture-review` |
 
 His [coding standards](skills/standards/SKILL.md) load before any code work. You don't have to ask.

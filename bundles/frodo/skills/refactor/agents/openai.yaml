@@ -1,0 +1,5 @@
+interface:
+  display_name: "Refactor"
+  short_description: "Improve code by your guidelines while its behaviour stays the same, with two stops where you decide"
+policy:
+  allow_implicit_invocation: false
