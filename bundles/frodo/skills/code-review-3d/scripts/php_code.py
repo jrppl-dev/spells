@@ -12,8 +12,6 @@ from language import Language, create_file_symbol, join_names
 from programs import run_program
 
 HERE = Path(__file__).resolve().parent
-SYMFONY_START = ("symfony/http-kernel/HttpKernel.php", "symfony/http-kernel/Kernel.php",
-                 "symfony/runtime/Runner/Symfony/HttpKernelRunner.php")
 QUOTED = r"'((?:[^'\\]|\\.)*)'"     # a text in PHP's single quotes
 
 
@@ -61,7 +59,7 @@ class Php(Language):
             return
         for found in structures:
             if found["kind"] == "function":
-                yield {**found, "file": path, "class": "", "abstract": False, "public": True}
+                yield {**found, "file": path, "class": "", "abstract": False}
                 continue
             uses = [{**use, "file": self.relative(use["file"])} for use in found["uses"]]
             yield {**found, "uses": uses, "file": path, "class": found["name"], "params": [], "returns": "", "abstract": False}
@@ -174,35 +172,6 @@ class Php(Language):
         """An attribute on a class, such as a message handler's, starts its __invoke."""
         attributes = symbol["attributes"] + (symbol["class_attributes"] if symbol["kind"] == "method" and symbol["name"] == "__invoke" else [])
         return [text for text in attributes if re.match(r"(Route|As[A-Z]\w+)", text)]
-
-    def is_framework(self, path):
-        return "symfony/" in path
-
-    def list_start_files(self, symbols):
-        if not any(self.is_controller(symbol) for symbol in symbols):
-            return []
-        return [str((self.vendor / path).relative_to(self.root)) for path in SYMFONY_START]
-
-    def is_controller(self, symbol):
-        if symbol["kind"] != "method" or not symbol["public"] or self.is_library(symbol["file"]):
-            return False
-        return any(attribute.startswith("Route") for attribute in symbol["attributes"]) or (
-            symbol["name"] == "__invoke" and any(attribute.startswith("Route") for attribute in symbol["class_attributes"]))
-
-    def link_start(self, call_map):
-        """How a request reaches a controller. Symfony goes through an interface and a variable, which reading alone cannot follow."""
-        symfony = {i.rsplit("\\", 1)[-1]: i for i in call_map.symbols if "symfony/http-kernel/" in i or "symfony/runtime/" in i}
-        controllers = [i for i, symbol in call_map.symbols.items() if self.is_controller(symbol)]
-        steps = (("HttpKernelRunner::run", b"handle", [symfony.get("Kernel::handle")]),
-                 ("Kernel::handle", b"handle", [symfony.get("HttpKernel::handle")]),
-                 ("HttpKernel::handleRaw", b"$controller", controllers))
-        for owner, name, targets in steps:
-            if owner not in symfony or not all(targets):
-                continue
-            raw = (self.root / call_map.symbols[symfony[owner]]["file"]).read_bytes()
-            for link in call_map.links[symfony[owner]]:
-                if raw[link["start"]:link["end"]] == name:
-                    link["to"] = targets
 
 
 def find_php(wanted):

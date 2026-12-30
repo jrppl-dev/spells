@@ -57,24 +57,9 @@ function measure(item) {
   item.width = Math.max(item.name.length * 14.4 + item.file.length * 9.6 + 70, longest * CHAR + 100);
 }
 
-/** The shortest chain from where the framework takes the request to this method, or the method alone when none is known. */
-function routeTo(id) {
-  const next = new Map([[id, null]]), queue = [id];
-  while (queue.length) {
-    const step = queue.shift(), above = callers[step];
-    if (!above.length && node(step).library) {
-      const chain = [];
-      for (let link = step; link != null; link = next.get(link)) chain.push(link);
-      return chain;
-    }
-    for (const caller of above) if (!next.has(caller)) { next.set(caller, step); queue.push(caller); }
-  }
-  return [id];
-}
-
 function land(id) {
-  path = withLibrary ? routeTo(id) : [id];
-  at = path.length - 1;
+  path = [id];
+  at = 0;
 }
 
 function open(id) {
@@ -118,8 +103,7 @@ function closeCall() {
 function toggleLibrary() {
   withLibrary = !withLibrary;
   const selected = current();
-  if (withLibrary) path = [...routeTo(path[0]), ...path.slice(1)];
-  else path = path.filter(isShown);
+  path = path.filter(isShown);
   if (!path.length) path = [review.files[0].start];
   at = Math.max(path.indexOf(selected), 0);
   showScene();

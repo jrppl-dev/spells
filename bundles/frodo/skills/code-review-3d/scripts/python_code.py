@@ -210,7 +210,7 @@ class Module:
     def describe_function(self, node, holder, outer, decorators):
         return {**self.describe(node), "kind": "method" if outer else "function", "name": node.name, "class": outer, "holder": holder,
                 "params": list_params(node, bool(outer) and "staticmethod" not in decorators), "returns": ast.unparse(node.returns) if node.returns else "",
-                "attributes": decorators, "class_attributes": [], "in_trait": False, "abstract": False, "public": not node.name.startswith("_")}
+                "attributes": decorators, "class_attributes": [], "in_trait": False, "abstract": False}
 
     def find_name(self, node):
         """The line and the column of the name in a definition, counted from 0."""
