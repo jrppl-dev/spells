@@ -5,7 +5,7 @@
 ## Where things are
 
 ```text
-bundles/
+bundles/                  each bundle has its own README.md
 ├── gandalf/              rules and everyday skills
 │   ├── instructions.md   the shared rules
 │   ├── style.md          the default writing style, which people can replace
@@ -46,6 +46,7 @@ claude --plugin-dir bundles/gandalf
 python3 -I tests/bundles.test.py         # guard, catalogs and docs
 python3 -I tests/code-review-3d.test.py  # the call maps need PHP, PHPStan and ty
 python3 -I tests/code-explainer.test.py  # the page builder
+python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py  # the token counter
 claude plugin validate bundles/gandalf   # and bundles/frodo, bundles/galadriel
 claude plugin test bundles/gandalf       # status line
 ```
@@ -70,7 +71,7 @@ Docs outside `bundles/` need no new version.
 | `lint` | There is a likely mistake in Python, shell scripts or the GitHub workflows |
 | `secret-scan` | A key or password is in a commit |
 | `skillspector` | A skill has a High or Critical finding, is not rated SAFE, or was not fully scanned |
-| `codeql` | It cannot scan the code. Its findings are in the **Security** tab |
+| `codeql` | Never. It only warns, in the **Security** tab |
 
 Medium and Low SkillSpector findings are only shown, in the check's summary and in the **Security** tab.
 
