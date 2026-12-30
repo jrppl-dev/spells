@@ -102,6 +102,7 @@ case $tool in
       ${BUDGET_USD:+--max-budget-usd "$BUDGET_USD"} --output-format json </dev/null) >"$out/transcript.json" 2>"$out/stderr.log" || true
     ;;
   codex)
+    codex_exit=0
     native_flags=(); [ "$variant" = native ] && native_flags=(--ignore-user-config --ignore-rules)
     codex_deny=()
     for d in "${deny[@]}"; do codex_deny+=(--config "permissions.eval.filesystem.\"$d\"=\"deny\""); done
@@ -111,7 +112,7 @@ case $tool in
       --config "projects.\"$wt\".trust_level=\"trusted\"" \
       "${codex_deny[@]}" \
       -C "$wt" \
-      -o "$out/last-message.md" "$prompt" </dev/null >"$out/transcript.log" 2>&1 || true
+      -o "$out/last-message.md" "$prompt" </dev/null >"$out/transcript.log" 2>&1 || codex_exit=$?
     ;;
   *) echo "unknown tool: $tool" >&2; exit 2 ;;
 esac
@@ -140,9 +141,15 @@ esac
 echo "standards_invoked=$standards" >"$out/standards.txt"
 echo "standards_invoked=$standards" >>"$out/config/version.txt"
 # A session that ended in an error (spend or rate limit, crash) did not do the task: mark it so no scorer compares it.
+failure=
 if [ "$tool" = claude ] && ! jq -e '.is_error == false' "$out/transcript.json" >/dev/null 2>&1; then
-  jq -r '.result // empty' "$out/transcript.json" 2>/dev/null >"$out/INVALID" || true
-  [ -s "$out/INVALID" ] || echo "no transcript" >"$out/INVALID"
+  failure=$(jq -r '.result // empty' "$out/transcript.json" 2>/dev/null || true)
+  failure=${failure:-no transcript}
+elif [ "$tool" = codex ] && { [ "$codex_exit" != 0 ] || [ ! -s "$out/last-message.md" ]; }; then
+  failure="codex exit=$codex_exit: $(tail -n 3 "$out/transcript.log")"
+fi
+if [ -n "$failure" ]; then
+  echo "$failure" >"$out/INVALID"
   echo "invalid run: $(head -c 200 "$out/INVALID"); see $out" >&2
   exit 3
 fi

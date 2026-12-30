@@ -29,9 +29,8 @@ function returnToVisit(state) {
   else ({ screen, view, path, at, withLibrary } = place);
   if (view == 'ideas' && screen == 'scene') ideaId = place.ideaId;
   visited = writeVisit();
-  showHeader();
-  if (screen == 'files') return showFiles();
-  build(); showInfo(); focus(true);
+  if (screen == 'files') { showHeader(); return showFiles(); }
+  showScene(true);
   if (eyes[visit]) { Object.assign(aim, eyes[visit]); moveNow(); }
 }
 

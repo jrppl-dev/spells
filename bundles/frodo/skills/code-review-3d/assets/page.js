@@ -102,10 +102,17 @@ function findCaller() {
 const goBack = () => { if (view == 'ideas') return stepIdea(-1); const caller = findCaller(); if (caller != null) open(caller); };
 const goForward = () => { if (view == 'ideas') return stepIdea(1); if (path[at + 1] != null) open(path[at + 1]); };
 
+function showScene(jump) {
+  showHeader();
+  build();
+  showInfo();
+  focus(jump);
+}
+
 function closeCall() {
   if (!at) return;
   path = path.slice(0, at--);
-  build(); showInfo(); showHeader(); focus();
+  showScene();
 }
 
 function toggleLibrary() {
@@ -115,8 +122,7 @@ function toggleLibrary() {
   else path = path.filter(isShown);
   if (!path.length) path = [review.files[0].start];
   at = Math.max(path.indexOf(selected), 0);
-  build(); showInfo(); showHeader();
-  focus();
+  showScene();
 }
 
 // ---------- Folders and files ----------
@@ -181,7 +187,7 @@ function openFile(file) {
   leaveIdeas();
   land(file.start);
   screen = 'scene';
-  showHeader(); build(); showInfo(); focus(true);
+  showScene(true);
 }
 
 // ---------- Blocks of code in space ----------
@@ -674,7 +680,7 @@ page.forward.onclick = goForward;
 page.library.onclick = toggleLibrary;
 page.views.onclick = event => {
   const button = event.target.closest('button');
-  if (button) { view = button.dataset.view; showHeader(); build(); showInfo(); focus(true); }
+  if (button) { view = button.dataset.view; showScene(true); }
 };
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-folder], [data-file]');
@@ -800,7 +806,7 @@ function listNotes() {
 
 function openNote({ id, index }) {
   leaveIdeas();
-  if (screen != 'scene') { land(id); screen = 'scene'; showHeader(); build(); showInfo(); focus(true); } else if (current() != id) open(id);
+  if (screen != 'scene') { land(id); screen = 'scene'; showScene(true); } else if (current() != id) open(id);
   editNote(id, index);
 }
 
