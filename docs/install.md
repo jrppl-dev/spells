@@ -11,7 +11,7 @@ First install: follow [the README](../README.md#install). This page covers every
 
 ## Turn on `spells-dev` in one project
 
-The coding skills are only useful where there is code, so turn them on project by project.
+The coding skills are only useful where there is code, so turn them on project by project. `spells-design` works the same way: change the name in the commands.
 
 **Claude Code.** Run this inside the project:
 
@@ -47,7 +47,7 @@ Codex reads the project file only when you trust that folder. Installing the plu
 ```sh
 claude plugin marketplace update spells
 claude plugin update spells-base@spells
-claude plugin update spells-dev@spells --scope local   # inside each project that has it
+claude plugin update spells-dev@spells --scope local   # inside each project that has it, same for spells-design
 ```
 
 **Codex**
@@ -68,6 +68,8 @@ Restart open sessions in both apps. They keep the old version until then.
 | Remove | `claude plugin uninstall spells-dev@spells --scope local` | `codex plugin remove spells-dev@spells` |
 
 ## Something is wrong
+
+<p align="center"><img src="img/meme-panik.jpg" alt="Panik: Codex ignores all the rules. Kalm: you only had to approve the hooks. Panik: you updated, approve them again." width="400"></p>
 
 | What you see | Likely cause | Do this |
 |---|---|---|

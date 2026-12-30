@@ -6,6 +6,8 @@
 
 ## What you get
 
+<p align="center"><img src="docs/img/meme-handshake.jpg" alt="The epic handshake meme in wizard robes. Claude Code and Codex agree on: same rules, same skills." width="480"></p>
+
 | Bundle | What is inside | Where to turn it on |
 |---|---|---|
 | **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
@@ -70,7 +72,7 @@ In Codex, type `$` instead of `/`: `$spells-base:brainstorming`. [See all skills
 
 <p align="center"><img src="docs/img/code-explainer.png" alt="A code map of the Spells status line. One part is selected, with what it does, why it is built this way and what it connects to." width="100%"></p>
 
-**Review PHP changes in 3D.** Fly through the calls, with changed code in green. Leave notes on lines and the agent handles them. [See more](docs/review-3d.md).
+**Review PHP or Python changes in 3D.** Fly through the calls, with changed code in green. Leave notes on lines and the agent handles them, or talk it over with Claude while you look. [See more](docs/review-3d.md).
 
 <p align="center"><a href="docs/review-3d.md"><img src="docs/img/review-3d-map.jpg" alt="Methods float in a dark blue space, joined by the calls between them. Changed code is green." width="100%"></a></p>
 
@@ -92,7 +94,7 @@ Claude Code shows your model, context size and quota while you work. Three looks
 
 ## The secrets guard
 
-<p align="center"><img src="docs/img/guard.jpg" alt="Gandalf on a stone bridge, holding back fire and shadow with a shield of runes" width="100%"><br><em>An agent asks to read your <code>.env</code>.</em></p>
+<p align="center"><img src="docs/img/meme-exit.jpg" alt="The highway exit meme. The sign says: ask first, or read the secrets. A car in a wizard hat, the agent, skids towards the secrets." width="480"></p>
 
 It stops any tool call that names a `.env` file or a credentials folder such as `~/.ssh`. It is a safety net, not a wall. [What it misses](docs/how-it-works.md#the-secrets-guard).
 
