@@ -27,7 +27,7 @@ For any kind of work.
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
 | [brainstorming](../bundles/gandalf/skills/brainstorming/SKILL.md) | You call it | Turns a vague idea into a short design you approve, one question at a time. In Claude Code it can use a whiteboard. | `/gandalf:brainstorming a page for my recipes` |
-| [browser](../bundles/gandalf/skills/browser/SKILL.md) | By itself | Reads a public page in Cloudflare's browser, or in a clean Chrome if that fails, when the normal way gets it empty because it needs JavaScript. Optional: it needs [an install](install.md#add-the-browser) per computer. | "Read this page, it comes back empty" |
+| [browser](../bundles/gandalf/skills/browser/SKILL.md) | By itself | Reads a public page with [Kitesurf](https://blog.cloudflare.com/kitesurf/), Cloudflare's browser, or with a clean Chrome if that fails, when the normal way gets it empty because it needs JavaScript. Optional: it needs [an install](install.md#add-the-browser) per computer. | "Read this page, it comes back empty" |
 | [caveman](../bundles/gandalf/skills/caveman/SKILL.md) | By itself | Very short answers with every fact kept. Stays on until you say "normal mode". | "Caveman mode" |
 | [context](../bundles/gandalf/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/gandalf:context` |
 | [grilling](../bundles/gandalf/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |

@@ -1,13 +1,15 @@
 ---
 name: browser
-description: Read a public web page in a real browser, Cloudflare's or a clean Chrome, when the normal web fetch returns it empty, broken or without its main content because it needs JavaScript. Not for web searches, pages the normal fetch can read, or testing the user's own app.
+description: Read a public web page with Kitesurf, Cloudflare's browser for agents, or a clean Chrome, when the normal web fetch returns it empty, broken or without its main content because it needs JavaScript. Not for web searches, pages the normal fetch can read, or testing the user's own app.
 ---
 
-Try the normal web fetch first. Use this only when that result lacks the content you need. Then try Cloudflare, and Chrome only if Cloudflare fails.
+Try the normal web fetch first. Use this only when that result lacks the content you need. Then try Kitesurf, and Chrome only if Kitesurf fails.
 
 Both tools are optional. Install one only after a clear yes from the user, and name the tool you are asking about. If they say no, use the other one if it is installed. If neither is, carry on without the page and say which page you could not read.
 
-## 1. Cloudflare
+## 1. Kitesurf
+
+[Kitesurf](https://blog.cloudflare.com/kitesurf/) is Cloudflare's browser for agents. `cf`, Cloudflare's command-line tool, sends it the address and gets the page back as Markdown. This only reads the page: no clicking, no forms.
 
 The page opens on Cloudflare's servers, so Cloudflare sees the address. Skip to Chrome when the address holds a token, a password or anything else private.
 
@@ -15,13 +17,13 @@ The page opens on Cloudflare's servers, so Cloudflare sees the address. Skip to 
 cd "$(mktemp -d)" && env -u CLOUDFLARE_API_TOKEN DO_NOT_TRACK=1 cf browser-run quick-action markdown --url "<url>" --browser kitesurf --profile spells-browser
 ```
 
-Keep the command whole. The empty folder and `env -u` stop `cf` from using a wider Cloudflare key it finds in the project. Without `--browser kitesurf`, Cloudflare uses a browser that can cost money.
+Keep the command whole. The empty folder and `env -u` stop `cf` from using a wider Cloudflare key it finds in the project. Without `--browser kitesurf`, Cloudflare uses its own Chromium instead, which can cost money.
 
 Content missing? Run it once more with `--wait-for-timeout 5000`.
 
 **`cf` is missing.** It needs Node.js. After a yes, run `npm install -g --ignore-scripts cf@1.4.0`.
 
-**The profile is missing.** Ask the user to run this and approve it in their browser. It gives access to Cloudflare's browser only:
+**The profile is missing.** Ask the user to run this and approve it in their browser. It gives access to Cloudflare's browsers only:
 
 ```sh
 env -u CLOUDFLARE_API_TOKEN cf auth create spells-browser --scopes browser-rendering.write

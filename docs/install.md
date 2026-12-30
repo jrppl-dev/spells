@@ -44,12 +44,12 @@ Codex reads the project file only when you trust that folder. Installing the plu
 
 ## Add the browser
 
-Optional. The `browser` skill reads pages that need JavaScript. It tries two tools, in this order:
+Optional. The `browser` skill reads pages that need JavaScript. It tries [Kitesurf](https://blog.cloudflare.com/kitesurf/), Cloudflare's browser for agents, and then a clean Chrome:
 
-| | Tool | Where the page opens | You need |
-|---|---|---|---|
-| 1 | [`cf`](https://github.com/cloudflare/cf), from Cloudflare | On Cloudflare's servers | Node.js and a Cloudflare account |
-| 2 | [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp), from Google | In Chrome on your computer, with an empty profile | Node.js and Google Chrome |
+| | Browser | Tool to install | Where the page opens | You need |
+|---|---|---|---|---|
+| 1 | Kitesurf | [`cf`](https://github.com/cloudflare/cf), from Cloudflare | On Cloudflare's servers | Node.js and a Cloudflare account |
+| 2 | Chrome | [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp), from Google | On your computer, with an empty profile | Node.js and Google Chrome |
 
 Ask the agent to install them, once per computer. It asks for your yes before each one. You can also run the commands yourself:
 
@@ -59,12 +59,12 @@ cf auth create spells-browser --scopes browser-rendering.write
 npm install -g --ignore-scripts chrome-devtools-mcp@1.17.0
 ```
 
-The second command opens Cloudflare in your browser. The access you approve covers Cloudflare's browser and nothing else in your account.
+The second command opens Cloudflare in your browser. The access you approve covers Cloudflare's browsers and nothing else in your account.
 
 - Cloudflare sees the address of each page it opens. The skill uses Chrome for private addresses.
 - The skill never uses your own Chrome tabs or sign-ins.
 - It turns off the usage statistics of both tools.
-- Cloudflare's browser is in beta, and free within its limits.
+- Kitesurf is in beta, and free within its limits. The skill only reads pages with it.
 
 Some sites block automated reading, and the skill stops there. Without it, everything else in `gandalf` works the same.
 
