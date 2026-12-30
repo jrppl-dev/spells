@@ -2,6 +2,7 @@
 import os
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from programs import run_program
 
@@ -37,10 +38,15 @@ def is_private(path):
     return bool(PRIVATE.search(path))
 
 
+def leads_to_private(root, path):
+    file = Path(os.path.realpath(root / path))
+    return is_private(path) or is_private(str(file.relative_to(root)) if file.is_relative_to(root) else file.name)
+
+
 def read_text(root, path):
     """The file's text, or None when it is private, binary, very large, or leads out of the project."""
     file = root / path
-    if is_private(path) or not file.is_file() or not file.resolve().is_relative_to(root) or file.stat().st_size > LARGEST_FILE:
+    if leads_to_private(root, path) or not file.is_file() or not file.resolve().is_relative_to(root) or file.stat().st_size > LARGEST_FILE:
         return None
     raw = file.read_bytes()
     return None if b"\0" in raw else raw.decode(errors="replace")

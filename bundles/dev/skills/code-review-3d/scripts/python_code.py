@@ -145,7 +145,7 @@ class Module:
         self.symbols, self.places, self.nested = [], {}, set()
         self.lines, self.tree = [], None
         self.source = b""
-        if file.is_file() and not is_private(str(file)) and file.stat().st_size <= LARGEST_FILE:
+        if file.is_file() and not is_private(str(file)) and not is_private(os.path.realpath(file)) and file.stat().st_size <= LARGEST_FILE:
             self.source = file.read_bytes()
         try:
             with warnings.catch_warnings():

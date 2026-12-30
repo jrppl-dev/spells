@@ -16,6 +16,7 @@ from changes import (
     find_root,
     git,
     is_private,
+    leads_to_private,
     list_changes,
     read_text,
 )
@@ -44,8 +45,8 @@ def build(options):
         if not opened or options.base:
             raise
         changes, compared = [], ""
-    hidden = [change.path for change in changes if is_private(change.path)]
-    changes = [change for change in changes if not is_private(change.path)]
+    hidden = [change.path for change in changes if leads_to_private(root, change.path)]
+    changes = [change for change in changes if change.path not in hidden]
     if opened:
         changes = [change for change in changes if change.path in opened]
     if not changes and not opened:
