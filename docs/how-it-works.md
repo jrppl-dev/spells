@@ -41,8 +41,6 @@ How the agent writes: short answers that start with the answer, and one question
 
 **Want another style?** Write your own in `~/.config/spells/style.md`. It replaces the default in both apps, from the next session. An empty file means no style guide. The shared rules always load, and they win when the two disagree.
 
-**No AI signatures?** Run `/spells-base:ghost on`. Commits and pull requests made on that computer then carry no Claude or Codex signature. The choice is the file `~/.config/spells/ghost`, so it stays on your computer. It starts off.
-
 ## The secrets guard
 
 **Stops** tool calls that name:
