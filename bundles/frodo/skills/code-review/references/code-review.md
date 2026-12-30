@@ -50,6 +50,14 @@ Always Must-fix, in every review and whoever wrote the code, tests included. The
 
 Group them in one finding for names and one for comments, and list every place with file and line. These lists do not count towards the word limit. A comment or name that a written repository standard requires passes.
 
+### Readability
+Check the code the diff adds or changes, read inside its whole function, against "Readable code" in senior-engineering.md. It is Must-fix when you can name all four: the item under "How" or "Limits" it breaks, the place where a newcomer who knows the language has to stop, what they must decode or remember there, and a version with the same behaviour that removes the stop without adding another. Otherwise it is taste: drop it. Code that already reads clearly passes, even when you would write it another way.
+
+- Older lines the diff did not touch are not findings: offer the `readable-code` skill in one line.
+- Extra lines are never a finding by themselves.
+- A wrapper the diff adds that only passes a call on, and that no boundary or owned rule needs, is one: report it here, not as a possible Middle Man.
+- Group the places in one finding; they do not count towards the word limit.
+
 ### Smell baseline
 From [R2 ch. 3], applied even when the repository documents nothing. Smells are heuristics [Fowler:CodeSmell], so each is Consider, written as "possible <smell>", with the catalog move from the `code-design-patterns` skill's references/refactoring.md ("Smell to refactoring"):
 - Duplicated Code: the same code structure in more than one place. Extract the shared shape.
@@ -70,7 +78,7 @@ When the review is of the agent's own change ("Independent review" in the `stand
 Regressions are Must-fix: the diff violates the regression guard in the `standards` skill's senior-engineering.md ("Refactoring rules"), or changes behaviour while claiming a refactor, or deletes tests that covered the moved behaviour, or edits a test's expected result in a refactoring without the user's confirmation. Updating a test tied only to the old structure is not a regression when it still checks the same behaviour. A method, parameter or signature kept only because tests call it is also Must-fix ("Refactor even when tests break"). Cite the guard.
 
 ## Tiers and output
-- Must-fix: security, correctness or data integrity, including a spec gap that makes behaviour wrong, a clear breach of a written standard, an unclear name or useless comment ("Names and comments"), or a regression. Consider: a real but non-blocking reliability, test or performance issue, scope creep, a debatable standards call, or a smell. Drop nits. Separate required changes from suggestions [Google:Review].
+- Must-fix: security, correctness or data integrity, including a spec gap that makes behaviour wrong, a clear breach of a written standard, an unclear name or useless comment ("Names and comments"), code that is hard to read ("Readability"), or a regression. Consider: a real but non-blocking reliability, test or performance issue, scope creep, a debatable standards call, or a smell. Drop nits. Separate required changes from suggestions [Google:Review].
 - A defect finding needs a failure walkthrough, file and line, impact and fix direction; drop unverified defect theories. A standards or smell finding needs the rule or smell with its key, the quoted hunk, file and line, and the fix.
 - Output a compact table `# | Axis | Tier | File : Line | Issue`, then short sections per finding, Must-fix first. Keep the axes separate; do not merge or rerank across them. Put supporting call sites in rows tagged `context`. Give each Must-fix about behaviour its proof mark from `prove.md`, when that step ran. After the findings, list the refactors to do, in order, each by its catalog name, with the file and the finding it fixes; leave the list out when there are none. Keep each axis under about 400 words. End with one line per axis (finding count and its worst issue) and a one-line Clean note for checked dimensions with no findings.
 - Never post findings to a PR or issue (global instructions); drafted text for the user to post is plain text, no backticks or double-asterisk bold.

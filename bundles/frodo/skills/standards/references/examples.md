@@ -115,3 +115,25 @@ Good: `calculate` reads and changes nothing; `apply` changes the product.
 Product.calculatePriceOn(date)
 Product.applyDiscount(percent)
 ```
+
+## 8. More lines, less effort
+Rule: senior-engineering.md, "Readable code"; [ReadableCode ch. 1].
+
+Bad: one line, but the reader has to unpack three decisions and remember each result.
+```
+fee = o.total > 50 ? 0 : o.express ? (o.weight > 10 ? 12 : 8) : 4
+```
+
+Good: longer, and each case is read once and forgotten.
+```
+Order.calculateDeliveryFee():
+    if this.total > FREE_DELIVERY_ABOVE:
+        return 0
+    if not this.isExpress:
+        return STANDARD_FEE
+
+    isHeavy = this.weightKg > HEAVY_PARCEL_KG
+    return isHeavy ? HEAVY_EXPRESS_FEE : EXPRESS_FEE
+```
+
+Also bad: a jump that explains nothing. `isAboveTen(weight)` only repeats `weight > 10`, so the reader opens it for nothing. Name the meaning (`isHeavy`) or compare with a named limit in place (`weight > HEAVY_PARCEL_KG`).
