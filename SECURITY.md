@@ -15,7 +15,7 @@ Include what you found, how to reproduce it, and the impact you expect.
 In scope:
 
 - Skills, hooks or scripts in the bundles that run untrusted code, escape their stated tools, or leak credentials.
-- Installer or sync steps that write outside their documented locations.
+- Hooks, or the tools the 3D review downloads, that write outside their documented locations.
 - Secrets or personal data committed to the repository.
 
 Out of scope:
