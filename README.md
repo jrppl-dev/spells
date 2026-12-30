@@ -12,8 +12,8 @@ Spells comes in three bundles. Click a name to meet them.
 
 | Bundle | What is inside | Where to turn it on |
 |---|---|---|
-| [**`gandalf`**](bundles/gandalf/README.md) | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
-| [**`frodo`**](bundles/frodo/README.md) | Coding standards, reviews, debugging, tests, code maps | Projects with code |
+| [**`gandalf`**](bundles/gandalf/README.md) | Shared rules, everyday skills, a guard for secret files. In Claude Code also a status line. | Everywhere |
+| [**`frodo`**](bundles/frodo/README.md) | Coding standards, reviews, debugging, tests, code maps, and three agents. | Projects with code |
 | [**`galadriel`**](bundles/galadriel/README.md) | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
 
 <p align="center"><img src="docs/img/meme-handshake.jpg" alt="The epic handshake meme in wizard robes. Claude Code and Codex agree on: same rules, same skills." width="480"></p>

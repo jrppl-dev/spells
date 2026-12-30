@@ -44,18 +44,36 @@ Codex reads the project file only when you trust that folder. Installing the plu
 
 ## Add the browser
 
-Optional. The `browser` skill reads pages that need JavaScript. It uses Chromium through Microsoft's [Playwright CLI](https://github.com/microsoft/playwright-cli), and needs Node.js 20 or later. Do this once per computer:
+Optional. The `browser` skill reads pages that need JavaScript. It tries two tools, in this order:
+
+| | Tool | Where the page opens | You need |
+|---|---|---|---|
+| 1 | [`cf`](https://github.com/cloudflare/cf), from Cloudflare | On Cloudflare's servers | Node.js and a Cloudflare account |
+| 2 | [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp), from Google | In Chrome on your computer, with an empty profile | Node.js and Google Chrome |
+
+Ask the agent to install them, once per computer. It asks for your yes before each one. You can also run the commands yourself:
 
 ```sh
-npm install -g @playwright/cli@0.1.27
-playwright-cli install-browser chromium
+npm install -g --ignore-scripts cf@1.4.0
+cf auth create spells-browser --scopes browser-rendering.write
+npm install -g --ignore-scripts chrome-devtools-mcp@1.17.0
 ```
 
-Without it, everything else in `gandalf` works the same. The agent asks before it installs anything.
+The second command opens Cloudflare in your browser. The access you approve covers Cloudflare's browser and nothing else in your account.
 
-It opens a separate, empty browser, without your accounts or cookies. Its page snapshots stay in `.playwright-cli/` in your project, which Git ignores.
+- Cloudflare sees the address of each page it opens. The skill uses Chrome for private addresses.
+- The skill never uses your own Chrome tabs or sign-ins.
+- It turns off the usage statistics of both tools.
+- Cloudflare's browser is in beta, and free within its limits.
 
-To remove it, run `npm uninstall -g @playwright/cli`. The downloaded browser stays in Playwright's cache folder.
+Some sites block automated reading, and the skill stops there. Without it, everything else in `gandalf` works the same.
+
+To remove both:
+
+```sh
+cf auth delete spells-browser
+npm uninstall -g cf chrome-devtools-mcp
+```
 
 ## Update
 

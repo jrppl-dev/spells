@@ -15,7 +15,6 @@
 | [Shared rules](instructions.md) | Check facts, ask before risky steps, answer briefly | Yes | Yes |
 | [Secrets guard](../../docs/how-it-works.md#the-secrets-guard) | Stops tool calls that name secret files | Yes | Yes |
 | [Skills](../../docs/skills.md#gandalf) | Help with any kind of work | Yes | Yes |
-| [Agents](agents) | `developer` writes one change with tests. `reviewer` checks a change without editing it. | Yes | No |
 | [Status line](../../docs/status-line.md) | Shows the model, the context and the quota | Yes | No |
 
 ## Try him

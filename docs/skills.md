@@ -27,7 +27,7 @@ For any kind of work.
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
 | [brainstorming](../bundles/gandalf/skills/brainstorming/SKILL.md) | You call it | Turns a vague idea into a short design you approve, one question at a time. In Claude Code it can use a whiteboard. | `/gandalf:brainstorming a page for my recipes` |
-| [browser](../bundles/gandalf/skills/browser/SKILL.md) | By itself | Reads a public page in Chromium when the normal way gets it empty because it needs JavaScript. Optional: it needs [one install](install.md#add-the-browser) per computer. | "Read this page, it comes back empty" |
+| [browser](../bundles/gandalf/skills/browser/SKILL.md) | By itself | Reads a public page in Cloudflare's browser, or in a clean Chrome if that fails, when the normal way gets it empty because it needs JavaScript. Optional: it needs [an install](install.md#add-the-browser) per computer. | "Read this page, it comes back empty" |
 | [caveman](../bundles/gandalf/skills/caveman/SKILL.md) | By itself | Very short answers with every fact kept. Stays on until you say "normal mode". | "Caveman mode" |
 | [context](../bundles/gandalf/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/gandalf:context` |
 | [grilling](../bundles/gandalf/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |
@@ -46,6 +46,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 | Skill | Starts | What it does | Try |
 |---|---|---|---|
 | [architecture-review](../bundles/frodo/skills/architecture-review/SKILL.md) | You call it | Two Claude judges and one Codex judge look at a whole solution or module, from the top down: broken architecture and patterns, then SOLID and KISS, then what can be simpler. They also list every unclear name and useless comment as must-fix. Nothing changes until you pick. It costs several times more than a review, sends the code to your Codex account, and starts from Claude Code only. | `/frodo:architecture-review src/Checkout` |
+| [build-feature](../bundles/frodo/skills/build-feature/SKILL.md) | You call it | Takes one feature from idea to ready for release: plan, build, security review, and a judge that runs the checks. You decide at three stops: the plan, the finished work, the release. Pick `small`, `normal` or `risky`; risky costs several times more. | `/frodo:build-feature normal export orders to CSV` |
 | [code-explainer](../bundles/frodo/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `.code-maps/` in your project. | "Explain my changes" |
 | [code-review](../bundles/frodo/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Unclear names, useless comments and hard-to-read code are always must-fix. Tests its fix for serious bugs in a throwaway copy. Pick a [level](#code-review-levels) for tiny or risky changes. | "Review this branch", `/frodo:code-review high` |
 | [code-review-3d](../bundles/frodo/skills/code-review-3d/SKILL.md) | You call it | Shows your PHP or Python changes, or one file, as code you can fly through. Leave notes on lines, or talk it over and see the ideas on the page. [See it](review-3d.md). | `/frodo:code-review-3d` |
@@ -68,7 +69,7 @@ Type the level after the name, such as `/frodo:code-review high`. Keep the `frod
 | `high` | The same on Opus, at high effort | Security, money, data, big changes |
 | `judges` | Two Claudes and Codex, who debate. It costs several times more and sends the changes to your Codex account. | When you want a debate |
 
-For a risky change it suggests `high`, but you decide, because it costs more. In Codex, the model and effort come from your session, and `judges` does not run.
+For a risky change it suggests `high`, but you decide, because it costs more. In Codex, `high` means Sol at high effort, the other levels use Codex's default model, and `judges` does not run.
 
 ## `galadriel`
 

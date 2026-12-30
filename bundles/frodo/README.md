@@ -17,9 +17,12 @@
 | see PHP or Python changes [in 3D](../../docs/review-3d.md) | `/frodo:code-review-3d` |
 | find a stubborn bug | "Diagnose this" |
 | write the test first | "Build this test-first" |
+| build a feature from idea to release, deciding at three stops | `/frodo:build-feature` |
 | check a whole solution | `/frodo:architecture-review` |
 
 His [coding standards](skills/standards/SKILL.md) load before any code work. You don't have to ask.
+
+His skills can also start three [agents](agents): `developer` writes one change with tests, `reviewer` checks a change without editing it, and `judge` runs the checks and says pass or fail.
 
 In Codex, type `$` instead of `/`. The architecture review starts from Claude Code only. [See all his skills](../../docs/skills.md#frodo).
 

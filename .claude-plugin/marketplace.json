@@ -8,12 +8,12 @@
     {
       "name": "gandalf",
       "source": "./bundles/gandalf",
-      "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also agents and a status line"
+      "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also a status line"
     },
     {
       "name": "frodo",
       "source": "./bundles/frodo",
-      "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills"
+      "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills, with agents"
     },
     {
       "name": "galadriel",
