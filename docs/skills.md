@@ -52,7 +52,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 | [codebase-design](../bundles/frodo/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
 | [diagnosing-bugs](../bundles/frodo/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
 | [prototype](../bundles/frodo/skills/prototype/SKILL.md) | By itself | Builds throwaway code to answer one question. | "Prototype three layouts" |
-| [standards](../bundles/frodo/skills/standards/SKILL.md) | By itself | The coding rules. The shared rules load it before any code work. | Nothing to say, it just loads |
+| [standards](../bundles/frodo/skills/standards/SKILL.md) | By itself | The coding rules, with SOLID, DRY, KISS and similar principles for every edit. The shared rules load it before any code work. | Nothing to say, it just loads |
 | [systematic-debugging-extras](../bundles/frodo/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
 | [tdd](../bundles/frodo/skills/tdd/SKILL.md) | By itself | Writes the test first, then the code. | "Build this test-first" |
 

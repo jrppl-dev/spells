@@ -85,6 +85,26 @@ class Catalogs(unittest.TestCase):
         self.assertEqual(shelved & shipped, set())
 
 
+class Standards(unittest.TestCase):
+    def test_every_edit_names_the_principles_and_the_catalog_defines_them(self):
+        principles = {
+            "SOLID": ("Single Responsibility:", "Open-Closed:", "Liskov Substitution:", "Interface Segregation:", "Dependency Inversion:"),
+            "DRY": ("DRY:",), "KISS": ("KISS:",), "YAGNI": ("YAGNI:",), "Law of Demeter": ("Law of Demeter:",),
+            "Convention over Configuration": ("Convention over Configuration:",),
+            "Composition over Inheritance": ("object composition over class inheritance",),
+        }
+        skills = ROOT / "bundles/frodo/skills"
+        code_rules = (skills / "standards/references/senior-engineering.md").read_text().split("## Code rules\n")[1].split("\n## ")[0]
+        catalog = (skills / "code-design-patterns/references/design-patterns.md").read_text().split("## Principles\n")[1].split("\n## ")[0]
+        rule = re.search(r"^- Principles: .+$", code_rules, re.MULTILINE)
+        self.assertIsNotNone(rule)
+        for name, definitions in principles.items():
+            with self.subTest(name):
+                self.assertIn(name, rule[0])
+                for definition in definitions:
+                    self.assertIn(definition, catalog)
+
+
 class Docs(unittest.TestCase):
     ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it) \|", re.MULTILINE)
     # Skill folders are left out: borrowed ones link to files that exist only at their source
