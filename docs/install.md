@@ -44,18 +44,15 @@ Codex reads the project file only when you trust that folder. Installing the plu
 
 ## Add the browser
 
-Optional. The `browser` skill reads pages that need JavaScript. It uses Chromium through Microsoft's [Playwright CLI](https://github.com/microsoft/playwright-cli), and needs Node.js 20 or later. Do this once per computer:
+Optional. The `browser` skill reads pages that need JavaScript with [Obscura](https://github.com/h4ckf0r0day/obscura), a small browser made for agents. It works on macOS and Linux.
 
-```sh
-npm install -g @playwright/cli@0.1.27
-playwright-cli install-browser chromium
-```
+Ask the agent to install it, once per computer. It asks for your yes, then runs the skill's [install.sh](../bundles/gandalf/skills/browser/install.sh). The script downloads one fixed version, checks that the file is the expected one, and puts it in `~/.local/bin`.
 
-Without it, everything else in `gandalf` works the same. The agent asks before it installs anything.
+It runs in stealth mode: it looks like a normal browser to websites and blocks known trackers. Some sites forbid automated reading, so check their rules.
 
-It opens a separate, empty browser, without your accounts or cookies. Its page snapshots stay in `.playwright-cli/` in your project, which Git ignores.
+Without it, everything else in `gandalf` works the same. Some pages, such as YouTube, do not work in Obscura yet.
 
-To remove it, run `npm uninstall -g @playwright/cli`. The downloaded browser stays in Playwright's cache folder.
+To remove it, run `rm ~/.local/bin/obscura`.
 
 ## Update
 
