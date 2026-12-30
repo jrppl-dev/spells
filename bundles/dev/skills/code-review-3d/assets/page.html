@@ -16,6 +16,7 @@
   <button id="library" hidden></button>
   <button id="clear-highlight" title="Show all lines equally (Escape)" hidden>Clear highlight</button>
   <button id="show-ideas" hidden></button>
+  <button id="show-search" title="Search the code on this page (Shift twice)">Search</button>
   <button id="show-notes">Notes</button>
   <span id="totals"></span>
 </header>
@@ -56,6 +57,11 @@
   <div id="notes-list"></div>
   <p id="notes-help" class="dim" hidden>To hand them over, tell Claude: "take care of my notes".</p>
 </aside>
+<dialog id="search" aria-label="Search the code on this page">
+  <input id="search-text" type="text" placeholder="Class, method, file or text" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-label="Search" aria-expanded="true" aria-controls="search-results">
+  <ul id="search-results" role="listbox" aria-label="Results"></ul>
+  <div id="search-status" class="dim" role="status"></div>
+</dialog>
 <button id="orb" aria-label="Talk to Claude" aria-expanded="false">
   <svg viewBox="-100 -100 200 200" aria-hidden="true">
     <circle class="glow" r="58"/>
@@ -78,5 +84,6 @@
 <script src="ideas.js"></script>
 <script src="visits.js"></script>
 <script src="highlight.js"></script>
+<script src="search.js"></script>
 </body>
 </html>

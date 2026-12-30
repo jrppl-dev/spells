@@ -36,6 +36,8 @@ Drag to turn the view, and click **Focus** to set it straight again. To move it 
 
 The side buttons of the mouse go back and forward through every place you visited, as in PhpStorm. Your browser's own back and forward do the same.
 
+Press **Shift** twice to search, as in PhpStorm. It finds classes, methods, files and text. It searches the code on this page, not the whole project.
+
 ## 3. See the whole picture
 
 **Map** shows who calls what. Here scrolling zooms, and **Cmd** or **Alt** with scrolling moves the view.
