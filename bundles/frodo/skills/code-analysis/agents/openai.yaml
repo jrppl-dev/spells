@@ -1,5 +1,0 @@
-interface:
-  display_name: "Code Analysis"
-  short_description: "Three judges say whether a solution is over-engineered and how to simplify it"
-policy:
-  allow_implicit_invocation: false

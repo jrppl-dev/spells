@@ -52,7 +52,7 @@ Most skills start by themselves when you talk normally. The ones with a command 
 | 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#gandalf) |
 | 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#frodo) |
 | 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#frodo) |
-| ✂️ find out if a solution is too complex | `/frodo:code-analysis` | [code-analysis](docs/skills.md#frodo) |
+| 🏛️ check a whole solution: its architecture, and whether it is too complex | `/frodo:architecture-review` | [architecture-review](docs/skills.md#frodo) |
 | 🧊 see your PHP or Python changes in 3D | `/frodo:code-review-3d` | [code-review-3d](docs/review-3d.md) |
 | 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#frodo) |
 | 🧭 remember what you were doing here | `/gandalf:context` | [context](docs/skills.md#gandalf) |
