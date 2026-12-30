@@ -1,0 +1,6 @@
+interface:
+  display_name: "Improve Spells"
+  short_description: "Compare code written with and without Spells, then improve one rule"
+  default_prompt: "Use $improve-spells to compare code written with and without Spells and improve one rule."
+policy:
+  allow_implicit_invocation: false

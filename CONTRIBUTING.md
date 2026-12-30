@@ -46,6 +46,7 @@ python3 -I tests/bundles.test.py         # guard, catalogs and docs
 python3 -I tests/code-review-3d.test.py  # the call maps need PHP, PHPStan and ty
 python3 -I tests/code-explainer.test.py  # the page builder
 python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py  # the token counter
+python3 skills/in-progress/improve-spells/scripts/test_lab.py  # the comparison of code with and without Spells
 claude plugin validate bundles/gandalf   # and bundles/frodo, bundles/galadriel
 claude plugin test bundles/gandalf       # status line
 ```

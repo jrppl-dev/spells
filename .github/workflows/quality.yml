@@ -31,7 +31,9 @@ jobs:
             python3 -I "$test"
           done
       - name: Scripts
-        run: python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
+        run: |
+          python3 skills/in-progress/harness-tokens/scripts/test_harness_tokens.py
+          python3 skills/in-progress/improve-spells/scripts/test_lab.py
       - name: Changed bundles have a new version
         if: ${{ github.event_name == 'pull_request' }}
         env:

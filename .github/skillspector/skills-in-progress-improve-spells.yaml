@@ -1,0 +1,18 @@
+version: 2
+rules:
+  - id: AST4
+    path: scripts/lab.py
+    message: "*subprocess.run(command, capture_output*"
+    reason: "Starts git, composer, php and the user's own Codex, as a list of arguments and without a shell."
+  - id: AST4
+    path: scripts/lab.py
+    message: "*subprocess.run(*claude_command(*"
+    reason: "Starts the user's own Claude to write or review code, as a list of arguments and without a shell."
+  - id: TT2
+    path: scripts/lab.py
+    message: "*subprocess.run(*claude_command(*"
+    reason: "Same call as above, reported by a second rule."
+  - id: AST4
+    path: scripts/lab.py
+    message: "*vendor/bin/phpunit*tests/Lab*"
+    reason: "Runs the task's own checks on the code just written, with a fixed command."
