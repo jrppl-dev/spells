@@ -5,6 +5,7 @@
 First install: follow [the README](../README.md#install). This page covers everything after that.
 
 - [Turn on `frodo` in one project](#turn-on-frodo-in-one-project)
+- [Add the browser](#add-the-browser)
 - [Update](#update)
 - [Move from the old names](#move-from-the-old-names)
 - [Turn off or remove](#turn-off-or-remove)
@@ -40,6 +41,21 @@ claude plugin install frodo@spells --scope local
    ```
 
 Codex reads the project file only when you trust that folder. Installing the plugin again turns it back on everywhere, so repeat step 2 after that.
+
+## Add the browser
+
+Optional. The `browser` skill reads pages that need JavaScript. It uses Chromium through Microsoft's [Playwright CLI](https://github.com/microsoft/playwright-cli), and needs Node.js 20 or later. Do this once per computer:
+
+```sh
+npm install -g @playwright/cli@0.1.27
+playwright-cli install-browser chromium
+```
+
+Without it, everything else in `gandalf` works the same. The agent asks before it installs anything.
+
+It opens a separate, empty browser, without your accounts or cookies. Its page snapshots stay in `.playwright-cli/` in your project, which Git ignores.
+
+To remove it, run `npm uninstall -g @playwright/cli`. The downloaded browser stays in Playwright's cache folder.
 
 ## Update
 
