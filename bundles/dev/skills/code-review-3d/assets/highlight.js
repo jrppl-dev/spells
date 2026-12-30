@@ -21,7 +21,7 @@ function followPlace() {
   if (editing) endEditing();
   highlight = { file, first: line, last };
   if (screen == 'scene' && view != 'ideas' && current() == id) { markHighlight(); focus(); } else showCode(id);
-  lookAtHighlight();
+  lookAtRows(findHighlightedRows(id));
 }
 
 function findHighlightedRows(id) {
@@ -42,9 +42,9 @@ function markHighlight() {
   page['clear-highlight'].hidden = !highlight;
 }
 
-/** Moves only when the lines are not on the screen. Lines that do not fit are shown from the first one. */
-function lookAtHighlight() {
-  const rows = findHighlightedRows(current()), half = findTopMargin() / aim.s;
+/** Moves only when these lines of the selected code are not on the screen. Lines that do not fit are shown from the first one. */
+function lookAtRows(rows) {
+  const half = findTopMargin() / aim.s;
   if (!rows.length) return;
   const topOf = row => blocks[current()].y + parseFloat(row.style.top);
   const top = topOf(rows[0]) - ROW, bottom = topOf(rows[rows.length - 1]) + ROW * 2;
