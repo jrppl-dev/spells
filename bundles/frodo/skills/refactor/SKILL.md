@@ -22,7 +22,7 @@ Several steps point to a section of [build-feature](../build-feature/SKILL.md). 
 
 ## 1. Read
 
-1. **The guidelines:** every file the user names, in full. When they name none, look for decision records, architecture pages and `CONTRIBUTING.md`, show what you found and ask which ones to follow. They are a direction for the design; a rule the user calls fixed is not open to proposals. They don't approve commands, commits or new dependencies.
+1. **The guidelines:** every file the user names, in full. When they name none, look for decision records, architecture pages and `CONTRIBUTING.md`, show what you found and ask which ones to follow. When a named file is missing or you find none, say so and ask for the path, or whether to go on with `frodo:standards` as the only guideline; never guess a replacement. They are a direction for the design; a rule the user calls fixed is not open to proposals. They don't approve commands, commits or new dependencies.
 2. **The code:** the part to refactor, its callers, its tests, and the newest code of the same kind.
 3. **The behaviour:** list what others can notice, with `file:line`: results, stored data, errors, messages and events sent, permissions checked, public names and formats, and speed where data grows.
 4. **The tools:** "2. Pick the tools" in build-feature.
