@@ -2,6 +2,10 @@
 const RESET = '\u001b[0m'
 const GAUGE = 20
 
+const paint = (tint, text) => `${tint}${text}${RESET}`
+const severity = (theme, used) => (used >= 90 ? theme.bad : used >= 70 ? theme.warn : theme.ok)
+const remaining = used => Math.max(0, 100 - Math.floor(used))
+
 // Removes control characters, so names from the session can't style or move the terminal
 const clean = text => String(text).replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
 // Emoji take two cells in a terminal
@@ -41,32 +45,43 @@ function wrap(segments, width) {
   return rows
 }
 
+function describeContext(theme, { tokens, warnAt, handoffAt }) {
+  if (tokens === undefined) return { isExitDue: false }
+  const isOver = tokens >= handoffAt
+  const isExitDue = tokens >= Math.min(warnAt, handoffAt)
+  const note = isOver ? ` ${theme.notes.exit}` : isExitDue ? ` ${theme.notes.plan}` : ''
+  return {
+    isExitDue,
+    tint: isOver ? theme.bad : isExitDue ? theme.warn : theme.ok,
+    count: `${Math.floor(tokens / 1000)}k/${Math.floor(handoffAt / 1000)}k${note}`,
+  }
+}
+
+function listUsed(used, separator, nameKind = kind => kind) {
+  return Object.entries(used).filter(([, names]) => names.length > 0)
+    .map(([kind, names]) => `${nameKind(kind)} ${names.map(clean).join(', ')}`).join(separator)
+}
+
 // The first status line: everything in a row or two, with emoji for titles
 function compact(theme, data, { columns, maxRows }) {
-  const paint = (tint, text) => `${tint}${text}${RESET}`
-  const severity = used => (used >= 90 ? theme.bad : used >= 70 ? theme.warn : theme.ok)
-  const left = used => paint(severity(used), `${Math.max(0, 100 - Math.floor(used))}% left`)
-  const { tokens, warnAt, handoffAt, fiveHour, week } = data
+  const left = used => paint(severity(theme, used), `${remaining(used)}% left`)
+  const { tokens, handoffAt, fiveHour, week } = data
+  const { isExitDue, tint, count } = describeContext(theme, data)
 
   const width = columns > 0 ? columns - 4 : Infinity
   const segments = []
   if (data.path) segments.push(`📂 ${place(data, width - 3)}`)
   if (data.email) segments.push(`👤 ${clean(data.email)}`)
   if (data.model) segments.push(`🤖 ${clean(data.model)}`)
-  const isExitDue = tokens !== undefined && tokens >= Math.min(warnAt, handoffAt)
   if (tokens !== undefined) {
-    const isOver = tokens >= handoffAt
     const filled = Math.min(theme.gauge, Math.floor(tokens * theme.gauge / handoffAt))
     const gauge = theme.on.repeat(filled) + theme.off.repeat(theme.gauge - filled)
-    const note = isOver ? ` ${theme.notes.exit}` : isExitDue ? ` ${theme.notes.plan}` : ''
-    segments.push(`🧠 ${paint(isOver ? theme.bad : isExitDue ? theme.warn : theme.ok,
-      `${gauge} ${Math.floor(tokens / 1000)}k/${Math.floor(handoffAt / 1000)}k${note}`)}`)
+    segments.push(`🧠 ${paint(tint, `${gauge} ${count}`)}`)
   }
   if (fiveHour) segments.push(`⏳ 5h ${left(fiveHour.used)}${fiveHour.resetsAt ? ` (resets ${fiveHour.resetsAt})` : ''}`)
   if (week) segments.push(`📅 week ${left(week.used)}${week.resetsAt ? ` (resets ${week.resetsAt})` : ''}`)
 
-  const used = Object.entries(data.used).filter(([, names]) => names.length > 0)
-    .map(([kind, names]) => `${theme.used[kind]} ${names.map(clean).join(', ')}`).join(' · ')
+  const used = listUsed(data.used, ' · ', kind => theme.used[kind])
   const exit = isExitDue ? ['📋 copy: /spells-base:handoff'] : []
   const figures = wrap(segments, width)
   const rows = [...figures, used || theme.notes.none, ...exit]
@@ -78,8 +93,6 @@ function compact(theme, data, { columns, maxRows }) {
 export function layout(theme, data, { columns = 0, maxRows = 5, seed = 0 } = {}) {
   if (theme.isCompact) return compact(theme, data, { columns, maxRows })
   const { titles, notes } = theme
-  const paint = (tint, text) => `${tint}${text}${RESET}`
-  const severity = used => (used >= 90 ? theme.bad : used >= 70 ? theme.warn : theme.ok)
   const gauge = (share, tint) => {
     const filled = Math.floor(Math.min(1, Math.max(0, share)) * GAUGE)
     return paint(tint, theme.on.repeat(filled)) + paint(theme.frame, theme.off.repeat(GAUGE - filled))
@@ -100,22 +113,12 @@ export function layout(theme, data, { columns = 0, maxRows = 5, seed = 0 } = {})
   }
   if (account.length > 0) rows.push({ id: 'account', left: account.join(paint(theme.frame, theme.separator)) })
 
-  let context = ''
-  let isExitDue = false
-  if (data.tokens !== undefined) {
-    const { warnAt, handoffAt } = data
-    isExitDue = data.tokens >= Math.min(warnAt, handoffAt)
-    const isOver = data.tokens >= handoffAt
-    const tint = isOver ? theme.bad : isExitDue ? theme.warn : theme.ok
-    const note = isOver ? ` ${notes.exit}` : isExitDue ? ` ${notes.plan}` : ''
-    const count = `${Math.floor(data.tokens / 1000)}k/${Math.floor(handoffAt / 1000)}k${note}`
-    context = `${title(titles.context)} ${gauge(data.tokens / handoffAt, tint)} ${paint(tint, count)}`
-  }
+  const { isExitDue, tint, count } = describeContext(theme, data)
+  const context = count ? `${title(titles.context)} ${gauge(data.tokens / data.handoffAt, tint)} ${paint(tint, count)}` : ''
   rows.push({ id: 'model', left: data.model ? paint(theme.high, clean(data.model)) : '', right: context })
 
   // Quota gauges show what is left, so they drain with use
-  const left = used => Math.max(0, 100 - Math.floor(used))
-  const quota = used => `${gauge(left(used) / 100, severity(used))} ${paint(severity(used), `${left(used)}%`)}`
+  const quota = used => `${gauge(remaining(used) / 100, severity(theme, used))} ${paint(severity(theme, used), `${remaining(used)}%`)}`
   const { fiveHour, week } = data
   const resets = at => (at ? ` ${paint(theme.dim, titles.reset)} ${paint(theme.text, at)}` : '')
   if (fiveHour || week) {
@@ -126,8 +129,7 @@ export function layout(theme, data, { columns = 0, maxRows = 5, seed = 0 } = {})
     })
   }
 
-  const used = Object.entries(data.used).filter(([, names]) => names.length > 0)
-    .map(([kind, names]) => `${kind} ${names.map(clean).join(', ')}`).join(' ┃ ')
+  const used = listUsed(data.used, ' ┃ ')
   rows.push({ id: 'used', left: paint(theme.text, used || notes.none) })
   if (isExitDue) rows.push({ id: 'exit', left: paint(theme.warn, 'copy: /spells-base:handoff') })
 
