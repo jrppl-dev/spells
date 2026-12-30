@@ -44,6 +44,7 @@ One round only.
 Raising a finding counts as `holds`, and so does `holds with a change`: include the change when the code confirms it. Read the cited code yourself for every finding: votes are leads, not proof. When reading cannot settle one, check the official documentation or run a harmless command in a throwaway folder. If neither is possible, keep it under Disputed, marked "not checked".
 
 - **Agreed:** at least two say `holds`, and the code confirms it.
+- **Unclear names and useless comments:** one judge is enough. They are agreed unless they pass "Names and comments" in `code-review.md`.
 - **Dropped:** the code shows it is wrong, whatever the votes.
 - **Disputed:** everything else. Give both sides in one line each, and your own view.
 
