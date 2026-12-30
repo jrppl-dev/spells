@@ -10,11 +10,11 @@ Three judges look at a whole solution, not at its lines: what is it for, is it b
 
 This needs Claude Code. In Codex, say so and stop.
 
-Invoke the `spells-dev:code-review`, `spells-dev:standards` and `spells-dev:code-design-patterns` skills first, by these full names: Claude Code has its own `code-review`. From `spells-dev:code-review`, use only `references/judges.md`: it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
+Invoke the `spells-dev:standards` and `spells-dev:code-design-patterns` skills first. Then read [judges.md](../code-review/references/judges.md): it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
 
 ## 1. Name the goal
 
-1. Pin what is judged: the files, folder or module the user names, or else the change found by the Procedure in the `spells-dev:code-review` skill's `references/code-review.md`. For a change, save the diff; judge the code as it is now, not only the changed lines.
+1. Pin what is judged: the files, folder or module the user names, or else the change found by the Procedure in [code-review.md](../code-review/references/code-review.md). For a change, save the diff; judge the code as it is now, not only the changed lines.
 2. Write the goal from the ticket, the spec or the user's words: one or two sentences on what must be true for the user, then the needs the solution must meet, with the source of each. Leave out how the solution does it. If no source gives the goal, ask the user. Never take it from the code alone: the code would then always look right.
 3. In a new folder inside the session's temporary directory, write `brief.md` with:
    - "You are a senior software engineer and solution architect. Read `judge.md` and do what it says."
