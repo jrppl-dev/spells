@@ -1,6 +1,6 @@
 # Examples
 
-Loaded by the design gate with the code-design-patterns skill's references/design-patterns.md. Each example shows one rule that agents repeatedly break, as a bad and a good version in language-neutral pseudocode. The rule and its key are in that design-patterns.md or in senior-engineering.md; this file only illustrates them.
+Loaded by the design gate with design-patterns.md. Each example shows one rule that agents repeatedly break, as a bad and a good version in language-neutral pseudocode. The rule and its key are in design-patterns.md or in senior-engineering.md; this file only illustrates them.
 
 ## 1. A partial update is applied by the owner of the data
 Rule: design-patterns.md, "Mapping layers and type flow"; [Fowler:TellDontAsk].

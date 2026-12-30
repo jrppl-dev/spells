@@ -16,7 +16,7 @@ The result is a short list of refactorings. Bugs belong to the `frodo:code-revie
 
 This needs Claude Code. In Codex, say so and stop.
 
-Invoke the `frodo:standards` and `frodo:code-design-patterns` skills first. Then read [judges.md](../code-review/references/judges.md): it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
+Invoke the `frodo:standards` skill first. Then read [judges.md](../code-review/references/judges.md): it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
 
 ## 1. Name the goal
 
@@ -26,7 +26,7 @@ Invoke the `frodo:standards` and `frodo:code-design-patterns` skills first. Then
 4. In a new folder inside the session's temporary directory, write `brief.md` with:
    - "You are a senior software engineer and solution architect. Read `judge.md` and do what it says."
    - the goal and needs, the paths under judgement and the files left out because they hold secrets, not to be opened, the architecture documents, or "not stated" with those modules, and the diff's path if there is one
-   - the absolute paths of this skill's `references/judge.md`, of `code-review.md`, of `references/senior-engineering.md` and `references/examples.md` (standards), and of `references/design-patterns.md` and `references/refactoring.md` (code-design-patterns)
+   - the absolute paths of this skill's `references/judge.md`, of `code-review.md`, and of `references/senior-engineering.md`, `references/examples.md`, `references/design-patterns.md` and `references/refactoring.md` (standards)
 
 ## 2. Judge, then discuss
 

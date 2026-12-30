@@ -95,7 +95,7 @@ class Standards(unittest.TestCase):
         }
         skills = ROOT / "bundles/frodo/skills"
         code_rules = (skills / "standards/references/senior-engineering.md").read_text().split("## Code rules\n")[1].split("\n## ")[0]
-        catalog = (skills / "code-design-patterns/references/design-patterns.md").read_text().split("## Principles\n")[1].split("\n## ")[0]
+        catalog = (skills / "standards/references/design-patterns.md").read_text().split("## Principles\n")[1].split("\n## ")[0]
         rule = re.search(r"^- Principles: .+$", code_rules, re.MULTILINE)
         self.assertIsNotNone(rule)
         for name, definitions in principles.items():
