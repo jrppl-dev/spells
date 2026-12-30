@@ -13,14 +13,40 @@ When a change applies a pattern, principle, refactoring or smell fix, name it wi
 ## Code rules
 - Requests, issues, comments and existing behaviour are hypotheses. Before a non-trivial change, read the implementation, callers, tests and configuration in broad context [Google:Review]. Hunt small gaps: boundaries, null versus empty versus missing, ordering, concurrency, retries, idempotency, partial failure, time zones, encodings, permissions, isolation, scale, compatibility, the second run.
 - Follow existing patterns and helpers. Add a type, enumeration, value object or file when the codebase models that kind of concept that way or a new invariant needs an owner; nothing speculative [Fowler:Yagni]. Tests are part of the requested behaviour.
-- Smallest change meeting the verified requirement in the owning layer; a short diff in the wrong layer is not smaller. Solve the problem known now [Google:Review]; YAGNI does not cover making code easier to modify [Fowler:Yagni]. Leave edited code better: preparatory refactoring under green tests, in its own commit ("Refactoring rules" below).
+- Smallest change meeting the verified requirement in the owning layer; a short diff in the wrong layer is not smaller, and neither is a denser one ("Readable code" below). Solve the problem known now [Google:Review]; YAGNI does not cover making code easier to modify [Fowler:Yagni]. Leave edited code better: preparatory refactoring under green tests, in its own commit ("Refactoring rules" below).
 - New classes, edits beyond the directly affected files, or a public contract change: explain why in the design note first.
+- Readable first: the version that is easiest to understand wins over the shortest one ("Readable code" below).
 - Comments: none, except as "Zero comments" below allows.
 - Names: what it is or does, in domain words, needing no comment [R2 ch. 3, Mysterious Name]; one term per concept, a new term for a new concept [EvansRef, ubiquitous language]. Classes and value types are nouns. Test helpers say what they build or do (`create<Thing>`, `<kind>Feature`, `postTo<Endpoint>`); inline a one-line wrapper around a literal. Before finishing, read each new name beside its neighbours and rename any vaguer one.
 - Method names start with a verb that shows whether the call reads or changes state [Fowler:CQS]. A read uses the prefix its neighbours use for the same job (`get…`, `is…`, `has…`, `calculate…`); a change names the change (`set…`, `enable…`, `changeSettings`). A noun alone, or a noun with a preposition, fails even when a neighbour does it: `priceOn(date)` becomes `calculatePriceOn(date)`. Exceptions: factories and conversions (`from`, `of`, `toArray`), names a framework or interface requires, and languages whose own convention is the bare accessor (Ruby, Rust, Go).
 - Production behaviour names its failure handling and operating signals (logs, metrics, alerts; golden signals latency, traffic, errors, saturation [SRE]) or why none is needed. Never log secrets or tokens [OWASP:Logging].
 - Inspect the working tree before editing. External coding-agent and CLI consultations may mutate state: isolated, read-only sessions, tree checked before and after.
 - After editing, cut anything beyond the stated scope and its preparatory refactorings; check for secrets, debug code, compatibility breaks and missing tests.
+
+### Readable code
+Write the version the next reader understands fastest and correctly, with the least to keep in their head. Less code is not better code. When a plain version needs more lines, or runs slightly slower, choose the plain version. This wins over brevity, cleverness and small speed gains.
+
+Basis:
+- "Code should be written to minimize the time it would take for someone else to understand it." Dustin Boswell and Trevor Foucher, *The Art of Readable Code* (book, 2011) [ReadableCode ch. 1]
+- "even though having fewer lines of code is a good goal, minimizing the time-till-understanding is an even better goal" [ReadableCode ch. 1]
+- Kent Beck's rules of simple design put "Reveals intention" before "Fewest elements", and "The rules are in priority order" [Beck:Simple].
+- "It is more important that code be easy to read than easy to write" (Google's Go style guide); clarity comes before simplicity and concision [Google:Go].
+- Developers spend about 58% of their time understanding code [Xia]; people hold about four things in mind at once [Cowan, partial].
+
+How:
+1. One idea per line. No nested ternaries, no assignment or increment inside an expression, no `and`/`or` used as an `if`, no reliance on implicit type conversion [Atoms, partial]. Exception: the everyday idiom of the language or framework, such as `cmd || exit 1` in shell or `if items:` in Python.
+2. Name the parts of a complex condition or formula with variables that say what they mean [ReadableCode ch. 8; TempVar]. Use whole words, not abbreviations [Names].
+3. Keep the main path flat: deal with invalid and special cases first and leave early, then write the normal case without nesting [TidyFirst, partial].
+4. Extract a function when its name lets the reader skip its body. Inline it when the reader has to open it anyway [Fowler:FunctionLength; AvC]. Never inline a method that owns a domain rule ("Refactoring rules", regression guard): give it a clearer name.
+5. Tell the story top to bottom: steps in the order they happen, related lines together, a blank line between steps, each variable declared near its use.
+6. Use the plain language feature the team knows over the clever one. "Clear is better than clever" [GoProverbs].
+
+Limits:
+- Extra lines are cheap; extra places to look are not. Add no wrapper, layer or file that only moves code. Splitting trivial code made it slower to read in a study of novices [Extraction].
+- Never split or reshape code to reach a line count or a metric.
+- The slowdown must stay small. Keep the faster version where a measurement or a known hot path needs it, or where the plain one does more work as data grows (a query per row, a loop inside a loop). Then put it in one function named for its job, with tests that pin the result. "We should forget about small efficiencies, say about 97% of the time", yet not "that critical 3%" [Knuth74].
+
+Before finishing, read each function you changed once, top to bottom, as someone new to it. If you stop, reread, or need another file to follow it, rewrite that place. The comment you want to add there is the sign: fix the code instead ("Zero comments" below). To improve existing code on request, use the `readable-code` skill.
 
 ### Zero comments
 Write self-documenting code. The default number of comments is zero.
@@ -93,10 +119,10 @@ Non-trivial code changes (new behaviour, field or endpoint, refactor, integratio
 5. Implement: behaviour-preserving refactoring commits, each starting and ending with green tests [Fowler:Workflows] ("Refactor even when tests break" in "Refactoring rules" covers failures in between), then the behaviour commit.
 6. Review: independent review (below), against the Analysis list.
 
-Skip for one-line fixes and mechanical edits. For a /to-spec ticket, put the steps in the ticket or its ADR; DESIGN.md holds the first line and a pointer.
+Skip for one-line fixes, mechanical edits, and `readable-code` changes that add no type, move no rule to another owner and change no public contract. For a /to-spec ticket, put the steps in the ticket or its ADR; DESIGN.md holds the first line and a pointer.
 
 ### Independent review
-Before committing, get an independent review with the `code-review` skill: a subagent gets only the diff, DESIGN.md, that skill's references/code-review.md (give the absolute path) and this skill's references/examples.md, never your reasoning [SWE, partial], and writes REVIEW.md next to DESIGN.md ending `Must-fix: <count>`. Fix every Must-fix and re-run until 0; answer each Consider. If a subagent cannot spawn its own subagents, it reviews the three axes itself, one after another. Contract changes beyond the task become questions for the user.
+Before committing, get an independent review with the `code-review` skill: a subagent gets only the diff, DESIGN.md, that skill's references/code-review.md (give the absolute path) and this skill's references/examples.md, never your reasoning [SWE, partial], and writes REVIEW.md next to DESIGN.md ending `Must-fix: <count>`. Fix every Must-fix and re-run until 0; when a readability finding would undo an earlier round's fix, keep the current version and report it; answer each Consider. If a subagent cannot spawn its own subagents, it reviews the three axes itself, one after another. Contract changes beyond the task become questions for the user.
 
 ### Tests and verification
 - Narrowest test per observable behaviour and negative path, asserting outcomes [Fowler:SelfTesting]; a boundary-crossing test where risk sits at HTTP, serializer, authorization, persistence or integration. A new domain method, value object or enumeration gets its own unit test, even with acceptance tests.

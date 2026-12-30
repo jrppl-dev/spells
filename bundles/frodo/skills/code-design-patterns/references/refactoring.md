@@ -9,6 +9,8 @@ Loaded by the code-design-patterns skill for a refactoring or smell-fix task, fo
 - Litter-pickup refactoring and the Boy Scout Rule: "Always leave the code better than when you found it" [Fowler:Workflows]; "Always check a module in cleaner than when you checked it out" [CleanCode].
 - Characterization test: when the edited code has no test, first pin "your system's actual behavior" [Feathers].
 
+Moves for code that is hard to read, by what stops the reader, are in the readable-code skill.
+
 ## Smell to refactoring [R2 ch. 3]
 The 24 smells of the 2nd edition with the moves the chapter prescribes. Refactoring names follow [RCat]; 1st-edition names are in parentheses where they differ. "Smells don't always indicate a problem" [Fowler:CodeSmell].
 - Mysterious Name: Change Function Declaration (Rename Method), Rename Variable, Rename Field. "When you can't think of a good name for something, it's often a sign of a deeper design malaise."
