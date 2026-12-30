@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Takes one feature from idea to a finished change ready for release, with separate agents for design, review and judging, security checks, and three stops where the user decides.
+description: Takes one feature from idea to a finished change ready for release, starting with questions to the user, with separate agents for design, review and judging, security checks, and three stops where the user decides.
 disable-model-invocation: true
 argument-hint: "[small | normal | risky] [what to build]"
 ---
@@ -30,8 +30,13 @@ If the work grows into a bigger size, stop, say so and go back to Gate 1.
 ## 1. Understand
 
 1. Read the request, the code it touches, and the project's agent file, `CONTRIBUTING.md` and CI files.
-2. Ask only what would change the design. For a vague idea, suggest `/gandalf:brainstorming` and stop.
-3. Write the goal, what is out of scope, and acceptance criteria. Each criterion can be shown true or false by a test, a command or a screen.
+2. **Grill the user** with `gandalf:grilling`, before any design, in every size. The tree is this feature: who uses it, what they can do, what happens at the edges and when it fails, what must never happen, what is out of scope. Three changes to that skill:
+   - One question per turn, with your recommended answer first, even when several are open. Say how many you know are left.
+   - Ask only what changes the criteria, the threats or the design, and look up the rest yourself. A `small` feature may need one question or none; say so when it is none.
+   - It ends with a summary of at most ten lines. For `risky`, wait for a yes to it before the architects start. For the other sizes, Gate 1 is that yes.
+
+   If `gandalf:grilling` is not available, say so and question the user in the same way. If they are still choosing what to build, suggest `/gandalf:brainstorming` and stop.
+3. Write each answer in the plan's Decisions, as the user's own. Then write the goal, what is out of scope, and acceptance criteria. Each criterion can be shown true or false by a test, a command or a screen.
 
 ## 2. Pick the tools
 
