@@ -11,8 +11,8 @@ A Codex plugin can't install agents. So the agents run as Codex subagents, and e
 - An architect has no file. Say: "You are a software architect. Read the code and return a design. Don't edit anything."
 - `reviewer.md` says it can't run commands. In Codex, add: "Use commands only to read files."
 - Effort: `high` for review level `high`, architects, the security review and the judge. `medium` for the rest. The default on a machine can be much higher and use up the weekly limit.
-- Model: the names in the skills are Claude's. Leave the model out, so the session's own is used. Never use Astra: if the session runs on it and the tool takes a model, name the newest Sol.
-- When the tool has no effort or model setting, go on and say in the report that the session's own applied.
+- Model: the names in the skills are Claude's. For every agent at `high` effort, name the newest Sol: without a name, Codex can pick a smaller model than the session's. For the rest, leave the model out. Never use Astra.
+- Report the model and effort you named for each agent. Where you named none, or the tool has no such setting, say "Codex's default", not "the session's model".
 
 Start the ones that don't depend on each other together, as many as Codex allows at once, wait for all of them, and close them when they are done.
 

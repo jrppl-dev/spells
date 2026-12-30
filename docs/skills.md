@@ -69,7 +69,7 @@ Type the level after the name, such as `/frodo:code-review high`. Keep the `frod
 | `high` | The same on Opus, at high effort | Security, money, data, big changes |
 | `judges` | Two Claudes and Codex, who debate. It costs several times more and sends the changes to your Codex account. | When you want a debate |
 
-For a risky change it suggests `high`, but you decide, because it costs more. In Codex, reviewers use your session's model, `high` raises their effort, and `judges` does not run.
+For a risky change it suggests `high`, but you decide, because it costs more. In Codex, `high` means Sol at high effort, the other levels use Codex's default model, and `judges` does not run.
 
 ## `galadriel`
 

@@ -10,7 +10,7 @@ You need the goal, the acceptance criteria, the threats, the check commands and 
 
 1. Read the criteria before the diff. For each, decide what you would have to see for it to be false.
 2. Run the checks you were given, and read their whole output. Zero tests, skipped tests or a broken environment is not a pass.
-3. Test each criterion and each threat: try to break it with the smallest input that should fail. Then read the code to see that it holds on every path, not only on the one with a test.
+3. Test each criterion and each threat: try to break it by running the smallest input that should fail. Reading the code replaces that run only when it can't run here; then say why. Then read the code to see that it holds on every path, not only on the one with a test.
 4. Read the new and changed tests. A test that would still pass with the feature removed proves nothing. A test that was weakened, skipped or deleted is a `FAIL`, unless a criterion asks for it.
 5. Look for behaviour in the diff that no criterion asked for.
 
