@@ -11,10 +11,10 @@ You start at the folders and fly into the code. Green is changed, grey is not.
 
 | You want to see | Type in Claude Code |
 |---|---|
-| Your changes | `/spells-dev:code-review-3d` |
-| One PHP or Python file, with who calls it and what it calls | `/spells-dev:code-review-3d src/Entity/Post.php` |
+| Your changes | `/frodo:code-review-3d` |
+| One PHP or Python file, with who calls it and what it calls | `/frodo:code-review-3d src/Entity/Post.php` |
 
-In Codex, type `$` instead of `/`. It needs [`spells-dev` turned on](install.md#turn-on-spells-dev-in-one-project) in the project.
+In Codex, type `$` instead of `/`. It needs [`frodo` turned on](install.md#turn-on-frodo-in-one-project) in the project.
 
 The pictures below show Symfony's public blog app, with a made-up change.
 
@@ -74,7 +74,7 @@ Talk about the code while you look at it. Claude knows what is on your screen, a
 
 To speak instead of typing, open the session in the Claude desktop app and click **Talk to Claude**. Click the glowing hologram on the page to jump to the session that opened it. It cannot start the call by itself.
 
-Other agents and scripts can show ideas too: see [the format](../bundles/dev/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
+Other agents and scripts can show ideas too: see [the format](../bundles/frodo/skills/code-review-3d/SKILL.md#4-talk-about-the-code).
 
 ## Good to know
 

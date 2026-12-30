@@ -1,0 +1,16 @@
+{
+  "name": "galadriel",
+  "version": "0.3.0",
+  "description": "Galadriel: popular third-party skills for the look, usability and motion of web interfaces",
+  "author": {
+    "name": "jrppl-dev",
+    "url": "https://github.com/jrppl-dev"
+  },
+  "homepage": "https://github.com/jrppl-dev/spells#readme",
+  "repository": "https://github.com/jrppl-dev/spells",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "design"
+  ]
+}

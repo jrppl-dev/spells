@@ -6,7 +6,7 @@
 
 ```text
 bundles/
-├── base/                 spells-base
+├── gandalf/              rules and everyday skills
 │   ├── instructions.md   the shared rules
 │   ├── style.md          the default writing style, which people can replace
 │   ├── skills/           one folder per skill
@@ -14,8 +14,8 @@ bundles/
 │   ├── hooks/            loads the rules, runs the secrets guard
 │   ├── statusline/       the status line and its themes
 │   └── profile-switch/   opens another account in the same tab
-├── dev/                  spells-dev
-├── design/               spells-design
+├── frodo/                coding skills
+├── galadriel/            web design skills
 └── THIRD-PARTY.md        where borrowed skills come from
 docs/                     the guides and their pictures
 skills/in-progress/       unfinished skills, never installed
@@ -37,7 +37,7 @@ Not ready yet? Put it in [`skills/in-progress/`](skills/in-progress/README.md).
 **Try it before you release it:**
 
 ```sh
-claude --plugin-dir bundles/base
+claude --plugin-dir bundles/gandalf
 ```
 
 ## Test
@@ -46,8 +46,8 @@ claude --plugin-dir bundles/base
 python3 -I tests/bundles.test.py         # guard, catalogs and docs
 python3 -I tests/code-review-3d.test.py  # the call maps need PHP, PHPStan and ty
 python3 -I tests/code-explainer.test.py  # the page builder
-claude plugin validate bundles/base      # and bundles/dev, bundles/design
-claude plugin test bundles/base          # status line
+claude plugin validate bundles/gandalf   # and bundles/frodo, bundles/galadriel
+claude plugin test bundles/gandalf       # status line
 ```
 
 ## Release a change
@@ -74,7 +74,7 @@ Docs outside `bundles/` need no new version.
 
 Medium and Low SkillSpector findings are only shown, in the check's summary and in the **Security** tab.
 
-**Is a SkillSpector finding a false alarm?** Add a rule with a reason to `.github/skillspector/`, in a file named after the skill's folder, such as `bundles-dev-skills-tdd.yaml`. Match the rule, the file and the text, never a whole skill. It is reviewed in the same pull request.
+**Is a SkillSpector finding a false alarm?** Add a rule with a reason to `.github/skillspector/`, in a file named after the skill's folder, such as `bundles-frodo-skills-tdd.yaml`. Match the rule, the file and the text, never a whole skill. It is reviewed in the same pull request.
 
 ## If the secret scan finds something
 

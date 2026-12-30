@@ -6,19 +6,24 @@
   },
   "plugins": [
     {
-      "name": "spells-base",
-      "source": "./bundles/base",
-      "description": "Spells base: global instructions, handoff, recap, context, agents and everyday skills"
+      "name": "gandalf",
+      "source": "./bundles/gandalf",
+      "description": "Gandalf: global instructions, handoff, recap, context, agents and everyday skills"
     },
     {
-      "name": "spells-dev",
-      "source": "./bundles/dev",
-      "description": "Spells dev: engineering standards, review, debugging, testing and design skills"
+      "name": "frodo",
+      "source": "./bundles/frodo",
+      "description": "Frodo: engineering standards, review, debugging, testing and design skills"
     },
     {
-      "name": "spells-design",
-      "source": "./bundles/design",
-      "description": "Spells design: popular third-party skills for the look, usability and motion of web interfaces"
+      "name": "galadriel",
+      "source": "./bundles/galadriel",
+      "description": "Galadriel: popular third-party skills for the look, usability and motion of web interfaces"
     }
-  ]
+  ],
+  "renames": {
+    "spells-base": "gandalf",
+    "spells-dev": "frodo",
+    "spells-design": "galadriel"
+  }
 }

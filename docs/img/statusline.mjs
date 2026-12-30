@@ -1,11 +1,11 @@
 // Draws docs/img/statusline-*.svg with the status line's own code, so the pictures match what people see.
-// Run it after a change to bundles/base/statusline: node docs/img/statusline.mjs
+// Run it after a change to bundles/gandalf/statusline: node docs/img/statusline.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
-import { layout, visible } from '../../bundles/base/statusline/layout.js'
-import { themes } from '../../bundles/base/statusline/themes.js'
-import { runs } from '../../bundles/base/statusline/tree.js'
+import { layout, visible } from '../../bundles/gandalf/statusline/layout.js'
+import { themes } from '../../bundles/gandalf/statusline/themes.js'
+import { runs } from '../../bundles/gandalf/statusline/tree.js'
 
-const register = readFileSync(new URL('../../bundles/base/statusline/register.js', import.meta.url), 'utf8')
+const register = readFileSync(new URL('../../bundles/gandalf/statusline/register.js', import.meta.url), 'utf8')
 const limit = name => Number(register.match(new RegExp(`const ${name} = (\\d+)`))[1])
 
 const PLAIN = '#d0d0d0'
@@ -17,7 +17,7 @@ const COLUMNS = 104
 const BASE = {
   email: 'gandalf@example.com', model: 'Opus 5.6', path: '~/projects/moria', branch: 'main', warnAt: limit('WARN_AT'), handoffAt: limit('HANDOFF_AT'),
   fiveHour: { used: 28, resetsAt: '18:40' }, week: { used: 41, resetsAt: 'Thu' },
-  used: { SKILL: ['spells-dev:tdd'], AGENT: ['spells-base:reviewer'], MCP: [] },
+  used: { SKILL: ['frodo:tdd'], AGENT: ['gandalf:reviewer'], MCP: [] },
 }
 const SCENES = [
   { file: 'statusline-default', theme: 'default', columns: 120, data: { tokens: 42000 } },
