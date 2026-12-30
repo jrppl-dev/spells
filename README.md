@@ -10,9 +10,9 @@
 
 | Bundle | What is inside | Where to turn it on |
 |---|---|---|
-| **`spells-base`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
-| **`spells-dev`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
-| **`spells-design`** | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
+| **`gandalf`** | Shared rules, everyday skills, a guard for secret files. In Claude Code also two agents and a status line. | Everywhere |
+| **`frodo`** | Coding standards, reviews, debugging, tests, code maps | Projects with code |
+| **`galadriel`** | Popular third-party skills for the look, usability and motion of web pages | Projects with a web interface |
 
 ## Install
 
@@ -22,25 +22,25 @@ You need `python3`.
 
 ```sh
 claude plugin marketplace add jrppl-dev/spells
-claude plugin install spells-base@spells
+claude plugin install gandalf@spells
 ```
 
 **Codex**
 
 ```sh
 codex plugin marketplace add jrppl-dev/spells
-codex plugin add spells-base@spells
+codex plugin add gandalf@spells
 codex features disable omit_skill_descriptions   # lets Codex pick skills by itself
 ```
 
-Then open Codex, type `/hooks` and approve the three `spells-base` hooks.
+Then open Codex, type `/hooks` and approve the three `gandalf` hooks.
 
 > [!IMPORTANT]
 > Until you approve the hooks, Codex runs **without** the shared rules and the secrets guard.
 
 **Did it work?** Open a new session and ask: *"What is the Spells harness marker?"* The answer is `SPELLS-7F3A`.
 
-Next: [turn on the coding skills in a project](docs/install.md#turn-on-spells-dev-in-one-project), [update](docs/install.md#update) or [fix a problem](docs/install.md#something-is-wrong).
+Next: [turn on the coding skills in a project](docs/install.md#turn-on-frodo-in-one-project), [update](docs/install.md#update) or [fix a problem](docs/install.md#something-is-wrong).
 
 ## What to say
 
@@ -48,19 +48,19 @@ Most skills start by themselves when you talk normally. The ones with a command 
 
 | You want to… | Say this | Skill |
 |---|---|---|
-| 💡 turn a vague idea into a design | `/spells-base:brainstorming` | [brainstorming](docs/skills.md#spells-base) |
-| 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#spells-base) |
-| 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#spells-dev) |
-| 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#spells-dev) |
-| ✂️ find out if a solution is too complex | `/spells-dev:code-analysis` | [code-analysis](docs/skills.md#spells-dev) |
-| 🧊 see your PHP or Python changes in 3D | `/spells-dev:code-review-3d` | [code-review-3d](docs/review-3d.md) |
-| 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#spells-dev) |
-| 🧭 remember what you were doing here | `/spells-base:context` | [context](docs/skills.md#spells-base) |
-| 🤝 continue in a new session, or in the other app | "Save a handoff" | [handoff](docs/skills.md#spells-base) |
+| 💡 turn a vague idea into a design | `/gandalf:brainstorming` | [brainstorming](docs/skills.md#gandalf) |
+| 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#gandalf) |
+| 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#frodo) |
+| 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#frodo) |
+| ✂️ find out if a solution is too complex | `/frodo:code-analysis` | [code-analysis](docs/skills.md#frodo) |
+| 🧊 see your PHP or Python changes in 3D | `/frodo:code-review-3d` | [code-review-3d](docs/review-3d.md) |
+| 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#frodo) |
+| 🧭 remember what you were doing here | `/gandalf:context` | [context](docs/skills.md#gandalf) |
+| 🤝 continue in a new session, or in the other app | "Save a handoff" | [handoff](docs/skills.md#gandalf) |
 
-The review, bug and code map skills need [`spells-dev` turned on](docs/install.md#turn-on-spells-dev-in-one-project) in the project.
+The review, bug and code map skills need [`frodo` turned on](docs/install.md#turn-on-frodo-in-one-project) in the project.
 
-In Codex, type `$` instead of `/`: `$spells-base:brainstorming`. [See all skills](docs/skills.md).
+In Codex, type `$` instead of `/`: `$gandalf:brainstorming`. [See all skills](docs/skills.md).
 
 ## See it
 

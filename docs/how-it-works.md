@@ -17,7 +17,7 @@ flowchart LR
 
 | Moment | What happens |
 |---|---|
-| A session or a helper agent starts | A hook gives it the [shared rules](../bundles/base/instructions.md) and the [style guide](../bundles/base/style.md) |
+| A session or a helper agent starts | A hook gives it the [shared rules](../bundles/gandalf/instructions.md) and the [style guide](../bundles/gandalf/style.md) |
 | You ask for something | The agent sees the skill names and descriptions, and opens only the ones that fit |
 | Before every tool call | The guard checks for secret files |
 | While you work, in Claude Code | The status line updates. It costs no tokens |
@@ -33,11 +33,11 @@ They cover what the agent must check and what needs your approval. In short:
 - Secrets stay out of code, commits and replies.
 - Coding standards load before any code work.
 
-[Read them in full](../bundles/base/instructions.md). To change them, see [Contributing](../CONTRIBUTING.md).
+[Read them in full](../bundles/gandalf/instructions.md). To change them, see [Contributing](../CONTRIBUTING.md).
 
 ## The style guide
 
-How the agent writes: short answers that start with the answer, and one question at a time. In a voice call it says one idea, then waits for you. [Read it in full](../bundles/base/style.md).
+How the agent writes: short answers that start with the answer, and one question at a time. In a voice call it says one idea, then waits for you. [Read it in full](../bundles/gandalf/style.md).
 
 **Want another style?** Write your own in `~/.config/spells/style.md`. It replaces the default in both apps, from the next session. An empty file means no style guide. The shared rules always load, and they win when the two disagree.
 
@@ -63,8 +63,8 @@ Helpers that Claude Code can hand work to. Codex does not get them.
 
 | Agent | Does |
 |---|---|
-| [`developer`](../bundles/base/agents/developer.md) | Makes one small, clear code change, with tests |
-| [`reviewer`](../bundles/base/agents/reviewer.md) | Senior engineer and architect. Reviews a change without editing it. Uses the `code-review` rules where `spells-dev` is on |
+| [`developer`](../bundles/gandalf/agents/developer.md) | Makes one small, clear code change, with tests |
+| [`reviewer`](../bundles/gandalf/agents/reviewer.md) | Senior engineer and architect. Reviews a change without editing it. Uses the `code-review` rules where `frodo` is on |
 
 ## Claude Code and Codex side by side
 
@@ -72,7 +72,7 @@ Helpers that Claude Code can hand work to. Codex does not get them.
 |---|---|---|
 | Shared rules and guard | Yes | Yes, after you approve the hooks |
 | Skills | Yes | Yes |
-| Call a skill | `/spells-base:recap` | `$spells-base:recap` |
+| Call a skill | `/gandalf:recap` | `$gandalf:recap` |
 | `developer` and `reviewer` agents | Yes | No |
 | Status line and themes | Yes | No |
 | Switch account in the same tab | Yes, in a terminal | No, it gives a command |
