@@ -308,6 +308,20 @@ class PageWithoutCode(BuiltPage):
         self.build()
         self.assertTrue(self.nodes["notes.txt"]["changed"])
 
+    def test_a_link_to_a_private_file_is_left_out(self):
+        self.git("init", "-q", "-b", "main")
+        self.write("notes.txt", "one\n")
+        self.write("secrets/plan.txt", "hidden words\n")
+        self.commit_all()
+        self.git("switch", "-qc", "work")
+        self.write("notes.txt", "one\ntwo\n")
+        (self.root / "plan.txt").symlink_to("secrets/plan.txt")
+        (self.root / "circle.txt").symlink_to("circle.txt")
+        printed = self.build()
+        self.assertIn("Private files left out: plan.txt", printed)
+        self.assertNotIn("hidden words", json.dumps(self.data))
+        self.assertNotIn("plan.txt", self.nodes)
+
 
 @unittest.skipUnless(shutil.which("php") and PHPSTAN.is_file(), "needs PHP and review.py install-phpstan")
 class CallMap(BuiltPage):
@@ -595,6 +609,15 @@ if __name__ == "__main__":
         self.assertEqual({name for name, node in self.nodes.items() if node["changed"]}, {"fold", "tidy", "new.py", "Shelf", "Shelf.fill"})
         self.assertEqual([to for _, to in self.calls("new.py", inside=True)], [["Shelf"], ["Shelf.fill"], ["tidy"]])
         self.assertEqual(review.git(self.root, "status", "--short"), " M shop/service.py\n?? shop/new.py\n")
+
+    def test_code_behind_a_link_to_a_private_file_is_not_shown(self):
+        self.write("secrets.py", "def reveal():\n    return 'hidden words'\n")
+        (self.root / "shop/plain.py").symlink_to("../secrets.py")
+        self.write("shop/new.py", "from shop.plain import reveal\n\ndef go():\n    return reveal()\n")
+        self.build()
+        self.assertIn("go", self.nodes)
+        self.assertNotIn("reveal", self.nodes)
+        self.assertNotIn("hidden words", json.dumps(self.data))
 
     def test_scripts_without_an_ending_and_their_neighbours_are_followed(self):
         self.write("tools/run", "#!/usr/bin/env python3\nimport helper\nhelper.clean()\n")

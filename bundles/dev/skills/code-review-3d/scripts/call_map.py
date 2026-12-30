@@ -1,7 +1,7 @@
 """Builds the call map around some files: each language finds its own calls, a text search finds the files that may hold callers."""
 from collections import Counter, defaultdict
 
-from changes import is_private, read_text
+from changes import leads_to_private, read_text
 from language import PlainFile
 
 LEVELS = 5            # how far from the starting code callers and callees are followed
@@ -43,7 +43,7 @@ class CallMap:
     # ---------- reading ----------
 
     def read_files(self, paths):
-        new = [path for path in dict.fromkeys(paths) if path not in self.read and not is_private(path)
+        new = [path for path in dict.fromkeys(paths) if path not in self.read and not leads_to_private(self.root, path)
                and self.language_of(path).can_read and (self.root / path).is_file()]
         self.read.update(new)
         for language in self.languages:
