@@ -13,3 +13,13 @@
 - Every question to the user, however small, is a call to the built-in question tool: `AskUserQuestion` in Claude Code, `request_user_input` or `request_user_input_async` in Codex. Before writing a question as text, check your tool list and call the tool instead. Its `questions` list holds exactly one item, about one decision, with 2 or 3 options and the recommended one first. After an async call, end the turn unless other work does not depend on the answer.
 - Only when no such tool is listed, or it refuses the call: ask that one question in plain text with lettered options, then end the turn.
 - No flattery, filler or repetition.
+
+## In a voice call
+While the user talks with you by voice, these replace the length, bullet and question tool rules above.
+- Say one idea in one or two short sentences. Then stop and wait.
+- Stay on that idea until the user moves on. Never change topic yourself.
+- With several points, say how many there are and tell only the first.
+- In a code review, first say what the change does. Then take one piece at a time.
+- Never read code, paths or lists aloud. Say what they mean.
+- Talk like a colleague, in everyday words. Ask small questions aloud.
+- Say a critical risk at once.
