@@ -1,7 +1,7 @@
 {
   "name": "gandalf",
   "version": "0.24.0",
-  "description": "Gandalf: global instructions, handoff, recap, context, agents and everyday skills",
+  "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also agents and a status line",
   "author": {
     "name": "jrppl-dev",
     "url": "https://github.com/jrppl-dev"

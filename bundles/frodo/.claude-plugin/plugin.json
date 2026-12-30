@@ -1,7 +1,7 @@
 {
   "name": "frodo",
-  "version": "0.30.0",
-  "description": "Frodo: engineering standards, review, debugging, testing and design skills",
+  "version": "0.30.1",
+  "description": "Frodo: coding standards, reviews (also in 3D), code maps, debugging, testing and software design skills",
   "author": {
     "name": "jrppl-dev",
     "url": "https://github.com/jrppl-dev"

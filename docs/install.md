@@ -44,15 +44,36 @@ Codex reads the project file only when you trust that folder. Installing the plu
 
 ## Add the browser
 
-Optional. The `browser` skill reads pages that need JavaScript with [Obscura](https://github.com/h4ckf0r0day/obscura), a small browser made for agents. It works on macOS and Linux.
+Optional. The `browser` skill reads pages that need JavaScript. It tries two tools, in this order:
 
-Ask the agent to install it, once per computer. It asks for your yes, then runs the skill's [install.sh](../bundles/gandalf/skills/browser/install.sh). The script downloads one fixed version, checks that the file is the expected one, and puts it in `~/.local/bin`.
+| | Tool | Where the page opens | You need |
+|---|---|---|---|
+| 1 | [`cf`](https://github.com/cloudflare/cf), from Cloudflare | On Cloudflare's servers | Node.js and a Cloudflare account |
+| 2 | [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp), from Google | In Chrome on your computer, with an empty profile | Node.js and Google Chrome |
 
-It runs in stealth mode: it looks like a normal browser to websites and blocks known trackers. Some sites forbid automated reading, so check their rules.
+Ask the agent to install them, once per computer. It asks for your yes before each one. You can also run the commands yourself:
 
-Without it, everything else in `gandalf` works the same. Some pages, such as YouTube, do not work in Obscura yet.
+```sh
+npm install -g --ignore-scripts cf@1.4.0
+cf auth create spells-browser --scopes browser-rendering.write
+npm install -g --ignore-scripts chrome-devtools-mcp@1.17.0
+```
 
-To remove it, run `rm ~/.local/bin/obscura`.
+The second command opens Cloudflare in your browser. The access you approve covers Cloudflare's browser and nothing else in your account.
+
+- Cloudflare sees the address of each page it opens. The skill uses Chrome for private addresses.
+- The skill never uses your own Chrome tabs or sign-ins.
+- It turns off the usage statistics of both tools.
+- Cloudflare's browser is in beta, and free within its limits.
+
+Some sites block automated reading, and the skill stops there. Without it, everything else in `gandalf` works the same.
+
+To remove both:
+
+```sh
+cf auth delete spells-browser
+npm uninstall -g cf chrome-devtools-mcp
+```
 
 ## Update
 
