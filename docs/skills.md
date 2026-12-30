@@ -47,7 +47,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 | [code-analysis](../bundles/frodo/skills/code-analysis/SKILL.md) | You call it | Two Claude judges and one Codex judge say whether a solution is too big for its goal, and how to make it simpler. They also list every unclear name and useless comment as must-fix. Nothing changes until you pick. It costs several times more than a review, sends the code to your Codex account, and starts from Claude Code only. | `/frodo:code-analysis src/Checkout` |
 | [code-design-patterns](../bundles/frodo/skills/code-design-patterns/SKILL.md) | By itself | A catalog of design patterns and code smells. Works with `standards`. | "Which pattern fits here?" |
 | [code-explainer](../bundles/frodo/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `.code-maps/` in your project. | "Explain my changes" |
-| [code-review](../bundles/frodo/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Unclear names and useless comments are always must-fix. Tests its fix for serious bugs in a throwaway copy. Add `judges` for a deeper review by Claude, Codex and a second Claude: it costs several times more, sends the changes to your Codex account, and starts from Claude Code only. | "Review this branch", `/frodo:code-review judges` |
+| [code-review](../bundles/frodo/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Unclear names and useless comments are always must-fix. Tests its fix for serious bugs in a throwaway copy. Pick a [level](#code-review-levels) for tiny or risky changes. | "Review this branch", `/frodo:code-review high` |
 | [code-review-3d](../bundles/frodo/skills/code-review-3d/SKILL.md) | You call it | Shows your PHP or Python changes, or one file, as code you can fly through. Leave notes on lines, or talk it over and see the ideas on the page. [See it](review-3d.md). | `/frodo:code-review-3d` |
 | [codebase-design](../bundles/frodo/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
 | [diagnosing-bugs](../bundles/frodo/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
@@ -55,6 +55,19 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 | [standards](../bundles/frodo/skills/standards/SKILL.md) | By itself | The coding rules. The shared rules load it before any code work. | Nothing to say, it just loads |
 | [systematic-debugging-extras](../bundles/frodo/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
 | [tdd](../bundles/frodo/skills/tdd/SKILL.md) | By itself | Writes the test first, then the code. | "Build this test-first" |
+
+### `code-review` levels
+
+Type the level after the name, such as `/frodo:code-review high`. Keep the `frodo:`, because Claude Code has its own `/code-review` with some of the same level names.
+
+| Level | Reviewers | Use it for |
+|---|---|---|
+| `low` | One Sonnet | Tiny changes |
+| none | Sonnet, one each for bugs, requirements and standards | Everyday changes |
+| `high` | The same on Opus, at high effort | Security, money, data, big changes |
+| `judges` | Two Claudes and Codex, who debate. It costs several times more and sends the changes to your Codex account. | When you want a debate |
+
+For a risky change it suggests `high`, but you decide, because it costs more. In Codex, the model and effort come from your session, and `judges` does not run.
 
 ## `galadriel`
 
