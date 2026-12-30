@@ -12,10 +12,11 @@ from itertools import zip_longest
 from changes import ReviewError, is_private, read_text
 
 STATES = ("same", "new", "changed", "removed")
-LOOKING = {"screen": str, "view": str, "method": str, "file": str, "first": int, "last": int, "idea": int}
+LOOKING = {"screen": str, "view": str, "method": str, "file": str, "first": int, "last": int, "idea": int, "arrived": float, "arrival": str}
 TAB = 4
 LONGEST = 200_000
 OPEN_SECONDS = 10
+ANSWER_SECONDS = 3
 DESKTOP_SESSION = re.compile(r"local_[A-Za-z0-9-]{1,64}")
 
 
@@ -65,9 +66,27 @@ def hide_idea(folder, idea_id):
 
 
 def go_to(folder, root, place):
-    file, line = split_place(root, place)
+    """Points the page at one line or a range. Returns the stamp that the page answers with."""
+    file, first, last = split_range(root, place)
     with change_board(folder) as board:
-        board["place"] = {"file": file, "line": line, "stamp": time.time()}
+        board["place"] = {"file": file, "line": first, "last": last, "stamp": time.time()}
+        return board["place"]["stamp"]
+
+
+def wait_for_arrival(folder, stamp):
+    """What the page did: "shown", "waiting" while the reader writes a note, "missing", or nothing when it did not answer."""
+    until = time.monotonic() + ANSWER_SECONDS
+    while time.monotonic() < until:
+        looking = read_looking(folder)
+        if looking.get("arrived") == stamp:
+            return looking["arrival"]
+        time.sleep(0.1)
+    return None
+
+
+def clear_place(folder):
+    with change_board(folder) as board:
+        board["place"] = None
 
 
 def find_idea(board, idea_id):
@@ -146,6 +165,17 @@ def read_list(given, name):
 def split_place(root, place):
     found = re.fullmatch(r"(.+?)(?::(\d+))?", str(place))
     return check_path(root, found[1]), int(found[2] or 1)
+
+
+def split_range(root, place):
+    found = re.fullmatch(r"(.+):(\d+)-(\d+)", str(place))
+    if not found:
+        file, line = split_place(root, place)
+        return file, line, line
+    first, last = int(found[2]), int(found[3])
+    if not 1 <= first <= last:
+        raise ReviewError(f"Not a range of lines: {first}-{last}")
+    return check_path(root, found[1]), first, last
 
 
 def check_path(root, name):

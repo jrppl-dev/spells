@@ -91,6 +91,8 @@ h2 { font-size: 15px; font-weight: 400; color: var(--sky); margin: 0 0 6px; }
 .selected .row[data-line]:hover i { color: var(--gold); text-decoration: underline; }
 .row.noted i { color: var(--gold); font-weight: 700; box-shadow: inset 5px 0 var(--gold); }
 .row.noted.done i { color: var(--green); box-shadow: inset 5px 0 var(--green); }
+.explained .row { opacity: .35; }
+.explained .row.highlighted { min-width: 100%; opacity: 1; background: rgba(255, 207, 107, .17); box-shadow: inset 4px 0 var(--gold); }
 .row em { font-style: normal; color: var(--ground); background: var(--gold); border-radius: 4px; padding: 1px 8px; margin-left: 16px; font-size: 17px; text-shadow: none; }
 .row.done em { background: var(--green); }
 .wall { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: rgba(76, 199, 255, .10); border: 1px solid rgba(76, 199, 255, .45); pointer-events: none; }
