@@ -6,7 +6,7 @@
 
 ## Meet the team
 
-<p align="center"><img src="docs/img/team.jpg" alt="Meet the team, the three bundles of Spells. Frodo goes where the code is, Gandalf goes with you everywhere, Galadriel makes the web beautiful." width="100%"></p>
+<p align="center"><img src="docs/img/team.jpg" alt="Frodo, Gandalf and Galadriel walk into a bar. Frodo goes where the code is, Gandalf goes with you everywhere and Galadriel makes the web beautiful. Gandalf frowns at a very long bill. Bartender: so, who pays for the tokens?" width="100%"></p>
 
 Spells comes in three bundles. Click a name to meet them.
 
