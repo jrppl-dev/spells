@@ -50,7 +50,7 @@ Most skills start by themselves when you talk normally. The ones with a command 
 | 🔥 find the holes in a plan | "Grill me on this plan" | [grilling](docs/skills.md#spells-base) |
 | 🗺️ understand code or your own changes | "Explain my changes" | [code-explainer](docs/skills.md#spells-dev) |
 | 🔍 check a branch before you merge | "Review this branch" | [code-review](docs/skills.md#spells-dev) |
-| 🏛️ check the architecture of a whole solution | `/spells-dev:architecture-review` | [architecture-review](docs/skills.md#spells-dev) |
+| 🏛️ check a whole solution: its architecture, and whether it is too complex | `/spells-dev:architecture-review` | [architecture-review](docs/skills.md#spells-dev) |
 | 🧊 see your PHP or Python changes in 3D | `/spells-dev:code-review-3d` | [code-review-3d](docs/review-3d.md) |
 | 🐛 find a stubborn bug | "Diagnose this" | [diagnosing-bugs](docs/skills.md#spells-dev) |
 | 🧭 remember what you were doing here | `/spells-base:context` | [context](docs/skills.md#spells-base) |
