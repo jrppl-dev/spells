@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Takes one feature from idea to a finished change ready for release, with separate agents for design, review and judging, security checks, and three stops where the user decides.
+description: Takes one feature from idea to a finished change ready for release, starting with questions to the user, with separate agents for design, review and judging, security checks, and three stops where the user decides.
 disable-model-invocation: true
 argument-hint: "[small | normal | risky] [what to build]"
 ---
@@ -30,8 +30,16 @@ If the work grows into a bigger size, stop, say so and go back to Gate 1.
 ## 1. Understand
 
 1. Read the request, the code it touches, and the project's agent file, `CONTRIBUTING.md` and CI files.
-2. Ask only what would change the design. For a vague idea, suggest `/gandalf:brainstorming` and stop.
-3. Write the goal, what is out of scope, and acceptance criteria. Each criterion can be shown true or false by a test, a command or a screen.
+2. When the feature has screens, look for the project's design system: shared components, colour and spacing values, design documents, a Figma link. Found: name it in the plan and don't ask. Not found: one of the questions below asks for a link or a file, or whether to follow the screens that exist.
+3. **Grill the user** with `gandalf:grilling`, before any design, in every size. The tree is this feature: who uses it, what they can do, what happens at the edges and when it fails, what must never happen, what is out of scope. Changes to that skill:
+   - One question per turn, with your recommended answer first, even when several are open. Say how many you know are left.
+   - What the request or a [brief](references/brief.md) already answers is settled: don't ask it again, unless it contradicts itself or the code. When the user leaves small details to you, decide them and list them in the plan.
+   - With a one-line request, say once, with the first question, that a filled-in brief means fewer questions, and give its path.
+   - Ask only what changes the criteria, the threats or the design, and look up the rest yourself. A `small` feature may need one question or none; say so when it is none.
+   - It ends with a summary of at most ten lines. For `risky`, wait for a yes to it before the architects start. For the other sizes, Gate 1 is that yes.
+
+   If `gandalf:grilling` is not available, say so and question the user in the same way. If they are still choosing what to build, suggest `/gandalf:brainstorming` and stop.
+4. Write each answer in the plan's Decisions, as the user's own. Then write the goal, what is out of scope, and acceptance criteria. Each criterion can be shown true or false by a test, a command or a screen.
 
 ## 2. Pick the tools
 
@@ -85,7 +93,7 @@ Use `frodo:developer` agents only when slices share no files and the contract be
 In this order, because each step is cheaper than the next:
 
 1. **Machines.** Run every check in the Tools table on the finished change. Fix what fails. Never weaken a test, rule or threshold to pass.
-2. **Review.** Invoke `frodo:code-review` with the level approved at Gate 1. For `normal` and `risky`, also start one `frodo:reviewer` agent, `model: "opus"`, with the saved diff, the plan's threats and the absolute path of [security.md](references/security.md), and this axis: security. For screens, also use `galadriel:web-design-guidelines` if it is enabled.
+2. **Review.** Invoke `frodo:code-review` with the level approved at Gate 1. For `normal` and `risky`, also start one `frodo:reviewer` agent, `model: "opus"`, with the saved diff, the plan's threats and the absolute path of [security.md](references/security.md), and this axis: security. For screens, also check them against the design system named in the plan, and use `galadriel:web-design-guidelines` if it is enabled.
 3. Fix each confirmed Must-fix and run step 1 again.
 4. **Judge.** Save the goal, criteria, threats and Tools table, without your reasoning, and the diff with its new files, in a new folder in the session's temporary directory. Start a new `frodo:judge` agent with those paths and nothing else: no reviews, no results, no opinion of yours. Its model differs from the one that wrote the code: `model: "sonnet"` when you run on Opus, otherwise `model: "opus"`. Never Fable. Compare `git status --porcelain` and a hash of `git diff HEAD` from before and after: if they differ, show what changed and do not trust the verdict.
 
