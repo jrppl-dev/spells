@@ -1,0 +1,3 @@
+interface:
+  display_name: "Browser"
+  short_description: "Read pages that need JavaScript in Chromium"
