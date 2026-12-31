@@ -23,7 +23,7 @@ The level is `low`, `high` or `judges`, given as the first argument or in the us
 - Only the user picks a level. Never start `high` or `judges` on your own: they cost more.
 - When no level was given and the diff is large or risky (security, authorization, tenant scoping, money, migrations or other data changes, concurrency), suggest `high` in one line and wait for the answer. Don't wait when the review is a step of other work or another agent started you: do the review you were asked for, and put the suggestion in the report.
 - If the agent tool has no `effort` option, `high` can't run as described. Say so, name the fix (Claude Code 2.1.292 or later), and ask how to go on.
-- In Codex, follow `references/codex-agents.md` for how reviewers start, their model and their effort. `high` there is one reviewer per axis at high effort.
+- In Codex, invoke `frodo:codex-agents` for how reviewers start, their model and their effort. `high` there is one reviewer per axis at high effort.
 
 ## Steps
 

@@ -49,4 +49,4 @@ Prepare it, don't do it: what goes live, how to see that it works, what tells yo
 
 ## In Codex
 
-`frodo:code-review` holds the file on how agents run as Codex subagents: load that skill, read its `references/codex-agents.md`, and don't start a review yet.
+Invoke `frodo:codex-agents` before the first step that starts an agent. It says how the architects, `developer`, `reviewer` and `judge` run as Codex subagents, and what to do when there are none.

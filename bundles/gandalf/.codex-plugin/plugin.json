@@ -1,6 +1,6 @@
 {
   "name": "gandalf",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Gandalf: shared rules, a secrets guard and everyday skills; in Claude Code also a status line",
   "author": {
     "name": "jrppl-dev",

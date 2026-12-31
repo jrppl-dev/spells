@@ -1,0 +1,3 @@
+interface:
+  display_name: "Three judges (used by other skills)"
+  short_description: "Shared judging steps that code-review and architecture-review load; runs in Claude Code only"

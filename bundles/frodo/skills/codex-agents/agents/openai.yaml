@@ -1,0 +1,3 @@
+interface:
+  display_name: "Codex agents (used by other skills)"
+  short_description: "How Frodo's skills start a developer, reviewer or judge in Codex; not meant to be started on its own"

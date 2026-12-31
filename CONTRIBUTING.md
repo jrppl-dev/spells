@@ -28,8 +28,11 @@ tests/
 3. Should it start only when called? Set both:
    - `disable-model-invocation: true` in `SKILL.md`, for Claude Code
    - `allow_implicit_invocation: false` in `agents/openai.yaml`, for Codex
-4. Add or update its row in [docs/skills.md](docs/skills.md). A test checks this.
-5. Copied it from someone else? Keep its license in the folder and add it to [THIRD-PARTY.md](bundles/THIRD-PARTY.md).
+4. Does it need another skill? Call it by name, such as `frodo:standards`. Never link into its folder. A test checks this.
+   - Do two skills need the same steps? Move them into a small skill with `user-invocable: false`, and say in its description which skills use it. Does only one need them? Keep them in that skill's `references/`.
+   - A skill with `disable-model-invocation: true` can't be called by another skill. Tell the user its command instead.
+5. Add or update its row in [docs/skills.md](docs/skills.md). A test checks this.
+6. Copied it from someone else? Keep its license in the folder and add it to [THIRD-PARTY.md](bundles/THIRD-PARTY.md).
 
 Not ready yet? Put it in [`skills/in-progress/`](skills/in-progress/README.md).
 
