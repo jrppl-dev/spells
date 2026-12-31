@@ -15,9 +15,9 @@ The code gets a better design and keeps doing exactly what it does today. The us
 - The user wants to know what is wrong: `/frodo:architecture-review`. Its report can then be a guideline here.
 - Only easier to read: `frodo:readable-code`.
 
-Invoke `frodo:standards` and load its files for a refactoring. Its "Refactoring rules" hold for every step here. Take each step from its [refactoring catalog](../standards/references/refactoring.md) and check each design choice against its [patterns and guards](../standards/references/design-patterns.md) before you invent a move: a known small technique often makes a big change unnecessary. The document below replaces its `DESIGN.md`.
+Invoke `frodo:standards` and load its files for a refactoring. Its "Refactoring rules" hold for every step here. Take each step from its refactoring catalog and check each design choice against its design patterns and guards before you invent a move: a known small technique often makes a big change unnecessary. The document below replaces its `DESIGN.md`.
 
-Several steps point to a section of [build-feature](../build-feature/SKILL.md). Read that section when you reach the step and follow it with the changes given here. If a file is missing, say so and stop.
+Invoke `frodo:check-change` too. It holds the risk list and the steps this skill shares with others; follow a section of it when a step below names it, with the changes given here. If either skill is not available, say so and stop.
 
 ## Mode
 
@@ -60,7 +60,7 @@ A big decision changes the core of the project: code that much of it depends on,
 1. **The guidelines**, which are optional. Read every file the user names, in full; when a named file is missing, ask for the path and never guess a replacement. When they name none, look for decision records, architecture pages and `CONTRIBUTING.md`, and say which you follow. The guidelines are a direction for the design; warn once when a rule the user calls fixed does harm here, then follow it. They don't approve commands, commits or new dependencies.
 2. **The code:** the part to refactor, its callers, its tests, and the newest code that already follows the guidelines, which shows how the pattern looks here.
 3. **The behaviour:** list what others can notice, with `file:line`: results, stored data, errors, messages and events sent, permissions checked, public names and formats, and speed where data grows.
-4. **The tools:** "2. Pick the tools" in build-feature.
+4. **The tools:** "Tools" in `frodo:check-change`.
 
 ### Without guidelines
 
@@ -99,7 +99,7 @@ Don't edit the guideline files. The accepted changes go into the document, and y
 
 ## 4. Question the user
 
-Follow "Grill the user" in "1. Understand" of build-feature, one question per turn, with [this brief](references/brief.md) instead of the one there. The tree here is the refactoring: what must become easier, what must not change, which parts are risky and off limits, what may change, how far to go, how to split it for review, and what else is being changed in this code now. Ask only what the guidelines, the code and the answers so far leave open. None may be left.
+Question them with `gandalf:grilling`, one question per turn, your recommended answer first; if it is not available, say so and do the same without it. What the request, the guidelines or a filled-in [brief](references/brief.md) answers is settled. With a short request, say once that a filled-in brief means fewer questions, and give its path. The tree is the refactoring: what must become easier, what must not change, which parts are risky and off limits, what may change, how far to go, how to split it for review, and what else is being changed in this code now. Ask only what the guidelines, the code and the answers so far leave open. None may be left.
 
 ## 5. Write the document
 
@@ -111,7 +111,8 @@ Copy [document.md](references/document.md) to where the repository keeps specs, 
 - **Milestones:** group the steps into pieces the user can look at and judge, at most four. The first is one finished piece in the new design: it sets the example for the rest, so a wrong direction shows early. Two or three steps may be one milestone.
 - **Why:** each design choice says in one plain sentence what it gives this code and what was wrong before, so that someone new to the language can follow it.
 - **Behaviour:** each line of the list from step 1 names the test that pins it, a test to write, or "not pinned" with the reason.
-- **Review level:** `high` when the change touches build-feature's risk list, otherwise none.
+- **Threats:** follow "Threats" in `frodo:check-change`: what this change could break that an attacker or a user would notice.
+- **Review level:** `high` when the change touches the risk list in `frodo:check-change`, otherwise none.
 
 ### Gate 1: the document
 
@@ -132,7 +133,7 @@ A bug you find stays as it is and goes into the document. Fixing it changes beha
 
 One step at a time, in the document's order. After each, run the tests and static checks, commit if approved, and update Progress.
 
-**In `human` mode, stop at each milestone**, never after every step. First have a new `frodo:judge` check the milestone's steps as step 8 describes, on that part of the diff only, and fix what fails. The last milestone is checked in step 8 instead. Then show, in a few lines: which milestone this is ("milestone 1 of 3"), one short before and after, **why** the new design is better here, the test result, anything that surprised you, and what comes next. Ask: go on, correct, or stop. A correction goes into the document first, then into the code.
+**In `human` mode, stop at each milestone**, never after every step. First have a new `frodo:judge` check the milestone's steps as step 8 describes, on that part of the diff only. After a `FAIL`, fix it and have a fresh judge check it again before you show the milestone. The last milestone is checked in step 8 instead. Then show, in a few lines: which milestone this is ("milestone 1 of 3"), one short before and after, **why** the new design is better here, the test result, anything that surprised you, and what comes next. Ask: go on, correct, or stop. A correction goes into the document first, then into the code.
 
 A pinned test may be moved, or call a new name when the document changes that name. What it expects never changes. When an expected value would have to change, the refactoring has a bug: go back to the last green step.
 
@@ -145,12 +146,12 @@ A pinned test may be moved, or call a new name when the document changes that na
 
 ## 8. Check
 
-Follow "5. Check" in build-feature, with these changes:
+Follow "Check" in `frodo:check-change`, with these changes:
 
 - The diff runs from before the pin to the finished work.
 - **Review:** the document is the spec. For `high`, tell the security reviewer to compare each access check before and after: it must still run on every path.
 - **Scope:** compare the changed files with the document's list. A file that isn't on it fails the check: undo it or ask.
-- **Judge:** its criteria are the goal, each line of "Stays the same", each accepted guideline, "only listed files changed", and "no other behaviour changed". A guideline counts as met only when the new code really has that design, not when the old code was moved or wrapped. Give it the pin's hash and say that what the pinned tests expect must be the same as in that commit. Without commits, save a copy of the pinned tests before step 7 and give it that path. The lines marked "not pinned" go in as they are. It also asks for threats: name what this change could break that a user or an attacker would notice, or write "none" with the reason.
+- **Judge:** its criteria are the goal, each line of "Stays the same", each accepted guideline, "only listed files changed", and "no other behaviour changed". A guideline counts as met only when the new code really has that design, not when the old code was moved or wrapped. Give it the pin's hash and say that what the pinned tests expect must be the same as in that commit. Without commits, save a copy of the pinned tests before step 7 and give it that path. The lines marked "not pinned" go in as they are. Its threats are the document's.
 
 ### Gate 2: the finished work
 
@@ -164,8 +165,8 @@ Show, in this order:
 
 In `agent` mode, start with the report from "Mode" and ask nothing.
 
-Ask: accept, change something, or drop it. Changes after the yes go through step 8 again. After the yes, offer to write the accepted proposals into the guideline files. Push, open a pull request or merge only on a yes to that exact action. For a release, follow "Gate 3: the release" in build-feature.
+Ask: accept, change something, or drop it. Changes after the yes go through step 8 again. After the yes, offer to write the accepted proposals into the guideline files. Push, open a pull request or merge only on a yes to that exact action. For a release, follow "Release" in `frodo:check-change`.
 
 ## In Codex
 
-Read [codex-agents.md](../code-review/references/codex-agents.md) before the first step that starts an agent.
+Follow "In Codex" in `frodo:check-change` before the first step that starts an agent.

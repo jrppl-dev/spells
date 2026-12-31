@@ -41,6 +41,9 @@ Rejected: <the other design, and why it lost>
 
 Milestones: <at most four; the first is one finished piece in the new design>
 
+## Threats
+<What could go wrong, the answer, and what shows it. Or "none", with the reason.>
+
 ## Tools
 | Job | Tool | Command or name | Gap |
 |---|---|---|---|

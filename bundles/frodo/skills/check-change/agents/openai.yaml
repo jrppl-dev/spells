@@ -1,0 +1,3 @@
+interface:
+  display_name: "Check change (used by other skills)"
+  short_description: "Shared checking steps that build-feature and refactor load; not meant to be started on its own"
