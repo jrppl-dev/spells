@@ -37,7 +37,7 @@ A running session keeps its account, so save the note first. Then continue in on
 | Claude Code | `env -u CLAUDE_CONFIG_DIR claude "resume <slug>"` | `CLAUDE_CONFIG_DIR="$HOME/.claude-<name>" claude "resume <slug>"` |
 | Codex | `env -u CODEX_HOME codex "resume <slug>"` | `CODEX_HOME="$HOME/.codex-<name>" codex "resume <slug>"` |
 
-- Before giving a command, check that the folder exists. If a profile is missing, list the `~/.claude-*` or `~/.codex-*` folders and ask: a mistyped name would start an empty profile. To create one, follow [setup.md](../profile/setup.md).
+- Before giving a command, check that the folder exists. If a profile is missing, list the `~/.claude-*` or `~/.codex-*` folders and ask: a mistyped name would start an empty profile. To create one, the user types `/gandalf:profile create <name>`, or `$gandalf:profile create <name>` in Codex; if the `profile` skill is already loaded, follow its `create` section instead.
 - If this session's folder does not follow these names, use its full path in the command.
 - Add that a profile that is not signed in asks for a login first, and that the user then says `resume <slug>` again.
 - The user does any login. Folder names are all you need: leave the files inside a profile unread.

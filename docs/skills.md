@@ -8,6 +8,7 @@
 
 - **By itself**: the agent starts it when your request fits. You can call it too.
 - **You call it**: it never starts alone.
+- **Other skills call it**: steps that two or more skills share. Claude Code hides it from your menu; Codex can't hide it.
 
 **How to call one**
 
@@ -32,7 +33,7 @@ For any kind of work.
 | [context](../bundles/gandalf/skills/context/SKILL.md) | You call it | Tells you where you were: before, now, why, next. | `/gandalf:context` |
 | [grilling](../bundles/gandalf/skills/grilling/SKILL.md) | By itself | Questions your plan, round after round, until nothing is left unclear. | "Grill me on this plan" |
 | [handoff](../bundles/gandalf/skills/handoff/SKILL.md) | By itself | Saves a short note so a new session, in either app or on another account, can carry on. | "Save a handoff", then "resume checkout-fix". To switch account: "handoff profile work" |
-| [profile](../bundles/gandalf/skills/profile/SKILL.md) | You call it | Switches to another account, such as work. In a terminal, Claude Code does it in the same tab; elsewhere you get a command to run. It can also lock a folder so it always starts with it. The lock needs [direnv](https://direnv.net). | `/gandalf:profile work`, `/gandalf:profile lock work .` |
+| [profile](../bundles/gandalf/skills/profile/SKILL.md) | You call it | Switches to another account, such as work. In a terminal, Claude Code does it in the same tab; elsewhere you get a command to run. It can also lock a folder so it always starts with it. The lock needs [direnv](https://direnv.net). | `/gandalf:profile work`, `/gandalf:profile create work`, `/gandalf:profile lock work .` |
 | [recap](../bundles/gandalf/skills/recap/SKILL.md) | By itself | Gives the session a title and a two-line summary. | "Recap this session" |
 | [research](../bundles/gandalf/skills/research/SKILL.md) | By itself | Reads official sources in the background and saves the findings in a file. | "Research how passkeys work" |
 | [retro](../bundles/gandalf/skills/retro/SKILL.md) | You call it | Looks back at a session and suggests what would make the next one go better. | `/gandalf:retro` |
@@ -47,11 +48,12 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 |---|---|---|---|
 | [architecture-review](../bundles/frodo/skills/architecture-review/SKILL.md) | You call it | Two Claude judges and one Codex judge look at a whole solution or module, from the top down: broken architecture and patterns, then SOLID and KISS, then what can be simpler. They also list every unclear name and useless comment as must-fix. Nothing changes until you pick. It costs several times more than a review, sends the code to your Codex account, and starts from Claude Code only. | `/frodo:architecture-review src/Checkout` |
 | [build-feature](../bundles/frodo/skills/build-feature/SKILL.md) | You call it | Takes one feature from idea to ready for release. It questions you first, one question at a time, with [grilling](#gandalf); fill in [this brief](../bundles/frodo/skills/build-feature/references/brief.md) to get fewer questions. For screens, it follows the project's design system. Then: plan, build, security review, and a judge that runs the checks. You decide at three stops: the plan, the finished work, the release. Pick `small`, `normal` or `risky`; risky costs several times more. | `/frodo:build-feature normal export orders to CSV` |
-| [check-change](../bundles/frodo/skills/check-change/SKILL.md) | By itself | The checking steps that `build-feature` and `refactor` share: tools, threats, review, judge and release. They load it by name. | Nothing to say, it just loads |
+| [check-change](../bundles/frodo/skills/check-change/SKILL.md) | Other skills call it | The checking steps that `build-feature` and `refactor` share: tools, threats, review, judge and release. | |
 | [code-explainer](../bundles/frodo/skills/code-explainer/SKILL.md) | By itself | Explains a project or your changes in a page you can open: what, why, risks, and a quiz. Saved in `.code-maps/` in your project. | "Explain my changes" |
 | [code-review](../bundles/frodo/skills/code-review/SKILL.md) | By itself | Checks a change, uncommitted work included, for bugs, missing requirements and broken standards. Unclear names, useless comments and hard-to-read code are always must-fix. Tests its fix for serious bugs in a throwaway copy. Pick a [level](#code-review-levels) for tiny or risky changes. | "Review this branch", `/frodo:code-review high` |
 | [code-review-3d](../bundles/frodo/skills/code-review-3d/SKILL.md) | You call it | Shows your PHP or Python changes, or one file, as code you can fly through. Leave notes on lines, or talk it over and see the ideas on the page. [See it](review-3d.md). | `/frodo:code-review-3d` |
 | [codebase-design](../bundles/frodo/skills/codebase-design/SKILL.md) | By itself | Helps design parts that do a lot behind a small, simple surface. | "Is this module too shallow?" |
+| [codex-agents](../bundles/frodo/skills/codex-agents/SKILL.md) | Other skills call it | How the skills run their developer, reviewer and judge in Codex. | |
 | [diagnosing-bugs](../bundles/frodo/skills/diagnosing-bugs/SKILL.md) | By itself | A step-by-step hunt for hard bugs and slow code. | "Diagnose this" |
 | [prototype](../bundles/frodo/skills/prototype/SKILL.md) | By itself | Builds throwaway code to answer one question. | "Prototype three layouts" |
 | [readable-code](../bundles/frodo/skills/readable-code/SKILL.md) | By itself | Finds where a reader gets stuck and makes the code easier to follow, even if it gets longer. It suggests first, or applies the changes when you ask for them. | "Make this more readable" |
@@ -59,6 +61,7 @@ For projects with code. [Turn it on per project](install.md#turn-on-frodo-in-one
 | [standards](../bundles/frodo/skills/standards/SKILL.md) | By itself | The coding rules, with SOLID, DRY, KISS and similar principles for every edit, and a catalog of design patterns and code smells. The shared rules load it before any code work. | Nothing to say, it just loads |
 | [systematic-debugging-extras](../bundles/frodo/skills/systematic-debugging-extras/SKILL.md) | By itself | Extra debugging checks, loaded with `diagnosing-bugs`: flaky tests, bad values, Docker mounts. | "This test only fails in the full run" |
 | [tdd](../bundles/frodo/skills/tdd/SKILL.md) | By itself | Writes the test first, then the code. | "Build this test-first" |
+| [three-judges](../bundles/frodo/skills/three-judges/SKILL.md) | Other skills call it | How two Claude judges and one Codex judge work, debate and agree, for `code-review` and `architecture-review`. | |
 
 ### `code-review` levels
 

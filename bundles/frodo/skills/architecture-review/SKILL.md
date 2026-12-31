@@ -16,21 +16,21 @@ The result is a short list of refactorings. Bugs belong to the `frodo:code-revie
 
 This needs Claude Code. In Codex, say so and stop.
 
-Invoke the `frodo:standards` skill first. Then read [judges.md](../code-review/references/judges.md): it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
+Invoke the `frodo:standards` skill first. Then invoke `frodo:three-judges`: it holds the judges, their models, the discussion round and what to do when a judge fails. If a skill or file is missing, say so and stop.
 
 ## 1. Name the goal
 
-1. Pin what is judged: the files, folder or module the user names, except files that hold secrets. When they name a change, find it by the Procedure in [code-review.md](../code-review/references/code-review.md), save the diff, and judge the code as it is now, not only the changed lines. When they name nothing, ask: the whole solution, or which module?
+1. Pin what is judged: the files, folder or module the user names, except files that hold secrets. When they name a change, save its diff from the merge-base with the target branch, uncommitted changes and new files included, and judge the code as it is now, not only the changed lines. When they name nothing, ask: the whole solution, or which module?
 2. Write the goal from the ticket, the spec or the user's words: one or two sentences on what must be true for the user, then the needs the solution must meet, with the source of each. Leave out how the solution does it. If no source gives the goal, ask the user. Never take it from the code alone: the code would then always look right.
 3. Find where the project states its architecture: decision records, architecture pages, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, or dependency rules in a tool's configuration. Name an agent file (`CLAUDE.md`, `AGENTS.md`) as "description, not a rule". When no document states a rule, write "not stated" and name two or three of the newest modules of the same kind, outside the paths under judgement when there are any. Date them with `git log --diff-filter=A`: the Claude judges cannot run commands.
 4. In a new folder inside the session's temporary directory, write `brief.md` with:
    - "You are a senior software engineer and solution architect. Read `judge.md` and do what it says."
    - the goal and needs, the paths under judgement and the files left out because they hold secrets, not to be opened, the architecture documents, or "not stated" with those modules, and the diff's path if there is one
-   - the absolute paths of this skill's `references/judge.md`, of `code-review.md`, and of `references/senior-engineering.md`, `references/examples.md`, `references/design-patterns.md` and `references/refactoring.md` (standards)
+   - the absolute paths of this skill's `references/judge.md`, and of `references/senior-engineering.md`, `references/examples.md`, `references/design-patterns.md` and `references/refactoring.md` (standards)
 
 ## 2. Judge, then discuss
 
-Run `codex login status`, then steps 2 and 3 of `judges.md`, with this brief. The discussion covers the findings of all three levels; check the bugs, names and comments yourself. Before it starts, look in `git log` for why each piece was added, since the Claude judges cannot run commands, and send what you find with the finding. In the discussion, `holds` means:
+Follow steps 1 and 2 of `frodo:three-judges` with this brief. The discussion covers the findings of all three levels; check the bugs, names and comments yourself. Before it starts, look in `git log` for why each piece was added, since the Claude judges cannot run commands, and send what you find with the finding. In the discussion, `holds` means:
 
 - Architecture: the code breaks the rule as described, the project states that rule, follows it elsewhere, or names the code after the pattern it breaks, and the cost named is real.
 - Principles: the code breaks the principle as described, the cost named is real, and no written project rule allows it.
@@ -38,13 +38,13 @@ Run `codex login status`, then steps 2 and 3 of `judges.md`, with this brief. Th
 
 ## 3. Decide
 
-For each finding, read the code yourself. For a dependency, read the import; for a piece that goes, search for every use. Then sort it as step 4 of `judges.md` does: agreed, dropped or disputed. Replace any fix that breaks a need or the regression guard in `senior-engineering.md`; drop the finding with it only when it was a simplification. One that changes behaviour, a public contract or stored data is not a refactoring: mark it "changes behaviour".
+For each finding, read the code yourself. For a dependency, read the import; for a piece that goes, search for every use. Then sort it as step 3 of `frodo:three-judges` does: agreed, dropped or disputed. Replace any fix that breaks a need or the regression guard in `senior-engineering.md`; drop the finding with it only when it was a simplification. One that changes behaviour, a public contract or stored data is not a refactoring: mark it "changes behaviour".
 
-Then merge the judges' unclear names and useless comments into one list. One judge is enough. Check each against "Names and comments" in `code-review.md` and drop only those that pass it.
+Then merge the judges' unclear names and useless comments into one list. One judge is enough. Check each against step 5 of `references/judge.md` and drop only those that pass it.
 
 Check the agreed fixes against each other, from the top level down. When a higher fix also solves a lower finding, keep only the higher. When one adds a piece that another would remove, a rule the project states decides; without one, keep the one that meets the needs with fewer things to understand. Say so.
 
-When an agreed fix is big, or the agreed ones together mean a different design, follow step 5 of `judges.md`, with the current design as one row of the table.
+When an agreed fix is big, or the agreed ones together mean a different design, follow step 4 of `frodo:three-judges`, with the current design as one row of the table.
 
 ## 4. Report
 

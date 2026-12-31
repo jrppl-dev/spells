@@ -1,8 +1,14 @@
+---
+name: codex-agents
+description: Shared steps for running Frodo's developer, reviewer and judge agents, and architects, as subagents in Codex. Only in Codex, and only when another skill's steps ask for it by name, such as frodo:code-review or frodo:check-change.
+user-invocable: false
+---
+
 # Frodo's agents in Codex
 
 A Codex plugin can't install agents. So the agents run as Codex subagents, and each one reads its agent file from this plugin. Where a skill's steps start an agent, start a subagent: the skill asks for it.
 
-**Files**, from this folder: `../../../agents/developer.md`, `../../../agents/judge.md`, `../../../agents/reviewer.md`. Resolve the absolute path and confirm the file is readable before you start its agent.
+**Files**, from this skill's folder: `../../agents/developer.md`, `../../agents/judge.md`, `../../agents/reviewer.md`. Resolve the absolute path and confirm the file is readable before you start its agent.
 
 ## Start one
 

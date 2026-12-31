@@ -85,6 +85,31 @@ class Catalogs(unittest.TestCase):
         self.assertEqual(shelved & shipped, set())
 
 
+class SkillLinks(unittest.TestCase):
+    CALL = re.compile(r"(?<![/$\w])(gandalf|frodo|galadriel):([a-z0-9-]+)")
+
+    def test_no_skill_links_into_another_skill(self):
+        for skill in ROOT.glob("bundles/*/skills/*/"):
+            for page in skill.rglob("*.md"):
+                if page.name == "README.md":
+                    continue
+                for link in re.findall(r"\]\(([^)\s#]+)", page.read_text()):
+                    if ":" not in link:
+                        with self.subTest(page=str(page.relative_to(ROOT)), link=link):
+                            self.assertTrue((page.parent / link).resolve().is_relative_to(skill.resolve()))
+
+    def test_skills_only_call_skills_and_agents_that_an_agent_can_start(self):
+        manual = "\ndisable-model-invocation: true\n"
+        callable_names = {(p.parts[-4], p.parent.name) for p in ROOT.glob("bundles/*/skills/*/SKILL.md")
+                          if manual not in p.read_text().split("---\n")[1]}
+        callable_names |= {(p.parts[-3], p.stem) for p in ROOT.glob("bundles/*/agents/*.md")}
+        for page in ROOT.glob("bundles/*/skills/**/*.md"):
+            body = page.read_text().split("---\n", 2)[-1] if page.name == "SKILL.md" else page.read_text()
+            for call in self.CALL.findall(body):
+                with self.subTest(page=str(page.relative_to(ROOT)), call=":".join(call)):
+                    self.assertIn(call, callable_names)
+
+
 class Standards(unittest.TestCase):
     def test_every_edit_names_the_principles_and_the_catalog_defines_them(self):
         principles = {
@@ -106,7 +131,7 @@ class Standards(unittest.TestCase):
 
 
 class Docs(unittest.TestCase):
-    ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it) \|", re.MULTILINE)
+    ROW = re.compile(r"^\| \[([\w-]+)\]\(\.\./bundles/(\w+)/skills/\1/SKILL\.md\) \| (By itself|You call it|Other skills call it) \|", re.MULTILINE)
     # Skill folders are left out: borrowed ones link to files that exist only at their source
     PAGES = tuple(p for p in ROOT.rglob("*.md") if not {"skills", "node_modules"} & set(p.relative_to(ROOT).parts))
 
@@ -114,8 +139,13 @@ class Docs(unittest.TestCase):
         listed = [(bundle, name, starts) for name, bundle, starts in self.ROW.findall((ROOT / "docs/skills.md").read_text())]
         shipped = []
         for path in ROOT.glob("bundles/*/skills/*/SKILL.md"):
-            manual = "\ndisable-model-invocation: true\n" in path.read_text().split("---\n")[1]
-            shipped.append((path.parts[-4], path.parent.name, "You call it" if manual else "By itself"))
+            header = path.read_text().split("---\n")[1]
+            starts = "By itself"
+            if "\ndisable-model-invocation: true\n" in header:
+                starts = "You call it"
+            elif "\nuser-invocable: false\n" in header:
+                starts = "Other skills call it"
+            shipped.append((path.parts[-4], path.parent.name, starts))
         self.assertEqual(sorted(listed), sorted(shipped))
 
     def test_links_between_pages_and_pictures_work(self):
