@@ -1,6 +1,6 @@
 ---
 name: judge
-description: Decides whether a finished change meets its written criteria, by running the checks itself. Returns PASS, FAIL or NOT CHECKED with evidence for each. Started by the build-feature skill, with the criteria and the diff only.
+description: Decides whether a finished change meets its written criteria, by running the checks itself. Returns PASS, FAIL or NOT CHECKED with evidence for each. Started by the build-feature and refactor skills, with the criteria and the diff only.
 tools: Read, Grep, Glob, Bash
 ---
 
